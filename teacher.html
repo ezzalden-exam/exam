@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة المعلم والمراقبة - وزارة التربية والتعليم</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: #e8eaed; color: #222; }
+  .gov-bar { background: #1b2631; color: #fff; padding: 10px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #6aa84f; flex-wrap: wrap; gap: 10px; }
+  .gov-title { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 16px; }
+  .btn-reset-all { background: #b71c1c; color: #fff; border: 1px solid #fff; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; }
+  .login-wrap { display: flex; justify-content: center; align-items: center; min-height: 90vh; }
+  .login-card { background: #fff; padding: 35px; border-radius: 6px; width: 380px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #6aa84f; }
+  .login-card input { width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #888; font-size: 16px; text-align: center; }
+  .btn-green { background: #6aa84f; color: #fff; border: none; padding: 11px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+  .btn-green:hover { background: #558b2f; }
+  .btn-green:disabled { background: #999; cursor: not-allowed; }
+  .btn-blue { background: #0284c7; color: #fff; border: none; padding: 11px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+  .btn-renew { background: #475569; color: #fff; border: none; padding: 11px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+  .container { max-width: 1250px; margin: 20px auto; padding: 0 15px; display: none; }
+  .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; justify-content: space-between; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab { background: #fff; border: 1px solid #ccc; padding: 10px 18px; cursor: pointer; font-weight: bold; border-radius: 4px; }
+  .tab.active { background: #6aa84f; color: #fff; border-color: #6aa84f; }
+  .btn-print-all { background: #6d28d9; color: #fff; border: none; padding: 10px 18px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .panel { background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  input.field, select.field, textarea.field { width: 100%; padding: 9px; border: 1px solid #aaa; border-radius: 4px; font-size: 14px; }
+  .code-alert { background: #fff3cd; border: 1px solid #ffeeba; padding: 14px; text-align: center; margin-top: 12px; border-radius: 4px; display: none; }
+  .bulk-print-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0 12px; padding-bottom: 10px; border-bottom: 1.5px dashed #d4b106; }
+  .code-grid-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-top: 10px; }
+  .code-mini-box { background: #fff; border: 1px solid #d4b106; padding: 8px; border-radius: 4px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background: #2c3e50; color: #fff; }
+  tr.violation-row { background: #ffebee !important; }
+  .btn-sm { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: #fff; font-size: 12px; margin: 2px; }
+  .q-preview { background: #f9f9f9; border: 1px solid #e0e0e0; padding: 12px; margin-bottom: 10px; border-radius: 4px; }
+  .ans-tag { display: inline-block; background: #d4edda; color: #155724; padding: 3px 9px; border-radius: 4px; font-size: 12px; margin-top: 5px; font-weight: bold; }
+
+  /* غرفة المتابعة الشاملة */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; justify-content: center; align-items: center; padding: 12px; overflow-y: auto; }
+  .modal-box { background: #fff; width: 100%; max-width: 920px; max-height: 94vh; overflow-y: auto; border-radius: 8px; padding: 20px; box-shadow: 0 5px 25px rgba(0,0,0,0.35); }
+  .live-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 10px 0; }
+  .stat-card { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; text-align: center; font-size: 12px; }
+  .stat-card strong { display: block; font-size: 16px; color: #1b2631; margin-top: 3px; }
+  .device-bar { display: flex; gap: 12px; flex-wrap: wrap; background: #e2e8f0; padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+  .curr-q-box { background: #eff6ff; border: 1.5px solid #93c5fd; padding: 9px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; color: #1e3a8a; }
+  .prog-bar { width: 100%; height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+  .prog-fill { height: 100%; background: #6aa84f; color: #fff; text-align: center; font-size: 12px; font-weight: bold; line-height: 20px; transition: 0.2s; }
+  .chat-box { height: 115px; overflow-y: auto; border: 1px solid #ccc; padding: 8px; background: #f8f9fa; border-radius: 4px; margin-bottom: 6px; font-size: 13px; }
+  .live-paper-box { max-height: 260px; overflow-y: auto; border: 1.5px solid #cbd5e1; padding: 10px; border-radius: 6px; background: #f9fafb; margin-top: 10px; }
+  .lp-item { background: #fff; border: 1px solid #e5e7eb; padding: 8px 10px; border-radius: 4px; margin-bottom: 7px; font-size: 13px; }
+  .lp-ok { border-right: 4px solid #16a34a; }
+  .lp-no { border-right: 4px solid #dc2636; }
+  .lp-unans { border-right: 4px solid #9ca3af; background: #f3f4f6; }
+
+  .mic-box { background: #fff5f5; border: 1.5px solid #feb2b2; padding: 8px; border-radius: 6px; margin-bottom: 8px; text-align: center; }
+  .btn-mic { background: #c53030; color: #fff; border: none; padding: 8px 16px; border-radius: 25px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn-mic.recording { background: #2f855a; animation: pulseMic 1s infinite; }
+  @keyframes pulseMic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+  /* تنسيقات الطباعة النظيفة بدون أي ورق أبيض زائد */
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; color: #000 !important; }
+    #print-area { position: absolute; left: 0; top: 0; width: 100%; display: block !important; background: #fff; }
+    .student-print-page { page-break-after: always; padding: 12mm 14mm; }
+    .student-print-page:last-child { page-break-after: auto; }
+    .six-boxes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .subject-ticket-box { border: 2px dashed #000; padding: 12px 10px; text-align: center; border-radius: 6px; background: #fff; line-height: 1.5; }
+    .ticket-schedule-badge { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #000; padding: 4px 6px; font-size: 12px; font-weight: bold; margin: 5px 0; border-radius: 4px; }
+
+    /* كراسة المقالي الرسمية (الغلاف أو صفحات الأسئلة) */
+    .eb-sheet {
+      width: 210mm; height: 296mm; padding: 12mm 15mm;
+      page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; background: #fff;
+    }
+    .eb-sheet:last-child { page-break-after: auto; }
+    .eb-gov-hdr {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 0 20px; font-size: 16px; font-weight: bold; line-height: 1.7; text-align: center;
+    }
+    .eb-title {
+      background: #e5e5e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      text-align: center; padding: 10px 20px; font-size: 20px; font-weight: 900; margin: 14px auto 18px; width: 88%;
+    }
+    .eb-table { width: 100%; border-collapse: collapse; font-size: 16px; text-align: center; border: 2.5px solid #000; margin-top: 0; }
+    .eb-table th, .eb-table td { border: 2px solid #000; padding: 8px 3px; font-weight: 900; background: #fff; }
+    .eb-table th { background: #d9d9d9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; height: 60px; font-size: 17px; }
+    .eb-table td.eb-grow { height: 70px; font-size: 17px; }
+
+    .eb-barcode-center { text-align: center; margin: 16px 0 10px; }
+    .eb-code-val { font-family: 'Courier New', monospace; font-size: 19px; letter-spacing: 2px; font-weight: 900; margin-top: 2px; }
+
+    .eb-cut-wrap { display: flex; align-items: center; justify-content: center; margin: 10px 0 18px; }
+    .eb-cut-line { width: 76%; border-top: 2.5px dashed #000; }
+    .eb-cut-scissors { font-size: 18px; margin-left: 6px; font-weight: bold; }
+
+    .eb-student-rect {
+      border: 2.5px solid #000; padding: 16px 22px; margin: 0 10px 4px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px;
+      font-size: 18px; font-weight: bold; line-height: 1.8;
+    }
+
+    .eb-inner-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; font-size: 13px; font-weight: 900;
+    }
+    .eb-page-tag {
+      background: #e5e5e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      border: 1.5px solid #000; padding: 4px 10px; font-size: 14px; font-weight: 900;
+    }
+    .eb-inst-strip {
+      border: 1.5px solid #000; background: #f8f9fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      padding: 4px 10px; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 8px;
+    }
+    .eb-inner-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .eb-q-block { border: 2px solid #000; padding: 9px 14px; margin-bottom: 10px; flex: 1; display: flex; flex-direction: column; }
+    .eb-q-block:last-child { margin-bottom: 0; }
+    .eb-q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 5px; }
+    .eb-q-head { font-weight: 900; font-size: 15px; line-height: 1.45; flex: 1; }
+    .eb-q-svg { border: 1.5px solid #000; padding: 4px; background: #fff; flex-shrink: 0; }
+    .eb-lines-wrap { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .eb-line { border-bottom: 2px solid #000; height: 24px; width: 100%; }
+    .eb-lafita-box { border: 2.5px solid #000; height: 52px; width: 75%; margin: 5px auto 10px; }
+    .eb-proctor-footer {
+      border-top: 2px solid #000; padding-top: 5px; margin-top: 8px;
+      display: flex; justify-content: space-between; font-size: 12px; font-weight: bold;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="gov-bar">
+  <div class="gov-title">
+    <svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#b8860b" stroke-width="5"/><path d="M35 30 L50 20 L65 30 L60 70 L40 70 Z" fill="#c59b27"/></svg>
+    <span>وزارة التربية والتعليم والتعليم الفني - منصة المعلم والمراقب</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:15px;">
+    <button class="btn-reset-all" id="reset-all-btn" style="display:none;" onclick="resetEntireSystem()">🗑️ تصفير ومسح شامل للمنظومة</button>
+    <div id="clock" style="font-size:14px;"></div>
+  </div>
+</div>
+
+<div class="login-wrap" id="main-login">
+  <div class="login-card">
+    <svg width="70" height="70" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#f8f9fa" stroke="#b8860b" stroke-width="4"/><path d="M35 32 L50 22 L65 32 L60 72 L40 72 Z" fill="#c59b27"/></svg>
+    <h3>دخول منصة المعلم والمراقب</h3>
+    <input type="password" id="sys-pass" placeholder="••••••••" autocomplete="new-password">
+    <button class="btn-green" style="width:100%;" onclick="loginSystem()">تسجيل الدخول</button>
+    <p id="sys-err" style="color:red; font-size:13px; display:none; margin-top:8px;">كلمة المرور غير صحيحة</p>
+  </div>
+</div>
+
+<div class="container" id="dashboard">
+  <div class="panel" style="border-top: 4px solid #1b2631;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <h3 style="margin:0; color:#1b2631;">إصدار أكواد الاختبارات للطالب (وفق الجدول الزمني الرسمي)</h3>
+      <button class="btn-print-all" onclick="printAllSubjectsTickets()">🖨️ طباعة الأكواد لجميع المواد بالمواعيد (ورقة لكل طالب)</button>
+    </div>
+    <div class="grid-4">
+      <div><input type="text" id="st-name" class="field" placeholder="اسم الطالب رباعي"></div>
+      <div><input type="text" id="st-seat" class="field" placeholder="رقم الجلوس"></div>
+      <div><input type="text" id="st-school" class="field" placeholder="اسم المدرسة"></div>
+      <div><input type="text" id="st-secret" class="field" placeholder="الرقم السري (للكنتـرول)"></div>
+      <div><input type="text" id="st-comm" class="field" placeholder="رقم اللجنة (مثال: 1)"></div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-green" style="flex:2;" id="issue-all-btn" onclick="createAllCodesForStudent()">توليد أكواد المواد الست دفعة واحدة</button>
+      <button class="btn-blue" style="flex:1;" id="issue-one-btn" onclick="createSingleCodeForStudent()">توليد كود للمادة الحالية فقط</button>
+      <button class="btn-renew" onclick="renewStudentFields()">🔄 تجديد الاسم</button>
+    </div>
+
+    <div class="code-alert" id="code-box">
+      <div style="font-weight:bold; font-size:15px;">تم توليد وتنشيط الأكواد للطالب (<span id="issued-for"></span>):</div>
+      <!-- شريط الطباعة المجمعة (يظهر عند توليد المواد الست دفعة واحدة) -->
+      <div class="bulk-print-bar" id="bulk-print-actions" style="display:none;">
+        <button class="btn-sm" style="background:#1b2631; padding:9px 16px; font-size:13px;" onclick="printBulkCoversForStudent()">🖨️ طباعة أغلفة جميع المواد (PDF واحد)</button>
+        <button class="btn-sm" style="background:#6d28d9; padding:9px 16px; font-size:13px;" onclick="printBulkEssaysForStudent()">📄 طباعة الأسئلة المقالية لجميع المواد (PDF واحد)</button>
+      </div>
+      <div class="code-grid-res" id="issued-codes-grid"></div>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <div class="tabs" id="subject-tabs"></div>
+  </div>
+
+  <div class="panel" id="sub-lock" style="text-align:center; max-width:400px; margin:30px auto;">
+    <h3 id="lock-title">المادة مغلقة</h3>
+    <input type="password" id="sub-pass" class="field" style="text-align:center; margin-bottom:12px;" placeholder="••••••••" autocomplete="new-password">
+    <button class="btn-green" style="width:100%;" onclick="unlockSubject()">فتح المادة</button>
+    <p id="sub-err" style="color:red; font-size:13px; display:none; margin-top:8px;">كلمة سر المادة غير صحيحة</p>
+  </div>
+
+  <div id="sub-content" style="display:none;">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #eee; padding-bottom:8px; margin-bottom:12px;">
+        <h3 id="active-sub-name" style="margin:0;"></h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-sm" style="background:#475569; padding:8px 12px;" onclick="restoreOfficialSchedule()">🔄 استعادة ميعاد الجدول الرسمي</button>
+          <button class="btn-sm" style="background:#0284c7; padding:8px 14px;" onclick="applyTimeSettings()">💾 حفظ وتطبيق الميعاد ومزامنته مع موقع الطالب</button>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">وقت البدء (من - بتوقيت مصر):</label>
+          <input type="datetime-local" id="cfg-start" class="field" onchange="autoCalcDurationFromInputs()">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">وقت الانتهاء (إلى - بتوقيت مصر):</label>
+          <input type="datetime-local" id="cfg-end" class="field" onchange="autoCalcDurationFromInputs()">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">مدة الامتحان (تُحسب تلقائياً):</label>
+          <input type="number" id="cfg-duration" class="field" value="60" min="1">
+        </div>
+        <div style="display:flex; align-items:center; padding-top:18px;">
+          <label style="font-size:13px; font-weight:bold; cursor:pointer;">
+            <input type="checkbox" id="cfg-shuffle" checked> خلط الأسئلة والاختيارات (Shuffle)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h4 style="margin:0;">سجل المراقبة الحية للمادة</h4>
+        <div>
+          <button class="btn-sm" style="background:#0284c7;" onclick="loadMonitor()">تحديث</button>
+          <button class="btn-sm" style="background:#dc2626;" onclick="clearMonitor()">مسح المادة</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>اللجنة</th>
+              <th>الطالب</th>
+              <th>الجلوس</th>
+              <th>الكود</th>
+              <th>الحالة</th>
+              <th>طباعة الغلاف والأسئلة</th>
+              <th>متابعة الطالب</th>
+            </tr>
+          </thead>
+          <tbody id="monitor-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4 style="margin:0;">بنك أسئلة المادة (<span id="q-total-info"></span>)</h4>
+        <button class="btn-sm" style="background:#2e7d32;" onclick="toggleAddQ()">+ إضافة سؤال جديد للمادة</button>
+      </div>
+      <div id="add-q-form" style="display:none; background:#f4f6f8; padding:15px; border-radius:6px; margin-top:12px; border:1px solid #ccc;">
+        <div class="grid-4">
+          <select id="nq-type" class="field">
+            <option value="mcq">اختيار من متعدد (إجابة واحدة)</option>
+            <option value="mrq">اختيار متعدد (إجابتان من 5)</option>
+            <option value="essay">سؤال مقالي (كراسة ورقية)</option>
+          </select>
+          <input type="number" id="nq-marks" class="field" placeholder="الدرجة" value="1" step="0.5">
+          <input type="text" id="nq-img" class="field" placeholder="رابط صورة للسؤال (اختياري)">
+        </div>
+        <textarea id="nq-passage" class="field" rows="2" placeholder="النص أو القطعة أو الأبيات كاملة (اختياري)" style="margin-bottom:8px;"></textarea>
+        <input type="text" id="nq-q" class="field" placeholder="نص السؤال" style="margin-bottom:8px;">
+        <input type="text" id="nq-opts" class="field" placeholder="الاختيارات مفصولة بفاصلة (مثال: أ , ب , ج , د)" style="margin-bottom:8px;">
+        <input type="text" id="nq-ans" class="field" placeholder="الإجابة الصحيحة" style="margin-bottom:8px;">
+        <button class="btn-green" style="width:100%;" onclick="saveNewQuestion()">حفظ السؤال في المادة</button>
+      </div>
+      <div id="questions-preview" style="max-height:350px; overflow-y:auto; margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- غرفة المتابعة الشاملة اللحظية -->
+<div class="modal-bg" id="live-modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:8px; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn-sm" style="background:#475569;" onclick="switchStudentModal(-1)">▶ السابق</button>
+        <h3 style="margin:0; color:#1b2631;">متابعة: <span id="lm-name"></span></h3>
+        <button class="btn-sm" style="background:#475569;" onclick="switchStudentModal(1)">التالي ◀</button>
+      </div>
+      <button onclick="closeLiveModal()" style="border:none; background:none; font-size:22px; cursor:pointer; font-weight:bold;">✖</button>
+    </div>
+
+    <div class="device-bar">
+      <span>🔋 البطارية: <span id="lm-batt">--%</span></span>
+      <span>🌐 الشبكة: <span id="lm-net">متصل</span></span>
+      <span>🖥️ وضع ملء الشاشة: <span id="lm-fs">-</span></span>
+      <span>✅ صح: <span id="lm-ok-cnt" style="color:#16a34a;">0</span></span>
+      <span>❌ خطأ: <span id="lm-no-cnt" style="color:#dc2636;">0</span></span>
+      <span>⏳ متروك: <span id="lm-un-cnt" style="color:#475569;">0</span></span>
+    </div>
+
+    <div class="live-stats-grid">
+      <div class="stat-card"><span>الحالة الحالية</span><strong id="lm-status" style="font-size:13px;">-</strong></div>
+      <div class="stat-card"><span>الوقت المتبقي</span><strong id="lm-time" style="color:#0284c7;">--:--</strong></div>
+      <div class="stat-card"><span>نسبة الإنجاز</span><strong id="lm-prog-txt" style="color:#2e7d32;">0%</strong></div>
+      <div class="stat-card"><span>محاولات الخروج</span><strong id="lm-exits" style="color:#dc2636;">0</strong></div>
+    </div>
+
+    <div class="prog-bar"><div class="prog-fill" id="lm-prog">0%</div></div>
+
+    <div class="curr-q-box">
+      <strong>👁️ السؤال الذي يقف عنده الطالب الآن:</strong>
+      <div id="lm-curr-q" style="margin-top:3px; font-weight:bold;">في انتظار دخول الطالب...</div>
+    </div>
+
+    <div style="display:flex; gap:6px; flex-wrap:wrap; background:#f1f5f9; padding:8px; border-radius:6px; margin-bottom:10px; align-items:center;">
+      <button class="btn-sm" id="freeze-btn" style="background:#d97706;" onclick="toggleFreezeStudent()">❄️ تجميد شاشة الطالب</button>
+      <button class="btn-sm" id="tools-lock-btn" style="background:#6d28d9;" onclick="toggleStudentTools()">🔒 قفل الآلة والمحادثة</button>
+      <button class="btn-sm" id="kick-btn" style="background:#dc2626;" onclick="kickCurrentStudent()">🚫 إخراج وتسليم</button>
+
+      <div style="display:flex; gap:4px; align-items:center; background:#e0f2fe; padding:3px 6px; border-radius:4px; border:1px solid #0284c7;">
+        <input type="number" id="live-add-mins" value="5" min="1" max="120" style="width:48px; padding:4px; border:1px solid #0284c7; border-radius:4px; text-align:center; font-weight:bold;">
+        <button class="btn-sm" style="background:#16a34a;" onclick="addLiveTimeNow()">⏱️+ وقت إضافي الآن</button>
+      </div>
+
+      <div style="display:flex; gap:4px; align-items:center; margin-right:auto;">
+        <input type="number" id="reopen-mins" value="10" min="1" max="180" style="width:48px; padding:4px; border:1px solid #999; border-radius:4px; text-align:center; font-weight:bold;">
+        <button class="btn-sm" style="background:#0284c7;" onclick="reopenStudentExam()">🔓 إعادة فتح (+دقائق)</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <div>
+        <div class="mic-box">
+          <div style="font-size:12px; font-weight:bold; color:#9b2c2c; margin-bottom:5px;">🎙️ رسالة صوتية فورية (ريكورد):</div>
+          <button id="rec-btn" class="btn-mic" onclick="toggleVoiceRecord()">اضغط لبدء تسجيل الريكورد</button>
+          <div id="rec-status" style="font-size:11px; color:#555; margin-top:4px;">اضغط للتسجيل ثم للإرسال الفوري</div>
+        </div>
+        <div style="display:flex; gap:4px; margin-bottom:6px;">
+          <input type="text" id="lm-warn-text" class="field" placeholder="🔊 تحذير نصي ناطق...">
+          <button class="btn-sm" style="background:#c62828;" onclick="sendVoiceWarning()">إرسال</button>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <input type="text" id="lm-note-text" class="field" placeholder="📝 ملاحظة سرية للكنترول...">
+          <button class="btn-sm" style="background:#1b2631;" onclick="saveProctorNote()">حفظ</button>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:12px; font-weight:bold;">💬 التواصل النصي المباشر (لحظي):</label>
+        <div class="chat-box" id="lm-chat"></div>
+        <div style="display:flex; gap:4px;">
+          <input type="text" id="lm-msg" class="field" placeholder="اكتب رسالة للطالب...">
+          <button class="btn-sm" style="background:#0284c7;" onclick="sendChatMsg()">إرسال</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="live-paper-box">
+      <div style="font-weight:bold; font-size:13px; color:#1b2631; margin-bottom:6px; border-bottom:1px solid #ddd; padding-bottom:4px;">
+        📋 متابعة ورقة الطالب التفصيلية (اضغط "توجيه للسؤال" لنقل الطالب إليه فوراً):
+      </div>
+      <div id="lm-paper-details">جاري تحميل إجابات الطالب...</div>
+    </div>
+  </div>
+</div>
+
+<div id="print-area" style="display:none;"></div>
+<script>
+const DB_URL = ["https://", "swift-exam-ef154-default-rtdb", ".firebaseio.com"].join("");
+const SVG_NS = ["http://", "www.w3.org", "/2000/svg"].join("");
+
+function makeSvg(w, h, inner) {
+  return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="${SVG_NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fff"/>${inner}</svg>`);
+}
+
+const SVG_Q12 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">ج</text><text x="73" y="82" font-size="14" font-weight="bold">د</text><text x="158" y="82" font-size="14" font-weight="bold">هـ</text><text x="86" y="50" font-size="12" fill="#0284c7">٤ سم</text><text x="48" y="130" font-size="12" fill="#0284c7">٦ سم</text><text x="148" y="50" font-size="12" fill="#0284c7">٦ سم</text><text x="182" y="130" font-size="13" font-weight="bold" fill="#c53030">؟</text>`);
+const SVG_Q13 = makeSvg(260, 170, `<polygon points="90,25 30,145 230,145" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="90" y1="25" x2="90" y2="145" stroke="#c53030" stroke-width="2" stroke-dasharray="4"/><rect x="90" y="133" width="12" height="12" fill="none" stroke="#1b2631" stroke-width="1.5"/><text x="90" y="18" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="20" y="150" font-size="14" font-weight="bold">ب</text><text x="235" y="150" font-size="14" font-weight="bold">ج</text><text x="90" y="162" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="60" y="160" font-size="12" fill="#0284c7">٤ سم</text><text x="160" y="160" font-size="12" fill="#0284c7">٩ سم</text><text x="102" y="95" font-size="13" fill="#c53030" font-weight="bold">؟</text>`);
+const SVG_Q14 = makeSvg(260, 170, `<circle cx="170" cy="85" r="55" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="30" y1="130" x2="155" y2="32" stroke="#c53030" stroke-width="2.5"/><line x1="30" y1="130" x2="225" y2="105" stroke="#0284c7" stroke-width="2.5"/><text x="18" y="135" font-size="14" font-weight="bold">و</text><text x="155" y="24" font-size="14" font-weight="bold">هـ</text><text x="115" y="134" font-size="14" font-weight="bold">أ</text><text x="230" y="108" font-size="14" font-weight="bold">ب</text><text x="80" y="72" font-size="13" fill="#c53030" font-weight="bold">؟</text><text x="72" y="116" font-size="12" fill="#0284c7">٤ سم</text><text x="165" y="106" font-size="12" fill="#0284c7">٥ سم</text>`);
+const SVG_Q20 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">ج</text><text x="71" y="82" font-size="14" font-weight="bold">س</text><text x="158" y="82" font-size="14" font-weight="bold">ص</text><text x="86" y="50" font-size="12" fill="#0284c7">٤ سم</text><text x="48" y="130" font-size="12" fill="#0284c7">٦ سم</text><text x="148" y="50" font-size="12" fill="#0284c7">٨ سم</text>`);
+const SVG_Q21 = makeSvg(240, 190, `<polygon points="110,20 40,165 200,165" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="110" y1="20" x2="108" y2="165" stroke="#c53030" stroke-width="2.5"/><path d="M97,45 A25,25 0 0,0 109,47" fill="none" stroke="#c53030" stroke-width="1.5"/><path d="M109,47 A25,25 0 0,0 123,43" fill="none" stroke="#c53030" stroke-width="1.5"/><text x="110" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="170" font-size="14" font-weight="bold">ب</text><text x="205" y="170" font-size="14" font-weight="bold">ج</text><text x="108" y="182" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="55" y="95" font-size="12" fill="#0284c7">٦ سم</text><text x="168" y="95" font-size="12" fill="#0284c7">٨ سم</text><text x="72" y="180" font-size="12" fill="#0284c7">٣ سم</text>`);
+
+/* الجدول الرسمي المعتمد لكل مادة بتوقيت مصر (+02:00) */
+const OFFICIAL_SCHEDULES = {
+  arabic:     { shortCode: "AR", start: "2027-01-03T20:00", end: "2027-01-03T21:00", duration: 60, dayLabel: "الأحد ٢٠٢٧/١/٣", timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
+  english:    { shortCode: "EN", start: "2027-01-04T20:00", end: "2027-01-04T21:00", duration: 60, dayLabel: "الاثنين ٢٠٢٧/١/٤", timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
+  science:    { shortCode: "SC", start: "2027-01-08T20:00", end: "2027-01-08T20:45", duration: 45, dayLabel: "الجمعة ٢٠٢٧/١/٨", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  math:       { shortCode: "MA", start: "2027-01-10T20:00", end: "2027-01-10T20:45", duration: 45, dayLabel: "الأحد ٢٠٢٧/١/١٠", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  history:    { shortCode: "HI", start: "2027-01-11T20:00", end: "2027-01-11T20:45", duration: 45, dayLabel: "الاثنين ٢٠٢٧/١/١١", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  philosophy: { shortCode: "PH", start: "2027-01-12T20:00", end: "2027-01-12T20:45", duration: 45, dayLabel: "الثلاثاء ٢٠٢٧/١/١٢", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" }
+};
+
+const DEFAULT_SUBJECTS = {
+  history: {
+    name: "التاريخ", pass: "HI555", duration: 45,
+    scheduledStart: OFFICIAL_SCHEDULES.history.start, scheduledEnd: OFFICIAL_SCHEDULES.history.end,
+    questions: [
+      { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. ركّز المؤرخ (ول ديورانت) في مفهومه للحضارة على الجانب:", options:["أ) العسكري والسياسي","ب) الاجتماعي والثقافي","ج) الاقتصادي والتجاري","د) الجغرافي والمناخي"], ans:1 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٢. بدأت العصور التاريخية بعد اختراع الإنسان لـ:", options:["أ) الزراعة","ب) الكتابة","ج) النار","د) المعادن"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. تُعدّ «صلاية الملك نعرمر» من المصادر الأولية التي تؤرخ لـ:", options:["أ) عصر الدولة الوسطى","ب) بداية الأسرات (العصر العتيق)","ج) عصر الانتقال الأول","د) عصر الدولة الحديثة"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٤. استخدمت الطبقة الوسطى والفقيرة في مصر القديمة لتسجيل معاملاتها اليومية:", options:["أ) ورق البردي","ب) الأوستراكا (الشقافات)","ج) اللوحات الحجرية","د) جدران المعابد"], ans:1 },
+      { id:5, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٥. العامل الأساسي الذي ساعد على استقرار المصري القديم وقيام الزراعة هو:", options:["أ) الموقع الجغرافي","ب) نهر النيل","ج) الثروات المعدنية","د) الحدود الطبيعية"], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. اتخذ الملك «مينا» (نعرمر) مدينة ........... عاصمة لمصر الموحدة:", options:["أ) طيبة","ب) منف (الجدار الأبيض)","ج) أواريس","د) أخيتاتون"], ans:1 },
+      { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. يُعرف عصر الدولة القديمة في التاريخ المصري القديم بـ:", options:["أ) عصر الرخاء الاقتصادي","ب) عصر بناة الأهرامات","ج) عصر المجد الحربي","د) عصر النهضة"], ans:1 },
+      { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. قامت أول ثورة اجتماعية في التاريخ المصري القديم في أواخر عهد الملك:", options:["أ) خوفو","ب) بيبي الثاني","ج) سنوسرت الثالث","د) أحمس الأول"], ans:1 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. اهتم ملوك الدولة الوسطى بالمشروعات الاقتصادية الكبرى مثل:", options:["أ) بناء الهرم الأكبر","ب) حفر قناة سيزوستريس وسد اللاهون","ج) بناء معبد الكرنك","د) تأسيس مدينة الإسكندرية"], ans:1 },
+      { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. نجح في طرد الهكسوس من مصر وتأسيس عصر الدولة الحديثة الملك:", options:["أ) سقنن رع","ب) أحمس الأول","ج) كامس","د) تحتمس الثالث"], ans:1 },
+      { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. أرسلت الملكة «حتشبسوت» رحلاتها التجارية البحرية إلى بلاد:", options:["أ) فينيقيا","ب) بونت (الصومال حاليًا)","ج) النوبة","د) بلاد الرافدين"], ans:1 },
+      { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. أول معاهدة سلام مكتوبة في التاريخ عقدها الملك رمسيس الثاني مع:", options:["أ) الفرس","ب) الحيثيين","ج) الآشوريين","د) الليبيين"], ans:1 },
+      { id:13, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٣. يُعدّ «الوزير» في نظام الحكم المصري القديم رئيسًا لـ:", options:["أ) الجيش والأسطول","ب) الإدارة المركزية والقضاء","ج) الكهنة في المعابد","د) حكام الأقاليم فقط"], ans:1 },
+      { id:14, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٤. ارتبطت صناعة ورق البردي في مصر القديمة بنبات البردي، وتميزت مصر بـ:", options:["أ) استيراده من الخارج","ب) احتكار صناعته وتصديره","ج) استخدامه في البناء","د) اقتصاره على العامة"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٥. من نتائج إيمان المصري القديم بالبعث والخلود:", options:["أ) بناء القصور الملكية","ب) تحنيط الجثث وبناء المقابر الحصينة","ج) التوسع العسكري","د) إلغاء تعدد الآلهة"], ans:1 },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): بم تفسر: أهمية دراسة التاريخ في تنمية الشعور بالمسؤولية لدى الإنسان؟", ans:"نموذج الإجابة (درجتان): لأن دراسة التاريخ تساعد الإنسان على الحفاظ على مكاسب المجتمع التي حققها الأجداد والعمل على تنميتها وحل مشكلات الحاضر." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): دلل تاريخيًا على صحة العبارة: «تُعدّ النقود والمسكوكات مصدرًا مهمًا لدراسة الحضارات».", ans:"نموذج الإجابة (درجتان): حيث تحدد العصور التاريخية، والحالة الاقتصادية للدولة من خلال وزن العملة ونوع معدنها، وصور الملوك والحكام في تلك الفترة." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): ما العلاقة بين نهر النيل وتواصل مصر الحضاري مع جيرانها؟", ans:"نموذج الإجابة (درجتان): ساعد انحدار نهر النيل من الجنوب إلى الشمال وهبوب الرياح الشمالية على سهولة حركة السفن ذهابًا وإيابًا، مما نشّط التجارة والتواصل الحضاري." },
+      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"١٩. (٣ درجات): حدد ثلاثة من النتائج المترتبة على قيام أول ثورة اجتماعية في مصر القديمة.", ans:"نموذج الإجابة (٣ درجات): تحول نظام الحكم من ملكية مطلقة إلى ملكية مقيدة يلتزم فيها الملك بالقانون، ورفعة قيمة الفرد وانتشار فكرة المساواة والعدالة الاجتماعية." },
+      { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات): وضح جهود الملك تحتمس الثالث في تكوين أول إمبراطورية مصرية (مع الإشارة لمعركة مجدو).", ans:"نموذج الإجابة (٣ درجات): قاد ١٦ حملة عسكرية لتأمين حدود مصر، وأبرزها انتصاره الساحق على أمراء آسيا بقيادة أمير قادش في معركة مجدو، وأقام أقدم إمبراطورية." },
+      { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات): قارن بين الكتابة الهيروغليفية والكتابة الديموطيقية من حيث: (الاستخدام – الفئة التي استخدمتها).", ans:"نموذج الإجابة (٣ درجات): الهيروغليفية (الخط المقدس): للنقش على جدران المعابد والمقابر وتسجيل النصوص الدينية (الكهنة). الديموطيقية (الخط الشعبي): لتدوين معاملات الحياة اليومية (عامة الشعب)." }
+    ]
+  },
+  math: {
+    name: "الرياضيات", pass: "MA333", duration: 45,
+    scheduledStart: OFFICIAL_SCHEDULES.math.start, scheduledEnd: OFFICIAL_SCHEDULES.math.end,
+    questions: [
+      { id:1, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"١. المعادلة التربيعية التي جذراها ( ٢ ، -٥ ) هي:", options:["أ) س² - ٣س - ١٠ = ٠","ب) س² + ٣س - ١٠ = ٠","ج) س² + ٣س + ١٠ = ٠","د) س² - ٧س + ١٠ = ٠"], ans:1 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٢. جذرا المعادلة: س² - ٦س + ٩ = ٠ هما:", options:["أ) حقيقيان مختلفان","ب) حقيقيان متساويان","ج) مركبان غير حقيقيين","د) غير نسبيين"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٣. أبسط صورة للمقدار (١ + ت)⁴ حيث ت² = -١ هي:", options:["أ) ٤","ب) -٤","ج) ٤ت","د) -٤ت"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٤. إذا كان: ٢ + ٣ت = س + ص ت حيث س ، ص ∈ ح ، فإن قيمة (٢س - ص) تساوي:", options:["أ) ١","ب) ٧","ج) -١","د) ٥"], ans:0 },
+      { id:5, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٥. تكون الدالة د(س) = س² - ٥س + ٦ سالبة في الفترة:", options:["أ) [ ٢ ، ٣ ]","ب) ] ٢ ، ٣ [","ج) ح - [ ٢ ، ٣ ]","د) ح - ] ٢ ، ٣ ["], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٦. الزاوية التي قياسها ١٢٠° يكافئها بالتقدير الدائري:", options:["أ) ط / ٣","ب) ٢ط / ٣","ج) ٣ط / ٤","د) ٥ط / ٦"], ans:1 },
+      { id:7, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٧. إذا كان جا هـ = ٣ / ٥ حيث هـ ∈ ] ٩٠° ، ١٨٠° [ ، فإن ظا هـ تساوي:", options:["أ) ٣ / ٤","ب) -٣ / ٤","ج) -٤ / ٣","د) ٤ / ٥"], ans:1 },
+      { id:8, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٨. القيمة العددية للمقدار: جا ٣٠° + جتا ٦٠° تساوي:", options:["أ) صفر","ب) ١","ج) √٣","د) ١ / ٢"], ans:1 },
+      { id:9, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٩. الزاوية التي قياسها (-٣٠٠°) تقع في الربع:", options:["أ) الأول","ب) الثاني","ج) الثالث","د) الرابع"], ans:3 },
+      { id:10, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"١٠. مساحة المثلث أ ب جـ الذي فيه: أ ب = ٨ سم ، ب جـ = ١٠ سم ، ق(∠ ب) = ٣٠° تساوي:", options:["أ) ٤٠ سم²","ب) ٢٠ سم²","ج) ٢٠√٣ سم²","د) ٨٠ سم²"], ans:1 },
+      { id:11, type:"mcq", marks:1, passage:"ثالثًا: الهندسة المستوية:", q:"١١. مضلعان متشابهان النسبة بين طولي ضلعين متناظرين فيهما ٣ : ٥ ، فإن النسبة بين مساحتيهما تساوي:", options:["أ) ٣ : ٥","ب) ٩ : ٢٥","ج) ٦ : ١٠","د) ٢٧ : ١٢٥"], ans:1 },
+      { id:12, type:"mcq", marks:1, image:SVG_Q12, passage:"ثالثًا: الهندسة المستوية:", q:"١٢. في الشكل المقابل: د هـ // ب جـ ، أ د = ٤ سم ، د ب = ٦ سم ، أ هـ = ٦ سم ، فإن طول هـ جـ يساوي:", options:["أ) ٨ سم","ب) ٩ سم","ج) ١٠ سم","د) ١٢ سم"], ans:1 },
+      { id:13, type:"mcq", marks:1, image:SVG_Q13, passage:"ثالثًا: الهندسة المستوية:", q:"١٣. في الشكل المقابل: △ أ ب جـ قائم الزاوية في أ ، أ د ⊥ ب جـ ، ب د = ٤ سم ، د جـ = ٩ سم ، فإن طول أ د يساوي:", options:["أ) ٥ سم","ب) ٦ سم","ج) ٦,٥ سم","د) ١٣ سم"], ans:1 },
+      { id:14, type:"mcq", marks:1, image:SVG_Q14, passage:"ثالثًا: الهندسة المستوية:", q:"١٤. في الشكل المقابل: و هـ قطعة مماسة للدائرة عند هـ ، و أ = ٤ سم ، أ ب = ٥ سم ، فإن طول و هـ يساوي:", options:["أ) ٢√٧ سم","ب) ٦ سم","ج) ٩ سم","د) ٤,٥ سم"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"ثالثًا: الهندسة المستوية:", q:"١٥. تقاطع المستقيمان الحاملان لوترين في دائرة خارجها عند نقطة و ، فحصرا قوسين قياساهما ١١٠° ، ٤٠° ، فإن ق(∠ و) يساوي:", options:["أ) ٧٠°","ب) ٣٥°","ج) ٧٥°","د) ١٥٠°"], ans:1 },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٦. (جبر – درجتان): أوجد قيمة ك التي تجعل جذري المعادلة: س² - ٤س + ك = ٠ حقيقيين متساويين.", ans:"نموذج الإجابة (درجتان): بما أن الجذرين حقيقيان متساويان، فإن المميز (ب² - ٤ أ جـ) = ٠ ⇐ (-٤)² - ٤(١)(ك) = ٠ ⇐ ١٦ - ٤ك = ٠ ⇐ ك = ٤." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٧. (جبر – درجتان): أوجد في ح مجموعة حل المتباينة: س² - ٤ < ٠ .", ans:"نموذج الإجابة (درجتان): نوجد أصفار الدالة المرتبطة: س² - ٤ = ٠ ⇐ س = ±٢. إشارة الدالة سالبة بين الجذرين، إذن مجموعة الحل هي الفترة المفتوحة ] -٢ ، ٢ [." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٨. (حساب مثلثات – درجتان): إذا كان جا (٢هـ + ١٠°) = جتا (٣هـ - ٢٠°) حيث هـ زاوية حادة موجبة ، فأوجد قيمة هـ .", ans:"نموذج الإجابة (درجتان): بما أن جا (٢هـ + ١٠°) = جتا (٣هـ - ٢٠°) والزاويتان حادتان موجبتان، فإن مجموعهما ٩٠° ⇐ (٢هـ + ١٠°) + (٣هـ - ٢٠°) = ٩٠° ⇐ ٥هـ - ١٠° = ٩٠° ⇐ ٥هـ = ١٠٠° ⇐ هـ = ٢٠°." },
+      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"١٩. (حساب مثلثات – ٣ درجات): إذا كان جا أ = ٣ / ٥ حيث أ ∈ ] ٩٠° ، ١٨٠° [ ، وكان جتا ب = ٤ / ٥ حيث ب ∈ ] ٢٧٠° ، ٣٦٠° [ ، فأوجد القيمة العددية للمقدار: جا أ جتا ب + جتا أ جا ب .", ans:"نموذج الإجابة (٣ درجات): الزاوية أ في الربع الثاني ⇐ جتا أ = -٤/٥. الزاوية ب في الربع الرابع ⇐ جا ب = -٣/٥. المقدار = (٣/٥)(٤/٥) + (-٤/٥)(-٣/٥) = ١٢/٢٥ + ١٢/٢٥ = ٢٤/٢٥." },
+      { id:20, type:"essay", marks:3, image:SVG_Q20, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"٢٠. (هندسة – ٣ درجات): في الشكل المقابل: س ص // ب جـ ، أ س = ٤ سم ، س ب = ٦ سم ، أ ص = ٨ سم ، أوجد طول ص جـ وطول أ جـ .", ans:"نموذج الإجابة (٣ درجات): بما أن س ص // ب جـ، فإن: أ س / س ب = أ ص / ص جـ ⇐ ٤ / ٦ = ٨ / ص جـ ⇐ ص جـ = (٦ × ٨) / ٤ = ١٢ سم. ويكون طول أ جـ = أ ص + ص جـ = ٨ + ١٢ = ٢٠ سم." },
+      { id:21, type:"essay", marks:3, image:SVG_Q21, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"٢١. (هندسة – ٣ درجات): في الشكل المقابل: أ ب = ٦ سم ، أ جـ = ٨ سم ، أ د ينصف (∠ أ) ويقطع ب جـ في د بحيث ب د = ٣ سم . أوجد طول د جـ وطول المنصف الداخلي أ د .", ans:"نموذج الإجابة (٣ درجات): بما أن أ د ينصف (∠ أ) من الداخل، فإن: أ ب / أ جـ = ب د / د جـ ⇐ ٦ / ٨ = ٣ / د جـ ⇐ د جـ = (٨ × ٣) / ٦ = ٤ سم. طول المنصف الداخلي أ د = √(أ ب × أ جـ - ب د × د جـ) = √(٦ × ٨ - ٣ × ٤) = √(٤٨ - ١٢) = √٣٦ = ٦ سم." }
+    ]
+  },
+  science: {
+    name: "العلوم المتكاملة", pass: "SC444", duration: 45,
+    scheduledStart: OFFICIAL_SCHEDULES.science.start, scheduledEnd: OFFICIAL_SCHEDULES.science.end,
+    questions: [
+      { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. النسبة المئوية للماء العذب من إجمالي المياه على سطح الأرض تبلغ نحو:", options:["أ) ٩٧٪","ب) ٣٪","ج) ٣٠٪","د) ٧٠٪"], ans:1 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٢. ترجع قطبية جزيء الماء (H2O) إلى:", options:["أ) تساوي السالبية الكهربية","ب) كبر السالبية الكهربية للأكسجين","ج) وجود روابط أيونية","د) الشكل الخطي للجزيء"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. الخاصية التي تسمح للحشرات بالسير فوق سطح الماء دون أن تغوص هي:", options:["أ) الكثافة النوعية","ب) التوتر السطحي","ج) الحرارة النوعية","د) اللزوجة"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٤. عند تجمد الماء تقل كثافته ويزداد حجمه بسبب تكون:", options:["أ) بلورات سداسية ذات فراغات","ب) روابط فلزية","ج) أيونات هيدروجين حرة","د) تفاعلات أكسدة"], ans:0 },
+      { id:5, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٥. تكيف أسماك الأعماق السحيقة مع الضغط الهيدروستاتيكي المرتفع يتم من خلال:", options:["أ) امتلاك مثانة هوائية كبيرة","ب) غياب المثانة الهوائية ومرونة الجسم","ج) زيادة نسبة الأملاح بالدم","د) تنفس الهواء الجوي"], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. الرقم الهيدروجيني (pH) لمياه المحيطات النقية يميل قليلاً إلى الوسط:", options:["أ) الحمضي القوي","ب) القاعدي الضعيف (٧,٥ - ٨,٤)","ج) المتعادل تمامًا (٧)","د) القاعدي القوي (١٣)"], ans:1 },
+      { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. الطبقة الجوية التي تحدث فيها معظم التقلبات المناخية والطقس هي:", options:["أ) التروبوسفير","ب) الستراتوسفير","ج) الميزوسفير","د) الثيرموسفير"], ans:0 },
+      { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. توجد طبقة الأوزون التي تحمي الأرض من الأشعة فوق البنفسجية في طبقة:", options:["أ) التروبوسفير","ب) الستراتوسفير","ج) الإكسوسفير","د) الميزوسفير"], ans:1 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. ينتج المطر الحمضي أساسًا عن ذوبان أكاسيد الكبريت وأكاسيد ........... في ماء المطر:", options:["أ) النيتروجين","ب) الصوديوم","ج) الكالسيوم","د) الحديد"], ans:0 },
+      { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. التربة التي تتميز بأكبر قدرة على الاحتفاظ بالماء وضعف التهوية هي التربة:", options:["أ) الرملية","ب) الطينية","ج) الصفراء","د) الحصوية"], ans:1 },
+      { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. عملية تحول التربة الخصبة إلى أراضٍ جافة غير منتجة نتيجة الرعي الجائر وتغير المناخ تُعرف بـ:", options:["أ) التملح","ب) التصحر","ج) التجوية الكيميائية","د) الترسيب"], ans:1 },
+      { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. الجهاز المستخدم لقياس الضغط الجوي بدقة في محطات الأرصاد هو:", options:["أ) الهيجرومتر","ب) البارومتر","ج) الأنيمومتر","د) الفولتميتر"], ans:1 },
+      { id:13, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٣. كلما ارتفعنا إلى أعلى في الغلاف الجوي فإن الضغط الجوي:", options:["أ) يزداد بانتظام","ب) يقل تدريجيًا","ج) يظل ثابتًا","د) يتضاعف"], ans:1 },
+      { id:14, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٤. أي الغازات الآتية يُعدّ من أهم الغازات الدفيئة المسببة للاحتباس الحراري؟", options:["أ) الأكسجين","ب) ثاني أكسيد الكربون","ج) النيتروجين","د) الأرجون"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٥. من طرق الاستدامة البيئية لمعالجة تملح التربة الزراعية:", options:["أ) الإفراط في الأسمدة الكيميائية","ب) تحسين شبكات الصرف الزراعي","ج) الري بالغمر المستمر","د) إزالة الغطاء النباتي"], ans:1 },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): علل: ارتفاع درجة غليان الماء النقي (١٠٠°م) مقارنة بمركبات مماثلة له في الكتلة الجزيئية.", ans:"نموذج الإجابة (درجتان): بسبب وجود الروابط الهيدروجينية بين جزيئات الماء القطبية، والتي تتطلب طاقة حرارية كبيرة لكسرها عند الغليان." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): ما المقصود بـ «الضغط الأسموزي»، وكيف تتكيف أسماك المياه العذبة معه؟", ans:"نموذج الإجابة (درجتان): الضغط الأسموزي هو الضغط الناتج عن اختلاف تركيز الأملاح على جانبي غشاء شبه منفذ؛ وتتكيف أسماك المياه العذبة بطرد الماء الزائد عن طريق الكليتين في صورة بول مخفف." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): اذكر اثنين من الآثار السلبية لظاهرة الاحتباس الحراري على الغلاف المائي.", ans:"نموذج الإجابة (درجتان): ذوبان الجليد عند القطبين مما يؤدي لارتفاع منسوب البحار والمحيطات، وزيادة حموضة المحيطات وتهديد الشعاب المرجانية." },
+      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"١٩. (٣ درجات): قارن بين التربة الرملية والتربة الطينية من حيث: (حجم الحبيبات – المسامية – القدرة على الاحتفاظ بالماء).", ans:"نموذج الإجابة (٣ درجات): الرملية: حبيبات كبيرة، مسامية عالية، احتفاظ ضعيف بالماء. الطينية: حبيبات دقيقة، مسامية منخفضة، احتفاظ عالٍ بالماء." },
+      { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات): وضح دور كلٍّ من: (البلاستيدات الخضراء – الثغور) في تكيف النباتات مع الظروف البيئية.", ans:"نموذج الإجابة (٣ درجات): البلاستيدات الخضراء تمتص الطاقة الضوئية للقيام بالبناء الضوئي، والثغور تنظم تبادل الغازات وعملية النتح لتبريد النبات." },
+      { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات): اقترح ثلاثة حلول علمية للحد من تلوث المياه العذبة والحفاظ على استدامتها.", ans:"نموذج الإجابة (٣ درجات): معالجة مياه الصرف الصحي والصناعي قبل صرفها، ترشيد استخدام المبيدات والأسمدة الكيميائية، وتطبيق قوانين حماية المجاري المائية." }
+    ]
+  },
+  philosophy: {
+    name: "الفلسفة والمنطق", pass: "PH666", duration: 45,
+    scheduledStart: OFFICIAL_SCHEDULES.philosophy.start, scheduledEnd: OFFICIAL_SCHEDULES.philosophy.end,
+    questions: [
+      { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. عندما يضع طالب جدولاً زمنيًا لمراجعة دروسه قبل الامتحانات، فإن هذا يُعبّر عن نشاط عقلي هو:", options:["أ) تذكر الماضي","ب) تنظيم التفكير","ج) حل المشكلات","د) التخطيط للمستقبل"], ans:3 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٢. يُعبّر التفكير عن مضمونه من خلال:", options:["أ) الانفعالات الحادة","ب) اللغة الرمزية والمنطوقة","ج) الحركات اللاإرادية","د) الحواس الخمس فقط"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. الأسلوب الذي يعتمد على ربط الأسباب المباشرة بالظواهر لتفسيرها هو الأسلوب:", options:["أ) الخرافي","ب) العلمي","ج) الفلسفي","د) الديني"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٤. تصديق شخص بأن ارتداء تميمة معينة يمنع الحسد يُعدّ مثالاً على التفكير:", options:["أ) العلمي","ب) الخرافي","ج) الإبداعي","د) الفلسفي"], ans:1 },
+      { id:5, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٥. تسرّع أحد المشجعين في الحكم على لاعب جديد بالفشل من أول لمسة يُعدّ من عوامل الوقوع في خطأ التفكير وهو:", options:["أ) تغليب العاطفة على العقل","ب) التسرع في الحكم","ج) التعصب والتطرف","د) صعوبة المشكلة"], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. نشأت الفلسفة بمعناها النظري الخالص الباحث عن علل الوجود الأولى في:", options:["أ) الشرق القديم","ب) بلاد اليونان القديمة","ج) العصور الوسطى","د) العصر الحديث"], ans:1 },
+      { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. المعنى اللغوي لكلمة «فيلوسوفيا» (الفلسفة) يعني:", options:["أ) امتلاك الحقيقة المطلقة","ب) محبة الحكمة","ج) علم الطبيعة","د) فن الخطابة"], ans:1 },
+      { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. عندما يحلل الفيلسوف أسباب البطالة في المجتمع ويقترح حلولاً لمعالجتها، فإنه يمارس وظيفة:", options:["أ) تفسير الواقع","ب) تغيير الواقع","ج) استشراف المستقبل","د) وصف الماضي"], ans:1 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. توقف الفيلسوف عن إصدار حكم نهائي في قضية جدلية لحين فحص كل الأدلة يُجسّد مهارة:", options:["أ) الشك المنهجي","ب) الشك المذهبي","ج) الحوار السلبي","د) التعميم"], ans:0 },
+      { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. قيام الباحث بردّ الظاهرة إلى أصولها وجذورها الأولى يُعبّر عن مهارتي:", options:["أ) الشك والنقد","ب) التحليل والتركيب","ج) التسامح الفكري","د) التجريد"], ans:1 },
+      { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. (منطق) يُعرّف المنطق بأنه العلم الذي يبحث في القواعد العامة لـ:", options:["أ) السلوك الأخلاقي","ب) التفكير الصحيح","ج) الظواهر الطبيعية","د) التطور التاريخي"], ans:1 },
+      { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. (منطق) اللفظ الذي يُطلق على أفراد كثيرين يشتركون في صفات معينة مثل كلمة «إنسان» يُسمى حدًا:", options:["أ) جزئيًا","ب) كليًا","ج) جمعيًا","د) سالبًا"], ans:1 },
+      { id:13, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٣. (منطق) العبارة: «القاهرة عاصمة جمهورية مصر العربية» تُعدّ قضية منطقية:", options:["أ) كاذبة","ب) صادقة","ج) إنشائية","د) مهملة"], ans:1 },
+      { id:14, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٤. (منطق) القضية: «كل الطلاب مجتهدون» تُصنّف من حيث الكم والكيف بأنها:", options:["أ) كلية موجبة (ك.م)","ب) كلية سالبة (ك.س)","ج) جزئية موجبة (ج.م)","د) جزئية سالبة (ج.س)"], ans:0 },
+      { id:15, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٥. (منطق) طبقًا لمربع أرسطو، إذا صدقت القضية الكلية الموجبة (ك.م)، فإن القضية الجزئية السالبة (ج.س) تكون:", options:["أ) صادقة","ب) كاذبة (بالتناقض)","ج) مجهولة","د) متداخلة"], ans:1 },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): فرق بمثالين بين «الأسلوب العلمي» و«الأسلوب الفلسفي» في التفكير.", ans:"نموذج الإجابة (درجتان): الأسلوب العلمي يبحث في العلل القريبة المباشرة (مثل تفسير البرق بتفريغ الشحنات الكهربية)، بينما الفلسفي يبحث في العلل البعيدة والوجود ككل (مثل البحث في غاية الوجود الإنساني)." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): اذكر اثنين من عوامل الوقوع في أخطاء التفكير ذات الطابع الذاتي، موضحًا كيفية تجنبهما.", ans:"نموذج الإجابة (درجتان): (١) تغليب العاطفة على العقل، (٢) القابلية للاستهواء؛ ويتم تجنبهما بتحكيم العقل والموضوعية وفحص الأدلة قبل التصديق." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): علل: تُعدّ مهارة «التسامح الفكري» ضرورة لنجاح الحوار الفلسفي البنّاء.", ans:"نموذج الإجابة (درجتان): لأن التسامح الفكري يقوم على تقبل الرأي الآخر والاعتراف بنسبية الحقيقة، مما يمنع التعصب ويحول الخلاف إلى حوار مثمر." },
+      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"١٩. (٣ درجات): حدد وظائف التفكير الفلسفي الثلاث، مع إعطاء مثال تطبيقي لوظيفة «استشراف المستقبل».", ans:"نموذج الإجابة (٣ درجات): الوظائف: تفسير الواقع، تغيير الواقع، استشراف المستقبل. مثال استشراف المستقبل: وضع الفلاسفة تصورات أخلاقية لتنظيم استخدام الذكاء الاصطناعي مستقبلاً." },
+      { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات – منطق): حول الحد الكلي «كتاب» إلى حد جزئي بثلاث طرق مختلفة.", ans:"نموذج الإجابة (٣ درجات): (١) الإشارة: هذا الكتاب. (٢) التخصيص: كتاب الأيام لطه حسين. (٣) الإضافة: كتابي." },
+      { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات – منطق): على فرض كذب القضية: «بعض الفلاسفة شعراء»، ما حكم القضية التي تقابلها بالتناقض مع التعليل؟", ans:"نموذج الإجابة (٣ درجات): القضية المعطاة جزئية موجبة (ج.م) كاذبة، تقابلها بالتناقض القضية الكلية السالبة (ك.س): «لا فيلسوف شاعر»، وحكمها صادقة لأن المتناقضتين لا تصدقان معًا ولا تكذبان معًا." }
+    ]
+  },
+  arabic: {
+    name: "اللغة العربية", pass: "AR111", duration: 60,
+    scheduledStart: OFFICIAL_SCHEDULES.arabic.start, scheduledEnd: OFFICIAL_SCHEDULES.arabic.end,
+    questions: [
+      { id:1, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"١. معنى كلمة «يحاكي» في سياق الفقرة:", options:["أ) ينافس","ب) يقلّد ويشابه","ج) يتجاوز","د) يعارض"], ans:1 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٢. علاقة جملة «إذ لم يعد دور الآلة مقتصرًا...» بما قبلها:", options:["أ) نتيجة","ب) تعليل وتوضيح","ج) استدراك","د) تفصيل بعد إجمال"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٣. الفكرة الرئيسة للفقرة السابقة هي:", options:["أ) تاريخ الثورة الصناعية الرابعة","ب) قدرات الذكاء الاصطناعي وتحدياته","ج) مخاطر البرمجة على العمل","د) قوانين الملكية الفكرية"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٤. من التحديات التي أشار إليها الكاتب نتيجة تطور الذكاء الاصطناعي:", options:["أ) ضعف سرعة الإنترنت","ب) ارتفاع تكلفة الأجهزة","ج) دقة المعلومات وحقوق الملكية","د) نقص المبرمجين"], ans:2 },
+      { id:5, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٥. (٣ درجات): استنتج من الفقرة سببًا يدعو إلى سنّ تشريعات تنظم استخدام الذكاء الاصطناعي.", ans:"نموذج الإجابة (٣ درجات): لحماية حقوق الملكية الفكرية، وضمان دقة المعلومات المنتجة، ومنع الإضرار بسوق العمل والقيم المجتمعية." },
+      { id:6, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٦. (٣ درجات): اقترح حلّين عمليين للاستفادة من الذكاء الاصطناعي في التعليم دون الإضرار بمهارات التفكير لدى الطلاب.", ans:"نموذج الإجابة (٣ درجات): استخدام الذكاء الاصطناعي كأداة مساعدة للبحث وتوليد الأفكار مع إلزام الطالب بصياغة التحليل بأسلوبه، وتصميم اختبارات تقيس الفهم والاستنتاج لا الحفظ." },
+      { id:7, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٧. مضاد كلمة «يذود» في السياق:", options:["أ) يهجم","ب) يخذل ويترك","ج) يراقب","د) يرحل"], ans:1 },
+      { id:8, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٨. اللون البياني في قوله «يرون فيه السيف الذي يذود عن حماهم»:", options:["أ) تشبيه بليغ","ب) استعارة مكنية","ج) كناية عن صفة","د) مجاز مرسل"], ans:0 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٩. المغزى الضمني من الفقرة السابقة:", options:["أ) التحذير من الحروب","ب) التناقض بين حاجة القوم للبطل وجحودهم","ج) إظهار ضعف عبس","د) الدعوة إلى الهجرة"], ans:1 },
+      { id:10, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"١٠. تُظهر العبارة «ينتزع مكانته بحدّ حسامه... لا استجداءً لعطف أحد» سمة شخصية لعنترة هي:", options:["أ) التهور والاندفاع","ب) عزة النفس والاعتماد على الذات","ج) حب الانتقام","د) الغرور والتعالي"], ans:1 },
+      { id:11, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):", q:"١١. (٣ درجات): وازن من حيث الدلالة الشعورية بين نظرة قوم عنترة له وقت الحرب ووقت السلم.", ans:"نموذج الإجابة (٣ درجات): وقت الحرب ينظرون إليه نظرة اعتزاز واعتماد كحامٍ للقبيلة، أما وقت السلم فينظرون إليه نظرة دونية وجحود لحقه في الحرية والكرامة." },
+      { id:12, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):", q:"١٢. (٣ درجات): من خلال دراستك لقصة (عنترة بن شداد)، دلّل على امتلاكه موهبة الفروسية والشعر معًا، مبينًا أثر ذلك في نفسه.", ans:"نموذج الإجابة (٣ درجات): كان فارسًا شجاعًا يحمي قبيلته في المعارك، وشاعرًا فصيحًا ينظم المعلقات؛ مما عمّق إحساسه بالظلم لتناقض مكانته الحقيقية مع نظرة المجتمع له." },
+      { id:13, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):\nوَمَنْ يَكُ ذا فَضْلٍ فَيَبْخَلْ بِفَضْلِهِ .. عَلَى قَوْمِهِ يُسْتَغْنَ عَنْهُ وَيُذْمَمِ\nوَمَنْ هَابَ أَسْبَابَ الْمَنايَا يَنَلْنَهُ .. وَإِنْ يَرْقَ أَسْبَابَ السَّمَاءِ بِسُلَّمِ\nوَمَنْ يَجْعَلِ الْمَعْرُوفَ مِنْ دُونِ عِرْضِهِ .. يَفِرْهُ وَمَنْ لَا يَتَّقِ الشَّتْمَ يُشْتَمِ", q:"١٣. المقصود بقوله «أسباب المنايا» في البيت الثاني:", options:["أ) طرق النجاة","ب) طرق الموت ومسبباته","ج) وسائل القتال","د) أسباب الخوف"], ans:1 },
+      { id:14, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):\nوَمَنْ يَكُ ذا فَضْلٍ فَيَبْخَلْ بِفَضْلِهِ .. عَلَى قَوْمِهِ يُسْتَغْنَ عَنْهُ وَيُذْمَمِ\nوَمَنْ هَابَ أَسْبَابَ الْمَنايَا يَنَلْنَهُ .. وَإِنْ يَرْقَ أَسْبَابَ السَّمَاءِ بِسُلَّمِ\nوَمَنْ يَجْعَلِ الْمَعْرُوفَ مِنْ دُونِ عِرْضِهِ .. يَفِرْهُ وَمَنْ لَا يَتَّقِ الشَّتْمَ يُشْتَمِ", q:"١٤. العلاقة بين شطري البيت الأول (فعل الشرط وجوابه):", options:["أ) تعليل","ب) نتيجة","ج) تفصيل","د) ترادف"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):\nوَمَنْ يَكُ ذا فَضْلٍ فَيَبْخَلْ بِفَضْلِهِ .. عَلَى قَوْمِهِ يُسْتَغْنَ عَنْهُ وَيُذْمَمِ\nوَمَنْ هَابَ أَسْبَابَ الْمَنايَا يَنَلْنَهُ .. وَإِنْ يَرْقَ أَسْبَابَ السَّمَاءِ بِسُلَّمِ\nوَمَنْ يَجْعَلِ الْمَعْرُوفَ مِنْ دُونِ عِرْضِهِ .. يَفِرْهُ وَمَنْ لَا يَتَّقِ الشَّتْمَ يُشْتَمِ", q:"١٥. الصورة البيانية في قوله «هاب أسباب المنايا ينلنه»:", options:["أ) استعارة مكنية","ب) تشبيه مجمل","ج) استعارة تصريحية","د) مجاز مرسل"], ans:0 },
+      { id:16, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):\nوَمَنْ يَكُ ذا فَضْلٍ فَيَبْخَلْ بِفَضْلِهِ .. عَلَى قَوْمِهِ يُسْتَغْنَ عَنْهُ وَيُذْمَمِ\nوَمَنْ هَابَ أَسْبَابَ الْمَنايَا يَنَلْنَهُ .. وَإِنْ يَرْقَ أَسْبَابَ السَّمَاءِ بِسُلَّمِ\nوَمَنْ يَجْعَلِ الْمَعْرُوفَ مِنْ دُونِ عِرْضِهِ .. يَفِرْهُ وَمَنْ لَا يَتَّقِ الشَّتْمَ يُشْتَمِ", q:"١٦. تندرج الأبيات السابقة تحت غرض شعري شاع في العصر الجاهلي وهو:", options:["أ) الفخر القبلي","ب) الحكمة","ج) الوصف","د) الرثاء"], ans:1 },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):", q:"١٧. (درجتان): اشرح البيت الثالث بأسلوبك، موضحًا أثر فعل المعروف في صون كرامة الإنسان.", ans:"نموذج الإجابة (درجتان): من يصنع المعروف مع الناس يجعل إحسانه درعًا يحمي عرضه وكرامته من الذم، ومن لا يتجنب شتم الناس يتعرض للإهانة." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):", q:"١٨. (درجتان): استنتج سمة من سمات أسلوب الشاعر في الأبيات السابقة.", ans:"نموذج الإجابة (درجتان): الاعتماد على أسلوب الشرط للربط بين الأسباب والنتائج، ووضوح الألفاظ، وكثرة الحكم المستمدة من التجارب." },
+      { id:19, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"١٩. المحسن البديعي في قوله «يقرّب إليك البعيد ويبعّد عنك القريب»:", options:["أ) جناس تام","ب) مقابلة","ج) تورية","د) التفات"], ans:1 },
+      { id:20, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢٠. نوع الأسلوب في «إياك ومصاحبة الكذّاب»:", options:["أ) خبري","ب) إنشائي طلبي (تحذير)","ج) إنشائي غير طلبي","د) خبري لفظًا إنشائي معنى"], ans:1 },
+      { id:21, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢١. التشبيه في «فإنه كالسراب» يوحي بـ:", options:["أ) السرعة والخفة","ب) الخداع والوهم","ج) الصفاء والنقاء","د) القوة والصلابة"], ans:1 },
+      { id:22, type:"essay", marks:3, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):", q:"٢٢. (٣ درجات): حدد سمتين من الخصائص الفنية لفن الوصية ظهرتا في النص السابق.", ans:"نموذج الإجابة (٣ درجات): الإيجاز وقصر الجمل، وتنوع الأساليب الإنشائية (النداء والتحذير والأمر)، وتوظيف الصور البيانية للإقناع." },
+      { id:23, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٣. من سمات الشعر في عصر صدر الإسلام:", options:["أ) التوسع في الألفاظ الوحشية","ب) تهذيب الألفاظ ومحاكاة القرآن","ج) شيوع الغزل الصريح","د) العصبية القبلية"], ans:1 },
+      { id:24, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٤. ازدهرت الخطابة في العصر الأموي لعدة أسباب منها:", options:["أ) قلة الفتوحات الإسلامية","ب) الصراعات الحزبية والسياسية","ج) انعزال القبائل في البادية","د) اختفاء الشعر تمامًا"], ans:1 },
+      { id:25, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٥. أول ما بدأ به الشعراء الجاهليون قصائدهم غالبًا هو:", options:["أ) الوصف","ب) الحكمة","ج) البكاء على الأطلال والغزل","د) الفخر"], ans:2 },
+      { id:26, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٦. قال الشاعر: «أتاك الربيع الطلق يختال ضاحكًا». نوع الصورة البيانية في «يختال ضاحكًا»:", options:["أ) تشبيه بليغ","ب) استعارة مكنية","ج) استعارة تصريحية","د) كناية"], ans:1 },
+      { id:27, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٧. قال الشاعر: «بيضُ الصنائع، سودُ الوقائع، خضرُ المرابع». المحسن البديعي في البيت:", options:["أ) حسن تقسيم وجناس ناقص","ب) تصريع","ج) طباق سلب","د) تورية"], ans:0 },
+      { id:28, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٨. قال الشاعر: «يا ليلُ الصبُّ متى غده». نوع الأسلوب في البيت:", options:["أ) خبري","ب) إنشائي طلبي (نداء واستفهام)","ج) إنشائي غير طلبي","د) خبري لفظًا إنشائي معنى"], ans:1 },
+      { id:29, type:"essay", marks:2, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٩. (درجتان): علل تسمية المعلقات بهذا الاسم (اذكر رأيين).", ans:"نموذج الإجابة (درجتان): قيل لأنها عُلّقت على أستار الكعبة بعد كتابتها بماء الذهب، وقيل لأنها سريعة التعلق في أذهان الناس لجمالها." },
+      { id:30, type:"essay", marks:2, passage:"ثالثًا: الأدب والبلاغة:", q:"٣٠. (درجتان): استخرج من قول الشاعر: (العلم نورٌ يهدي الحائرين) تشبيهًا وبين نوعه وسر جماله.", ans:"نموذج الإجابة (درجتان): «العلم نور» – تشبيه بليغ (شبّه العلم بالنور)، وسر جماله التوضيح." },
+      { id:31, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣١. «أصبح المصريون مدركين قيمة العمل». خبر الفعل الناسخ في الجملة:", options:["أ) المصريون","ب) مدركين","ج) قيمة","د) العمل"], ans:1 },
+      { id:32, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٢. «ما زال الماءُ في الإناء» – «ما زال الماءُ من الإناء». إعراب كلمة (الماء) على الترتيب:", options:["أ) اسم ما زال - فاعل","ب) فاعل - اسم ما زال","ج) كلاهما اسم ما زال","د) كلاهما فاعل"], ans:0 },
+      { id:33, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٣. «أوشك الطلاب أن يتفوقوا». حكم اقتران خبر (أوشك) بـ (أن):", options:["أ) يقل","ب) يكثر","ج) يجب","د) يمتنع"], ans:1 },
+      { id:34, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٤. «شرع المهندسون يخططون للمشروع». المحل الإعرابي لجملة (يخططون):", options:["أ) رفع خبر شرع","ب) نصب خبر شرع","ج) نصب حال","د) لا محل لها"], ans:1 },
+      { id:35, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٥. «أخذت الشعوب تتقدم». الفعل (أخذت) في الجملة:", options:["أ) تام وفاعله الشعوب","ب) ناقص واسمه الشعوب","ج) تام وفاعله مستتر","د) ناقص وخبره مفرد"], ans:1 },
+      { id:36, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٦. «أمعطٍ الغنيُّ الفقيرَ حقَّه؟». إعراب كلمة (الفقير):", options:["أ) مفعول به أول","ب) مفعول به ثانٍ","ج) فاعل سد مسد الخبر","د) مضاف إليه"], ans:0 },
+      { id:37, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٧. «الوطنُ مصونٌ أبناؤه». إعراب كلمة (أبناؤه):", options:["أ) فاعل مرفوع","ب) نائب فاعل مرفوع","ج) مفعول به منصوب","د) خبر ثانٍ"], ans:1 },
+      { id:38, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٨. «المؤمن صبورٌ عند الشدائد». صيغة المبالغة في الجملة على وزن:", options:["أ) فعيل","ب) فعول","ج) مفعال","د) فعل"], ans:1 },
+      { id:39, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٩. «كن حذرًا أعداءَك». إعراب كلمة (أعداءك):", options:["أ) مفعول به منصوب","ب) مضاف إليه مجرور","ج) خبر كن منصوب","د) فاعل مرفوع"], ans:0 },
+      { id:40, type:"essay", marks:2, passage:"رابعًا: النحو:", q:"٤٠. (درجتان): «عسى المتفوقون مكرمين» – صوّب الخطأ في الجملة السابقة مع بيان السبب.", ans:"نموذج الإجابة (درجتان): الصواب: «عسى المتفوقون أن يُكرموا» (أو يُكرمون)؛ لأن خبر (عسى) يجب أن يكون جملة فعلية فعلها مضارع، ويكثر اقترانه بـ (أن)." },
+      { id:41, type:"essay", marks:5, passage:"خامسًا: التعبير (سؤال مقالي من جزأين – ٥ درجات):", q:"٤١. أ) التعبير الوظيفي (درجتان): اكتب لافتة تحث فيها زملاءك على الحفاظ على مرافق المدرسة ونظافتها.\nب) التعبير الإبداعي (٣ درجات): اكتب فقرة فيما لا يقل عن ١٦ سطرًا ولا يزيد عن ٢٠ سطرًا حول دور الشباب في بناء الجمهورية الجديدة وتحقيق التنمية المستدامة.", ans:"نموذج الإجابة (٥ درجات): (أ) اللافتة (درجتان): تُراعى الدقة والإيجاز وجمال الخط داخل الإطار (مثل: «مدرستك بيتك الثاني، فحافظ على نظافتها ومرافقها»). (ب) التعبير الإبداعي (٣ درجات): يُراعى الالتزام بعدد الأسطر (١٦-٢٠ سطرًا)، وترابط الأفكار، وسلامة اللغة وعلامات الترقيم." }
+    ]
+  },
+  english: {
+    name: "اللغة الإنجليزية", pass: "EN222", duration: 60,
+    scheduledStart: OFFICIAL_SCHEDULES.english.start, scheduledEnd: OFFICIAL_SCHEDULES.english.end,
+    questions: [
+      { id:1, type:"mrq", marks:1, passage:"A. Vocabulary and Structure - Choose the (TWO) correct answers out of the FIVE (5) options given:", q:"1. \"The organization aims to preserve endangered marine species.\" The two synonyms of the underlined word 'preserve' are ..............", options:["a) destroy","b) protect","c) neglect","d) conserve","e) expose"], ans:[1,3] },
+      { id:2, type:"mrq", marks:1, passage:"A. Vocabulary and Structure - Choose the (TWO) correct answers out of the FIVE (5) options given:", q:"2. \"Spreading false rumours online can harm a person's reputation.\" The two antonyms of the underlined word 'harm' are ..............", options:["a) damage","b) benefit","c) injure","d) assist","e) ruin"], ans:[1,3] },
+      { id:3, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"3. Ecotourism encourages travellers to respect local ............ and avoid damaging natural habitats.", options:["a) cultures","b) pollutants","c) factories","d) barriers"], ans:0 },
+      { id:4, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"4. Mohamed Salah is widely admired for his generosity and regular ............ to hospitals and charities.", options:["a) complaints","b) donations","c) obstacles","d) rumours"], ans:1 },
+      { id:5, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"5. People who borrow money recklessly often end up in serious ............ and legal trouble.", options:["a) wealth","b) debt","c) profit","d) reward"], ans:1 },
+      { id:6, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"6. Moving to a new school can make some teenagers feel ............ until they make new friends.", options:["a) isolated","b) crowded","c) familiar","d) public"], ans:0 },
+      { id:7, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"7. Cybercriminals often use fake emails to ............ users into revealing their bank passwords.", options:["a) secure","b) trick","c) defend","d) update"], ans:1 },
+      { id:8, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"8. Installing reliable antivirus software protects your computer from harmful ............", options:["a) hardware","b) malware","c) keyboards","d) batteries"], ans:1 },
+      { id:9, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"9. While I ............ a documentary about wildlife last night, the power suddenly went out.", options:["a) watch","b) was watching","c) have watched","d) had watched"], ans:1 },
+      { id:10, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"10. Thousands of trees ............ every year in national parks to combat climate change.", options:["a) plant","b) are planted","c) planted","d) are planting"], ans:1 },
+      { id:11, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"11. My cousin ............ in Aswan since he started working on the solar energy project in 2023.", options:["a) lived","b) has lived","c) is living","d) lives"], ans:1 },
+      { id:12, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"12. Teenagers should avoid ............ personal photos with unknown accounts on social media.", options:["a) to share","b) sharing","c) share","d) shared"], ans:1 },
+      { id:13, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"13. (Writing Skills) In an essay, the sentence that states the main idea of the whole essay and usually appears at the end of the introduction is called the ............", options:["a) topic sentence","b) thesis statement","c) closing sentence","d) supporting detail"], ans:1 },
+      { id:14, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"14. (Writing Skills) Which of the following is the most appropriate salutation for a formal email when you do not know the recipient's name?", options:["a) Hi there,","b) Dear Sir or Madam,","c) Hey buddy,","d) What's up,"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"15. (Main Idea) What is the main idea of the passage?", options:["a) Why traditional rural farms are disappearing","b) The benefits and limits of urban farming","c) How to grow wheat on city rooftops","d) The history of hydroponic technology"], ans:1 },
+      { id:16, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"16. (Skimming & Scanning) According to the passage, hydroponics is a farming method that ............", options:["a) requires large fields of rich soil","b) grows plants in nutrient-rich water","c) works only in cold climates","d) increases carbon emissions"], ans:1 },
+      { id:17, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"17. (Explaining Concepts) How do rooftop gardens help reduce energy consumption in cities?", options:["a) By generating solar electricity","b) By absorbing heat and cooling buildings","c) By blocking all sunlight from windows","d) By replacing air conditioners completely"], ans:1 },
+      { id:18, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"18. (Comparing & Contrasting) How does urban farming differ from traditional farming according to the text?", options:["a) Urban farming produces cheaper wheat","b) Traditional farming uses no soil","c) Urban farming lacks space for staple crops","d) Traditional farming causes zero emissions"], ans:2 },
+      { id:19, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"19. (Inferring Vocabulary) The underlined word \"staple\" in the second paragraph most likely means ............", options:["a) rare and expensive","b) basic and essential","c) decorative","d) unhealthy"], ans:1 },
+      { id:20, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"20. (Summarizing) Which sentence best summarizes the second paragraph?", options:["a) Urban farming has environmental benefits but faces space and cost limits.","b) High setup costs make urban farming completely impossible.","c) City buildings are too hot for any plants to survive.","d) Transporting food over long distances makes it healthier."], ans:0 },
+      { id:21, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"21. (Making Prediction) Based on the last paragraph, what is likely to happen in the future?", options:["a) Rural farms will be completely closed down.","b) Cities will integrate smart gardens to support food security.","c) People will stop eating fresh vegetables.","d) Urban farming will replace all rice production."], ans:1 },
+      { id:22, type:"essay", marks:2, passage:"C. Translation (1) - Translate into Arabic (2 Marks):", q:"22. (2 Marks) Translate into Arabic: Voluntary work teaches young people teamwork and responsibility. It also strengthens social ties and helps build a supportive community.", ans:"Model Answer (2 Marks): يُعلّم العمل التطوعي الشباب العمل الجماعي وتحمّل المسؤولية، كما أنه يُقوّي الروابط الاجتماعية ويُساعد في بناء مجتمع متعاون (داعم)." },
+      { id:23, type:"essay", marks:2, passage:"C. Translation (2) - Translate into English (2 Marks):", q:"23. (2 Marks) Translate into English: «تُساعد السياحة البيئية في حماية البيئة الطبيعية والحفاظ على الحيوانات النادرة. كما أنها توفّر فرص عمل جديدة للسكان المحليين.»", ans:"Model Answer (2 Marks): Ecotourism helps protect the natural environment and conserve rare animals. It also provides new job opportunities for local residents." },
+      { id:24, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"24. (1 Mark): Why do you think Captain Bill Bones gave Jim Hawkins silver coins to watch out for a \"seafaring man with one leg\"?", ans:"Model Answer (1 Mark): Because he was terrified that his former pirate crew (especially Long John Silver) would find him and steal his treasure map." },
+      { id:25, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"25. (1 Mark): Do you agree with Jim's decision to take the oilskin packet from the Captain's chest? Why or why not?", ans:"Model Answer (1 Mark): Yes, because the Captain owed Jim's family money for his stay, and Jim wanted to hand the important papers to honest authorities like Dr. Livesey." },
+      { id:26, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"26. (1 Mark): How did Dr. Livesey show calmness and courage when Captain Bones threatened him at the inn?", ans:"Model Answer (1 Mark): He refused to be intimidated, spoke firmly to the Captain, and warned him that he would be arrested if he caused any trouble." },
+      { id:27, type:"essay", marks:3, passage:"E. Writing - Rewrite (3 Marks - 1 mark each):", q:"27. Rewrite the following sentences using the word(s) in brackets:\n1) During his walk to school, Omar met an old friend. (While)\n2) She started learning French three years ago and she still studies it. (for)\n3) People speak English all over the world. (spoken)", ans:"Model Answer (3 Marks): 1) While Omar was walking to school, he met an old friend. | 2) She has learned / has been learning French for three years. | 3) English is spoken all over the world." },
+      { id:28, type:"essay", marks:5, passage:"F. Writing - Essay (5 Marks):", q:"28. (5 Marks) Write an essay of about (120-150) words on: \"The Role of Youth in Building a Better Future\".", ans:"Model Answer (5 Marks): Graded according to the official rubric: 1 mark for relevance of ideas, 1 mark for choice of vocabulary, 1 mark for grammar, 1 mark for punctuation, and 1 mark for spelling." }
+    ]
+  }
+};
+const ORDERED_SUBJECT_KEYS = ["arabic", "english", "science", "math", "history", "philosophy"];
+
+let SUBJECTS = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+let currentSub = null;
+let unlockedSubs = {};
+let knownViolations = {};
+let liveCode = null;
+let liveInterval = null;
+let currentSubCodesList = [];
+let lastIssuedStudentCodes = [];
+
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+
+setInterval(() => { document.getElementById("clock").innerText = new Date().toLocaleTimeString('ar-EG'); }, 1000);
+
+function generateRandomCode() {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const l1 = letters[Math.floor(Math.random() * letters.length)];
+  const l2 = letters[Math.floor(Math.random() * letters.length)];
+  const nums = Math.floor(100000 + Math.random() * 900000).toString();
+  return `${l1}${l2}-${nums}`;
+}
+
+/* توليد باركود مستطيل 1D Barcode قياسي (Code-39) يحمل البيانات السرية فقط: كود الامتحان + الرقم السري + كود المادة */
+const CODE39_MAP = {
+  '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
+  '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
+  'A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn',
+  'F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn',
+  'K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn',
+  'P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn',
+  'U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn',
+  'Z':'nwwnwnnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'
+};
+
+function makeSecretBarcodeValue(item) {
+  const shortSub = (OFFICIAL_SCHEDULES[item.subjectKey] && OFFICIAL_SCHEDULES[item.subjectKey].shortCode) || "EX";
+  const sec = (item.secretNumber || "0000").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return `${item.code}-S${sec}-${shortSub}`;
+}
+
+function makeBarcode1DSvg(text, height = 42, barUnit = 1.45) {
+  const clean = "*" + text.toUpperCase().replace(/[^A-Z0-9\-]/g, "") + "*";
+  let x = 6;
+  let bars = "";
+  for (let i = 0; i < clean.length; i++) {
+    const pattern = CODE39_MAP[clean[i]] || CODE39_MAP['-'];
+    for (let j = 0; j < 9; j++) {
+      const w = (pattern[j] === 'w' ? 2.5 : 1) * barUnit;
+      if (j % 2 === 0) {
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`;
+      }
+      x += w;
+    }
+    x += barUnit;
+  }
+  const totalW = Math.ceil(x + 6);
+  return `<svg width="${totalW}" height="${height + 4}" viewBox="0 0 ${totalW} ${height + 4}" xmlns="${SVG_NS}"><rect width="${totalW}" height="${height + 4}" fill="#fff"/>${bars}</svg>`;
+}
+
+function formatScheduleParts(startStr, endStr, subKey) {
+  const off = OFFICIAL_SCHEDULES[subKey];
+  if (off && startStr === off.start && endStr === off.end) {
+    const parts = off.timeLabel.replace("من ", "").split(" إلى ");
+    return { dayLabel: off.dayLabel, fromLabel: parts[0], toLabel: parts[1], fullLabel: `${off.dayLabel} — ${off.timeLabel}` };
+  }
+  if (!startStr || !endStr) return { dayLabel: "غير محدد", fromLabel: "-", toLabel: "-", fullLabel: "غير محدد" };
+  const d1 = new Date(startStr + "+02:00");
+  const d2 = new Date(endStr + "+02:00");
+  const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const dayName = days[d1.getDay()];
+  const datePart = `${d1.getFullYear()}/${d1.getMonth() + 1}/${d1.getDate()}`;
+  const fmtTime = (dt) => {
+    let h = dt.getHours();
+    const m = dt.getMinutes();
+    const suffix = h >= 12 ? "م" : "ص";
+    h = h % 12 || 12;
+    return m === 0 ? `${h}:٠٠ ${suffix}` : `${h}:${m < 10 ? '0'+m : m} ${suffix}`;
+  };
+  const f = fmtTime(d1);
+  const t = fmtTime(d2);
+  return { dayLabel: `${dayName} ${datePart}`, fromLabel: f, toLabel: t, fullLabel: `${dayName} ${datePart} — من ${f} إلى ${t}` };
+}
+
+function autoCalcDurationFromInputs() {
+  const s = document.getElementById("cfg-start").value;
+  const e = document.getElementById("cfg-end").value;
+  if (!s || !e) return;
+  const d1 = new Date(s + "+02:00").getTime();
+  const d2 = new Date(e + "+02:00").getTime();
+  if (d2 > d1) {
+    const mins = Math.round((d2 - d1) / 60000);
+    document.getElementById("cfg-duration").value = mins;
+  }
+}
+
+function playAlertBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); osc.frequency.value = 880;
+    osc.connect(ctx.destination); osc.start(); setTimeout(() => osc.stop(), 300);
+  } catch(e) {}
+}
+
+function loginSystem() {
+  if (document.getElementById("sys-pass").value === "TCH2026") {
+    document.getElementById("sys-pass").value = "";
+    document.getElementById("main-login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("reset-all-btn").style.display = "inline-block";
+    renderTabs();
+    selectTab("arabic");
+    setInterval(() => { if (currentSub && unlockedSubs[currentSub]) loadMonitor(true); }, 2500);
+  } else {
+    document.getElementById("sys-err").style.display = "block";
+  }
+}
+
+async function resetEntireSystem() {
+  if (!confirm("⚠️ تحذير هام: هل أنت متأكد من تصفير ومسح جميع البيانات (الأكواد، أوراق الطلاب، التظلمات، المحادثات، والشهادات المنشورة) من كل المنصات؟")) return;
+  if (!confirm("تأكيد نهائي: لا يمكن التراجع عن المسح الشامل. هل تريد الاستمرار؟")) return;
+
+  await fetch(`${DB_URL}/codes.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/submissions.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/classwork.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/chats.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/certificates.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/appeals.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/schedule_overrides.json`, { method: "DELETE" });
+  document.getElementById("code-box").style.display = "none";
+  if (currentSub && unlockedSubs[currentSub]) loadMonitor();
+  alert("تم تصفير ومسح جميع البيانات من المنصات الأربع بنجاح!");
+}
+
+/* ترتيب التبويبات من اليمين إلى الشمال حسب ترتيب الجدول الرسمي */
+function renderTabs() {
+  const wrap = document.getElementById("subject-tabs");
+  wrap.innerHTML = "";
+  ORDERED_SUBJECT_KEYS.forEach(key => {
+    const btn = document.createElement("div");
+    btn.className = "tab" + (currentSub === key ? " active" : "");
+    btn.innerText = SUBJECTS[key].name;
+    btn.onclick = () => selectTab(key);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectTab(key) {
+  currentSub = key;
+  renderTabs();
+  if (unlockedSubs[key]) {
+    showSubjectContent();
+  } else {
+    document.getElementById("sub-content").style.display = "none";
+    document.getElementById("sub-lock").style.display = "block";
+    document.getElementById("lock-title").innerText = "مادة " + SUBJECTS[key].name;
+    document.getElementById("sub-pass").value = "";
+    document.getElementById("sub-err").style.display = "none";
+  }
+}
+
+function unlockSubject() {
+  if (document.getElementById("sub-pass").value.trim() === SUBJECTS[currentSub].pass) {
+    document.getElementById("sub-pass").value = "";
+    unlockedSubs[currentSub] = true;
+    showSubjectContent();
+  } else {
+    document.getElementById("sub-err").style.display = "block";
+  }
+}
+
+function showSubjectContent() {
+  document.getElementById("sub-lock").style.display = "none";
+  document.getElementById("sub-content").style.display = "block";
+  const sub = SUBJECTS[currentSub];
+  document.getElementById("active-sub-name").innerText = "إدارة اللجنة: " + sub.name;
+  document.getElementById("cfg-duration").value = sub.duration;
+  document.getElementById("cfg-start").value = sub.scheduledStart || "";
+  document.getElementById("cfg-end").value = sub.scheduledEnd || "";
+  renderQuestionsPreview();
+  loadMonitor();
+}
+
+function renderQuestionsPreview() {
+  const sub = SUBJECTS[currentSub];
+  const prev = document.getElementById("questions-preview");
+  prev.innerHTML = "";
+  let total = 0;
+  sub.questions.forEach(q => {
+    total += Number(q.marks);
+    let ansText = q.ans;
+    if (q.type === "mcq") ansText = q.options[q.ans];
+    if (q.type === "mrq") ansText = q.ans.map(i => q.options[i]).join(" ، ");
+    prev.innerHTML += `
+      <div class="q-preview">
+        ${q.passage ? `<div style="font-size:12px; color:#444; white-space:pre-line; margin-bottom:5px; background:#fff; padding:6px; border-right:3px solid #6aa84f;">${q.passage}</div>` : ""}
+        ${q.image ? `<img src="${q.image}" style="max-height:110px; display:block; margin:5px 0; border:1px solid #ccc;">` : ""}
+        <strong>${q.q}</strong> <span style="color:#0284c7; font-size:12px;">(${q.marks} درجة)</span><br>
+        <div class="ans-tag">الإجابة المعتمدة: ${ansText}</div>
+      </div>
+    `;
+  });
+  document.getElementById("q-total-info").innerText = `${sub.questions.length} سؤال - إجمالي ${total} درجة`;
+}
+
+function toggleAddQ() {
+  const f = document.getElementById("add-q-form");
+  f.style.display = f.style.display === "none" ? "block" : "none";
+}
+
+function saveNewQuestion() {
+  const type = document.getElementById("nq-type").value;
+  const marks = parseFloat(document.getElementById("nq-marks").value) || 1;
+  const img = document.getElementById("nq-img").value.trim();
+  const passage = document.getElementById("nq-passage").value.trim();
+  const qText = document.getElementById("nq-q").value.trim();
+  const optsRaw = document.getElementById("nq-opts").value.trim();
+  const ansRaw = document.getElementById("nq-ans").value.trim();
+  if (!qText || !ansRaw) { alert("يرجى إدخال نص السؤال والإجابة."); return; }
+
+  const newQ = { id: Date.now(), type, marks, passage, q: qText, image: img };
+  if (type === "mcq") {
+    newQ.options = optsRaw.split(",").map(s => s.trim());
+    newQ.ans = parseInt(ansRaw) || 0;
+  } else if (type === "mrq") {
+    newQ.options = optsRaw.split(",").map(s => s.trim());
+    newQ.ans = ansRaw.split(",").map(n => parseInt(n.trim()));
+  } else {
+    newQ.ans = ansRaw;
+  }
+  SUBJECTS[currentSub].questions.push(newQ);
+  renderQuestionsPreview();
+  toggleAddQ();
+  alert("تمت إضافة السؤال بنجاح!");
+}
+
+function shuffleArray(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renewStudentFields() {
+  document.getElementById("st-name").value = "";
+  document.getElementById("st-seat").value = "";
+  document.getElementById("st-secret").value = "";
+  document.getElementById("code-box").style.display = "none";
+  lastIssuedStudentCodes = [];
+  document.getElementById("st-name").focus();
+}
+
+async function createAllCodesForStudent() {
+  const stName = document.getElementById("st-name").value.trim();
+  const stSeat = document.getElementById("st-seat").value.trim();
+  const stSchool = document.getElementById("st-school").value.trim();
+  const stSecret = document.getElementById("st-secret").value.trim();
+  const stComm = document.getElementById("st-comm").value.trim() || "1";
+
+  if (!stName || !stSeat || !stSchool || !stSecret) {
+    alert("يرجى كتابة اسم الطالب ورقم جلوسه واسم المدرسة والرقم السري أولاً.");
+    return;
+  }
+
+  const btn = document.getElementById("issue-all-btn");
+  btn.disabled = true;
+  btn.innerText = "جاري توليد أكواد المواد الست...";
+
+  try {
+    const grid = document.getElementById("issued-codes-grid");
+    grid.innerHTML = "";
+    lastIssuedStudentCodes = [];
+
+    for (const subKey of ORDERED_SUBJECT_KEYS) {
+      const sub = SUBJECTS[subKey];
+      const qList = shuffleArray(JSON.parse(JSON.stringify(sub.questions)));
+      const code = generateRandomCode();
+      const sStart = sub.scheduledStart || OFFICIAL_SCHEDULES[subKey].start;
+      const sEnd = sub.scheduledEnd || OFFICIAL_SCHEDULES[subKey].end;
+      const schedInfo = formatScheduleParts(sStart, sEnd, subKey);
+
+      const payload = {
+        code, subjectKey: subKey, subjectName: sub.name,
+        duration: sub.duration, scheduledStart: sStart, scheduledEnd: sEnd,
+        scheduleLabel: schedInfo.fullLabel,
+        studentName: stName, seatNumber: stSeat, schoolName: stSchool,
+        secretNumber: stSecret, committee: stComm,
+        used: false, deviceId: "", frozen: false, toolsLocked: false,
+        status: "مُنشّط - بانتظار الموعد", exitCount: 0,
+        progress: 0, totalQ: qList.length, currentQIndex: 0,
+        remainingSeconds: sub.duration * 60, liveAnswers: [],
+        battery: "--%", isFullscreen: false, proctorNote: "",
+        forceSubmit: false, questions: qList
+      };
+
+      await fetch(`${DB_URL}/codes/${code}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+
+      lastIssuedStudentCodes.push(code);
+
+      grid.innerHTML += `
+        <div class="code-mini-box">
+          <div><strong>${sub.name}</strong></div>
+          <div style="font-size:11px; color:#555; margin:2px 0;">${schedInfo.fullLabel}</div>
+          <div style="font-size:18px; font-weight:bold; color:#856404; letter-spacing:2px;" dir="ltr">${code}</div>
+          <div style="display:flex; gap:4px; margin-top:4px;">
+            <button class="btn-sm" style="background:#1b2631; flex:1;" onclick="printSingleCover('${code}')">🖨️ الغلاف</button>
+            <button class="btn-sm" style="background:#6d28d9; flex:1;" onclick="printSingleEssay('${code}')">📄 الأسئلة</button>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("issued-for").innerText = `${stName} | جلوس: ${stSeat} | ${stSchool}`;
+    document.getElementById("bulk-print-actions").style.display = "flex";
+    document.getElementById("code-box").style.display = "block";
+    if (currentSub && unlockedSubs[currentSub]) loadMonitor();
+  } catch (e) {
+    alert("حدث خطأ أثناء الاتصال بقاعدة البيانات.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "توليد أكواد المواد الست دفعة واحدة";
+  }
+}
+
+async function createSingleCodeForStudent() {
+  if (!currentSub || !unlockedSubs[currentSub]) {
+    alert("يرجى اختيار وفتح المادة المطلوبة من التبويبات بالأسفل أولاً.");
+    return;
+  }
+  const stName = document.getElementById("st-name").value.trim();
+  const stSeat = document.getElementById("st-seat").value.trim();
+  const stSchool = document.getElementById("st-school").value.trim();
+  const stSecret = document.getElementById("st-secret").value.trim();
+  const stComm = document.getElementById("st-comm").value.trim() || "1";
+
+  if (!stName || !stSeat || !stSchool || !stSecret) {
+    alert("يرجى كتابة اسم الطالب ورقم جلوسه واسم المدرسة والرقم السري أولاً.");
+    return;
+  }
+
+  const sub = SUBJECTS[currentSub];
+  const dur = parseInt(document.getElementById("cfg-duration").value) || sub.duration;
+  const startTime = document.getElementById("cfg-start").value || sub.scheduledStart;
+  const endTime = document.getElementById("cfg-end").value || sub.scheduledEnd;
+  const schedInfo = formatScheduleParts(startTime, endTime, currentSub);
+  const doShuffle = document.getElementById("cfg-shuffle").checked;
+
+  let qList = JSON.parse(JSON.stringify(sub.questions));
+  if (doShuffle) qList = shuffleArray(qList);
+
+  const code = generateRandomCode();
+  const payload = {
+    code, subjectKey: currentSub, subjectName: sub.name,
+    duration: dur, scheduledStart: startTime, scheduledEnd: endTime,
+    scheduleLabel: schedInfo.fullLabel,
+    studentName: stName, seatNumber: stSeat, schoolName: stSchool,
+    secretNumber: stSecret, committee: stComm,
+    used: false, deviceId: "", frozen: false, toolsLocked: false,
+    status: "مُنشّط - بانتظار الموعد", exitCount: 0,
+    progress: 0, totalQ: qList.length, currentQIndex: 0,
+    remainingSeconds: dur * 60, liveAnswers: [],
+    battery: "--%", isFullscreen: false, proctorNote: "",
+    forceSubmit: false, questions: qList
+  };
+
+  await fetch(`${DB_URL}/codes/${code}.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+  });
+
+  lastIssuedStudentCodes = [code];
+  document.getElementById("bulk-print-actions").style.display = "none";
+  document.getElementById("issued-for").innerText = `${stName} (${sub.name})`;
+  document.getElementById("issued-codes-grid").innerHTML = `
+    <div class="code-mini-box" style="max-width:360px; margin:0 auto;">
+      <div><strong>${sub.name}</strong></div>
+      <div style="font-size:11px; color:#555; margin:2px 0;">${schedInfo.fullLabel}</div>
+      <div style="font-size:20px; font-weight:bold; color:#856404; letter-spacing:2px;" dir="ltr">${code}</div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <button class="btn-sm" style="background:#1b2631; flex:1; padding:8px;" onclick="printSingleCover('${code}')">🖨️ طباعة الغلاف فقط</button>
+        <button class="btn-sm" style="background:#6d28d9; flex:1; padding:8px;" onclick="printSingleEssay('${code}')">📄 طباعة الأسئلة المقالية فقط</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("code-box").style.display = "block";
+  loadMonitor();
+}
+
+async function restoreOfficialSchedule() {
+  const off = OFFICIAL_SCHEDULES[currentSub];
+  if (!off) return;
+  document.getElementById("cfg-duration").value = off.duration;
+  document.getElementById("cfg-start").value = off.start;
+  document.getElementById("cfg-end").value = off.end;
+  await applyTimeSettings();
+}
+
+async function applyTimeSettings() {
+  autoCalcDurationFromInputs();
+  const dur = parseInt(document.getElementById("cfg-duration").value) || 45;
+  const startTime = document.getElementById("cfg-start").value || "";
+  const endTime = document.getElementById("cfg-end").value || "";
+  const doShuffle = document.getElementById("cfg-shuffle").checked;
+  const schedInfo = formatScheduleParts(startTime, endTime, currentSub);
+
+  SUBJECTS[currentSub].duration = dur;
+  SUBJECTS[currentSub].scheduledStart = startTime;
+  SUBJECTS[currentSub].scheduledEnd = endTime;
+
+  /* تحديث الجدول الحي في موقع الطالب وإرسال تنبيه التغيير */
+  await fetch(`${DB_URL}/schedule_overrides/${currentSub}.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      subjectKey: currentSub,
+      subjectName: SUBJECTS[currentSub].name,
+      dayLabel: schedInfo.dayLabel,
+      fromLabel: schedInfo.fromLabel,
+      toLabel: schedInfo.toLabel,
+      updatedAt: Date.now()
+    })
+  });
+
+  const res = await fetch(`${DB_URL}/codes.json`);
+  const data = await res.json();
+  if (data) {
+    for (const [k, item] of Object.entries(data)) {
+      if (item.subjectKey === currentSub && !item.used) {
+        let qList = JSON.parse(JSON.stringify(SUBJECTS[currentSub].questions));
+        if (doShuffle) qList = shuffleArray(qList);
+        await fetch(`${DB_URL}/codes/${k}.json`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ duration: dur, remainingSeconds: dur * 60, scheduledStart: startTime, scheduledEnd: endTime, scheduleLabel: schedInfo.fullLabel, questions: qList, totalQ: qList.length })
+        });
+      }
+    }
+  }
+  alert(`تم حفظ الميعاد (${schedInfo.fullLabel}) ومزامنته مع جدول موقع الطالب بنجاح!`);
+}
+
+/* ==================== بناء صفحات الغلاف والأسئلة المقالية بشكل مستقل تماماً ==================== */
+function buildCoverPageHtml(item) {
+  const sub = SUBJECTS[item.subjectKey];
+  const essayQs = sub.questions.filter(q => q.type === "essay");
+  const activeDur = (currentSub === item.subjectKey && document.getElementById("cfg-duration"))
+    ? (parseInt(document.getElementById("cfg-duration").value) || item.duration)
+    : item.duration;
+
+  let thCols = `<th style="width:18%;">السؤال</th>`;
+  let tdMarks = `<td class="eb-grow">الدرجة<br>العظمى</td>`;
+  let tdGrader = `<td class="eb-grow">درجة<br>المصحح</td>`;
+  let tdRev = `<td class="eb-grow">درجة المراجع</td>`;
+  let totalEssayMarks = 0;
+
+  essayQs.forEach(q => {
+    totalEssayMarks += Number(q.marks);
+    thCols += `<th>س${q.id}</th>`;
+    tdMarks += `<td class="eb-grow" style="font-size:20px;">${q.marks}</td>`;
+    tdGrader += `<td class="eb-grow"></td>`;
+    tdRev += `<td class="eb-grow"></td>`;
+  });
+
+  thCols += `<th style="width:15%;">المجموع</th>`;
+  tdMarks += `<td class="eb-grow" style="font-size:20px;">${totalEssayMarks}</td>`;
+  tdGrader += `<td class="eb-grow"></td>`;
+  tdRev += `<td class="eb-grow"></td>`;
+
+  const secretBarcodeText = makeSecretBarcodeValue(item);
+  const coverBarcode = makeBarcode1DSvg(secretBarcodeText, 44, 1.45);
+
+  return `
+    <div class="eb-sheet">
+      <div>
+        <div class="eb-gov-hdr">
+          <div>وزارة التربية والتعليم<br>محافظة الاسكندرية<br>إدارة الامتحانات الإلكترونية</div>
+          <div>الفصل الدراسي الاول<br>الصف الاول الثانوي<br>الزمن : ${activeDur} دقيقة</div>
+        </div>
+        <div class="eb-title">كراسة إجابة الأسئلة المقالية — مادة: ${item.subjectName}</div>
+        <table class="eb-table">
+          <thead><tr>${thCols}</tr></thead>
+          <tbody>
+            <tr>${tdMarks}</tr>
+            <tr>${tdGrader}</tr>
+            <tr>${tdRev}</tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="eb-barcode-center">
+          ${coverBarcode}
+          <div class="eb-code-val" dir="ltr">${secretBarcodeText}</div>
+        </div>
+
+        <div class="eb-cut-wrap">
+          <div class="eb-cut-line"></div>
+          <span class="eb-cut-scissors">✂</span>
+        </div>
+
+        <div class="eb-student-rect">
+          <div>الاسم : &nbsp; ${item.studentName}</div>
+          <div>رقم الجلوس : &nbsp; ${item.seatNumber}</div>
+          <div>المدرسة : &nbsp; ${item.schoolName || "-"}</div>
+          <div>المادة : &nbsp; ${item.subjectName}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildEssayQuestionsPagesHtml(item) {
+  const sub = SUBJECTS[item.subjectKey];
+  const essayQs = sub.questions.filter(q => q.type === "essay");
+  const secretBarcodeText = makeSecretBarcodeValue(item);
+  const innerBarcode = makeBarcode1DSvg(secretBarcodeText, 24, 1.15);
+
+  let normalEssays = essayQs;
+  let taabirQ = null;
+  let englishEssayQ = null;
+
+  if (item.subjectKey === "arabic") {
+    normalEssays = essayQs.filter(q => q.id !== 41);
+    taabirQ = essayQs.find(q => q.id === 41);
+  } else if (item.subjectKey === "english") {
+    normalEssays = essayQs.filter(q => q.id !== 28);
+    englishEssayQ = essayQs.find(q => q.id === 28);
+  }
+
+  /* تجميع كل صفحات الأسئلة أولاً لحساب العدد الكلي لصفحات المادة بدقة */
+  const rawPageBodies = [];
+
+  for (let i = 0; i < normalEssays.length; i += 3) {
+    const chunk = normalEssays.slice(i, i + 3);
+    let blocksHtml = "";
+    const linesPerBlock = chunk.length === 1 ? 17 : (chunk.length === 2 ? 9 : 6);
+
+    chunk.forEach(q => {
+      let linesStr = "";
+      for (let l = 0; l < linesPerBlock; l++) linesStr += `<div class="eb-line"></div>`;
+      const svgHtml = q.image ? `<div class="eb-q-svg"><img src="${q.image}" style="width:135px; height:105px; filter:grayscale(100%) contrast(200%);"></div>` : "";
+      const isEng = item.subjectKey === "english";
+      blocksHtml += `
+        <div class="eb-q-block">
+          <div class="eb-q-top">
+            <div class="eb-q-head" dir="${isEng ? 'ltr' : 'rtl'}" style="text-align:${isEng ? 'left' : 'right'};">${q.q}</div>
+            ${svgHtml}
+          </div>
+          <div class="eb-lines-wrap">${linesStr}</div>
+        </div>
+      `;
+    });
+    rawPageBodies.push(blocksHtml);
+  }
+
+  if (taabirQ) {
+    let lines19 = "";
+    for (let l = 0; l < 19; l++) lines19 += `<div class="eb-line"></div>`;
+    rawPageBodies.push(`
+      <div class="eb-q-block">
+        <div class="eb-q-head">٤١. أ) التعبير الوظيفي (درجتان): اكتب لافتة تحث فيها زملاءك على الحفاظ على مرافق المدرسة ونظافتها.</div>
+        <div class="eb-lafita-box"></div>
+        <div class="eb-q-head">ب) التعبير الإبداعي (٣ درجات): اكتب فقرة فيما لا يقل عن ١٦ سطرًا ولا يزيد عن ٢٠ سطرًا حول دور الشباب في بناء الجمهورية الجديدة وتحقيق التنمية المستدامة.</div>
+        <div class="eb-lines-wrap">${lines19}</div>
+      </div>
+    `);
+  }
+
+  if (englishEssayQ) {
+    let lines21 = "";
+    for (let l = 0; l < 21; l++) lines21 += `<div class="eb-line"></div>`;
+    rawPageBodies.push(`
+      <div class="eb-q-block">
+        <div class="eb-q-head" dir="ltr" style="text-align:left; font-size:16px; margin-bottom:8px;">${englishEssayQ.q}</div>
+        <div class="eb-lines-wrap">${lines21}</div>
+      </div>
+    `);
+  }
+
+  const totalSubPages = rawPageBodies.length;
+  let pagesHtml = "";
+
+  rawPageBodies.forEach((bodyContent, pIdx) => {
+    const instBanner = pIdx === 0
+      ? `<div class="eb-inst-strip">يُرجى الإجابة بالقلم الجاف الأزرق فقط داخل المساحة المخصصة لكل سؤال، ويُمنع كتابة الاسم أو رقم الجلوس داخل هذه الورقة</div>`
+      : "";
+    pagesHtml += `
+      <div class="eb-sheet">
+        <div>
+          <div class="eb-inner-hdr">
+            <div>${innerBarcode}<div style="font-size:11px; font-family:monospace;" dir="ltr">${secretBarcodeText}</div></div>
+            <div class="eb-page-tag">مادة: ${item.subjectName} — صفحة ${pIdx + 1} من ${totalSubPages}</div>
+          </div>
+          ${instBanner}
+        </div>
+        <div class="eb-inner-body">${bodyContent}</div>
+        <div class="eb-proctor-footer">
+          <span>توقيع الملاحظ (١): ..............................</span>
+          <span>توقيع الملاحظ (٢): ..............................</span>
+          <span>ختم اللجنة: [ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ]</span>
+        </div>
+      </div>
+    `;
+  });
+
+  return pagesHtml;
+}
+
+/* طباعة غلاف مادة واحدة فقط */
+async function printSingleCover(code) {
+  const res = await fetch(`${DB_URL}/codes/${code}.json`);
+  const item = await res.json();
+  if (!item) { alert("تعذر تحميل بيانات الكود."); return; }
+  document.getElementById("print-area").innerHTML = buildCoverPageHtml(item);
+  window.print();
+}
+
+/* طباعة الأسئلة المقالية لمادة واحدة فقط */
+async function printSingleEssay(code) {
+  const res = await fetch(`${DB_URL}/codes/${code}.json`);
+  const item = await res.json();
+  if (!item) { alert("تعذر تحميل بيانات الكود."); return; }
+  document.getElementById("print-area").innerHTML = buildEssayQuestionsPagesHtml(item);
+  window.print();
+}
+
+/* طباعة أغلفة جميع المواد الست للطالب في ملف PDF واحد */
+async function printBulkCoversForStudent() {
+  if (!lastIssuedStudentCodes || lastIssuedStudentCodes.length === 0) return;
+  let html = "";
+  for (const code of lastIssuedStudentCodes) {
+    const res = await fetch(`${DB_URL}/codes/${code}.json`);
+    const item = await res.json();
+    if (item) html += buildCoverPageHtml(item);
+  }
+  document.getElementById("print-area").innerHTML = html;
+  window.print();
+}
+
+/* طباعة الأسئلة المقالية لجميع المواد الست للطالب في ملف PDF واحد */
+async function printBulkEssaysForStudent() {
+  if (!lastIssuedStudentCodes || lastIssuedStudentCodes.length === 0) return;
+  let html = "";
+  for (const code of lastIssuedStudentCodes) {
+    const res = await fetch(`${DB_URL}/codes/${code}.json`);
+    const item = await res.json();
+    if (item) html += buildEssayQuestionsPagesHtml(item);
+  }
+  document.getElementById("print-area").innerHTML = html;
+  window.print();
+}
+
+async function loadMonitor(silent = false) {
+  try {
+    const res = await fetch(`${DB_URL}/codes.json`);
+    const data = await res.json();
+    const tbody = document.getElementById("monitor-tbody");
+    tbody.innerHTML = "";
+    currentSubCodesList = [];
+    if (!data) { tbody.innerHTML = "<tr><td colspan='7'>لا توجد أكواد مصدرة بعد</td></tr>"; return; }
+
+    Object.values(data).forEach(item => {
+      if (item.subjectKey === currentSub) {
+        currentSubCodesList.push(item.code);
+        const exits = item.exitCount || 0;
+        if (exits > (knownViolations[item.code] || 0)) {
+          knownViolations[item.code] = exits;
+          if (silent) playAlertBeep();
+        }
+        tbody.innerHTML += `
+          <tr class="${exits > 0 ? 'violation-row' : ''}">
+            <td>${item.committee || "1"}</td>
+            <td><strong>${item.studentName}</strong></td>
+            <td>${item.seatNumber}</td>
+            <td><strong dir="ltr">${item.code}</strong></td>
+            <td>${item.status}</td>
+            <td>
+              <button class="btn-sm" style="background:#1b2631;" onclick="printSingleCover('${item.code}')">🖨️ الغلاف</button>
+              <button class="btn-sm" style="background:#6d28d9;" onclick="printSingleEssay('${item.code}')">📄 الأسئلة</button>
+            </td>
+            <td><button class="btn-sm" style="background:#0284c7;" onclick="openLiveModal('${item.code}')">👁️ متابعة الطالب</button></td>
+          </tr>
+        `;
+      }
+    });
+    if (currentSubCodesList.length === 0) tbody.innerHTML = "<tr><td colspan='7'>لا توجد سجلات لهذه المادة</td></tr>";
+  } catch (e) {}
+}
+
+function openLiveModal(code) {
+  liveCode = code;
+  document.getElementById("live-modal").style.display = "flex";
+  refreshLiveModal();
+  clearInterval(liveInterval);
+  liveInterval = setInterval(refreshLiveModal, 1000);
+}
+
+function switchStudentModal(dir) {
+  if (currentSubCodesList.length <= 1) return;
+  const idx = currentSubCodesList.indexOf(liveCode);
+  if (idx === -1) return;
+  const nextIdx = (idx + dir + currentSubCodesList.length) % currentSubCodesList.length;
+  openLiveModal(currentSubCodesList[nextIdx]);
+}
+
+function closeLiveModal() {
+  clearInterval(liveInterval);
+  if (isRecording && mediaRecorder) { mediaRecorder.stop(); isRecording = false; }
+  document.getElementById("live-modal").style.display = "none";
+}
+
+function formatSec(sec) {
+  if (sec === undefined || sec === null || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+}
+
+async function refreshLiveModal() {
+  if (!liveCode) return;
+  const [codeRes, chatRes] = await Promise.all([
+    fetch(`${DB_URL}/codes/${liveCode}.json`),
+    fetch(`${DB_URL}/chats/${liveCode}.json`)
+  ]);
+  const item = await codeRes.json();
+  const chatData = await chatRes.json();
+  if (!item) return;
+
+  document.getElementById("lm-name").innerText = `${item.studentName} (${item.code})`;
+  document.getElementById("lm-status").innerText = item.frozen ? "❄️ شاشة مُجمّدة" : item.status;
+  document.getElementById("lm-time").innerText = formatSec(item.remainingSeconds);
+  document.getElementById("lm-exits").innerText = item.exitCount || 0;
+  document.getElementById("lm-batt").innerText = item.battery || "--%";
+  document.getElementById("lm-fs").innerText = item.isFullscreen ? "مُفعّل ✅" : "خارج ملء الشاشة ⚠️";
+
+  const fBtn = document.getElementById("freeze-btn");
+  fBtn.innerText = item.frozen ? "▶️ إلغاء تجميد الشاشة" : "❄️ تجميد شاشة الطالب";
+  fBtn.style.background = item.frozen ? "#16a34a" : "#d97706";
+
+  const tBtn = document.getElementById("tools-lock-btn");
+  tBtn.innerText = item.toolsLocked ? "🔓 فتح الآلة والمحادثة" : "🔒 قفل الآلة والمحادثة";
+
+  if (document.activeElement.id !== "lm-note-text" && item.proctorNote !== undefined) {
+    document.getElementById("lm-note-text").value = item.proctorNote;
+  }
+
+  const pct = item.totalQ ? Math.round(((item.progress || 0) / item.totalQ) * 100) : 0;
+  document.getElementById("lm-prog-txt").innerText = `${pct}% (${item.progress || 0}/${item.totalQ})`;
+  const bar = document.getElementById("lm-prog");
+  bar.style.width = pct + "%";
+  bar.innerText = `${pct}%`;
+
+  const qs = item.questions || [];
+  const cIdx = item.currentQIndex || 0;
+  if (qs[cIdx]) {
+    document.getElementById("lm-curr-q").innerText = `السؤال (${cIdx + 1} من ${qs.length}): ${qs[cIdx].q}`;
+  }
+
+  const box = document.getElementById("lm-chat");
+  box.innerHTML = "";
+  if (chatData) {
+    Object.values(chatData).forEach(m => { box.innerHTML += `<div style="margin-bottom:4px;"><strong>${m.sender}:</strong> ${m.text}</div>`; });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  const paperBox = document.getElementById("lm-paper-details");
+  const liveAns = item.liveAnswers || [];
+  let html = "", okCnt = 0, noCnt = 0, unCnt = 0;
+
+  qs.forEach((q, i) => {
+    const ans = liveAns[i];
+    let stClass = "lp-unans";
+    let ansDisplay = "<span style='color:#6b7280;'>لم يُجب بعد</span>";
+    let statusIcon = "⏳";
+
+    if (q.type === "mcq") {
+      if (ans !== null && ans !== undefined) {
+        ansDisplay = `<strong>${q.options[ans]}</strong>`;
+        if (ans === q.ans) { stClass = "lp-ok"; statusIcon = "✅ صحيح"; okCnt++; }
+        else { stClass = "lp-no"; statusIcon = `❌ خطأ (الصواب: ${q.options[q.ans]})`; noCnt++; }
+      } else { unCnt++; }
+    } else if (q.type === "mrq") {
+      if (Array.isArray(ans) && ans.length > 0) {
+        ansDisplay = `<strong>${ans.map(x => q.options[x]).join(" ، ")}</strong>`;
+        const isAllRight = ans.length === 2 && ans.every(x => q.ans.includes(x));
+        if (isAllRight) { stClass = "lp-ok"; statusIcon = "✅ صحيح"; okCnt++; }
+        else { stClass = "lp-no"; statusIcon = `⚠️ ناقص/خطأ (الصواب: ${q.ans.map(x => q.options[x]).join(" ، ")})`; noCnt++; }
+      } else { unCnt++; }
+    } else {
+      if (ans) { stClass = "lp-ok"; ansDisplay = `<strong>${ans}</strong>`; statusIcon = "📝 مقالي"; okCnt++; }
+      else { unCnt++; }
+    }
+
+    html += `
+      <div class="lp-item ${stClass}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong>${q.q}</strong>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span>${statusIcon}</span>
+            <button class="btn-sm" style="background:#475569; padding:3px 7px; font-size:11px;" onclick="jumpStudentToQ(${i})">توجيه للسؤال</button>
+          </div>
+        </div>
+        <div style="margin-top:3px;">إجابة الطالب: ${ansDisplay}</div>
+      </div>
+    `;
+  });
+
+  document.getElementById("lm-ok-cnt").innerText = okCnt;
+  document.getElementById("lm-no-cnt").innerText = noCnt;
+  document.getElementById("lm-un-cnt").innerText = unCnt;
+  paperBox.innerHTML = html;
+}
+
+async function addLiveTimeNow() {
+  if (!liveCode) return;
+  const mins = parseInt(document.getElementById("live-add-mins").value) || 5;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ liveBonusTime: { addSeconds: mins * 60, time: Date.now() } })
+  });
+  alert(`تم إرسال +${mins} دقيقة إضافية لشاشة الطالب فوراً!`);
+}
+
+async function toggleFreezeStudent() {
+  if (!liveCode) return;
+  const res = await fetch(`${DB_URL}/codes/${liveCode}.json`);
+  const item = await res.json();
+  if (!item) return;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ frozen: !item.frozen })
+  });
+  refreshLiveModal();
+}
+
+async function toggleStudentTools() {
+  if (!liveCode) return;
+  const res = await fetch(`${DB_URL}/codes/${liveCode}.json`);
+  const item = await res.json();
+  if (!item) return;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ toolsLocked: !item.toolsLocked })
+  });
+  refreshLiveModal();
+}
+
+async function jumpStudentToQ(qIndex) {
+  if (!liveCode) return;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ forceJump: { index: qIndex, time: Date.now() } })
+  });
+}
+
+async function saveProctorNote() {
+  if (!liveCode) return;
+  const note = document.getElementById("lm-note-text").value.trim();
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ proctorNote: note })
+  });
+  await fetch(`${DB_URL}/submissions/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ proctorNote: note })
+  });
+  alert("تم حفظ الملاحظة السرية وإرسالها للكنترول!");
+}
+
+async function kickCurrentStudent() {
+  if (!liveCode) return;
+  if (!confirm("هل أنت متأكد من إخراج الطالب فوراً وسحب ورقته إلى الكنترول؟")) return;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ forceSubmit: true, frozen: false, status: "تم الإخراج بواسطة المراقب" })
+  });
+  refreshLiveModal();
+  loadMonitor();
+}
+
+async function reopenStudentExam() {
+  if (!liveCode) return;
+  const extraMins = parseInt(document.getElementById("reopen-mins").value) || 10;
+  if (!confirm(`هل تريد إعادة فتح الامتحان لهذا الطالب وإضافة ${extraMins} دقيقة لوقته المتبقي مع الحفاظ على إجاباته السابقة؟`)) return;
+
+  const res = await fetch(`${DB_URL}/codes/${liveCode}.json`);
+  const item = await res.json();
+  if (!item) return;
+
+  const newSec = Math.max(0, item.remainingSeconds || 0) + (extraMins * 60);
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      used: false,
+      forceSubmit: false,
+      frozen: false,
+      deviceId: "",
+      remainingSeconds: newSec,
+      status: `مُعاد فتحه (+${extraMins} دقيقة) - بانتظار دخول الطالب`
+    })
+  });
+  await fetch(`${DB_URL}/submissions/${liveCode}.json`, { method: "DELETE" });
+  alert(`تمت إعادة فتح الامتحان بنجاح وإضافة ${extraMins} دقيقة! يمكن للطالب الدخول الآن بنفس الكود واستكمال إجاباته.`);
+  refreshLiveModal();
+  loadMonitor();
+}
+
+async function toggleVoiceRecord() {
+  const btn = document.getElementById("rec-btn");
+  const st = document.getElementById("rec-status");
+
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result;
+          st.innerText = "جاري إرسال الريكورد إلى الطالب...";
+          await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ voiceRecord: { audio: base64Audio, time: Date.now() } })
+          });
+          st.innerText = "✓ تم إرسال الريكورد وتشغيله على جهاز الطالب!";
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add("recording");
+      btn.innerText = "⏹️ إيقاف وإرسال الريكورد الآن";
+      st.innerText = "🔴 جاري التسجيل... تحدث الآن";
+    } catch (err) {
+      alert("تعذر الوصول إلى الميكروفون!");
+    }
+  } else {
+    mediaRecorder.stop();
+    isRecording = false;
+    btn.classList.remove("recording");
+    btn.innerText = "🎙️ اضغط لبدء تسجيل ريكورد جديد";
+  }
+}
+
+async function sendVoiceWarning() {
+  const txt = document.getElementById("lm-warn-text").value.trim();
+  if (!txt || !liveCode) return;
+  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ voiceWarning: { text: txt, time: Date.now() } })
+  });
+  document.getElementById("lm-warn-text").value = "";
+  alert("تم إرسال التحذير الصوتي الناطق لشاشة الطالب!");
+}
+
+async function sendChatMsg() {
+  const txt = document.getElementById("lm-msg").value.trim();
+  if (!txt || !liveCode) return;
+  await fetch(`${DB_URL}/chats/${liveCode}.json`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sender: "المراقب", text: txt })
+  });
+  document.getElementById("lm-msg").value = "";
+  refreshLiveModal();
+}
+
+async function printAllSubjectsTickets() {
+  const res = await fetch(`${DB_URL}/codes.json`);
+  const data = await res.json();
+  const area = document.getElementById("print-area");
+  area.innerHTML = "";
+  if (!data) { alert("لا توجد أكواد مصدرة للطباعة."); return; }
+
+  const byStudent = {};
+  Object.values(data).forEach(it => {
+    const key = it.seatNumber + "_" + it.studentName;
+    if (!byStudent[key]) {
+      byStudent[key] = { name: it.studentName, seat: it.seatNumber, school: it.schoolName || "-", comm: it.committee || "1", codesMap: {}, schedMap: {} };
+    }
+    byStudent[key].codesMap[it.subjectKey] = it.code;
+    byStudent[key].schedMap[it.subjectKey] = it.scheduleLabel || formatScheduleParts(it.scheduledStart, it.scheduledEnd, it.subjectKey).fullLabel;
+  });
+
+  Object.values(byStudent).forEach(st => {
+    let boxesHtml = "";
+    ORDERED_SUBJECT_KEYS.forEach(subKey => {
+      const subName = SUBJECTS[subKey].name;
+      const codeVal = st.codesMap[subKey] || "لم يُصدر بعد";
+      const schedVal = st.schedMap[subKey] || formatScheduleParts(OFFICIAL_SCHEDULES[subKey].start, OFFICIAL_SCHEDULES[subKey].end, subKey).fullLabel;
+      boxesHtml += `
+        <div class="subject-ticket-box">
+          <div style="font-size:11px; font-weight:bold; color:#333;">وزارة التربية والتعليم والتعليم الفني</div>
+          <div style="font-size:16px; font-weight:bold; color:#000; margin:3px 0; border-bottom:1px solid #000; padding-bottom:3px;">مادة: ${subName}</div>
+          <div class="ticket-schedule-badge">📅 ${schedVal}</div>
+          <div style="font-size:12px; text-align:right; margin:4px 0;">
+            <strong>الاسم:</strong> ${st.name}<br>
+            <strong>المدرسة:</strong> ${st.school}<br>
+            <strong>رقم الجلوس:</strong> ${st.seat} &nbsp;|&nbsp; <strong>اللجنة:</strong> ${st.comm}
+          </div>
+          <div style="font-size:22px; font-weight:bold; letter-spacing:3px; border:1.5px solid #000; padding:5px; background:#f8f9fa; margin-top:4px;" dir="ltr">
+            ${codeVal}
+          </div>
+        </div>
+      `;
+    });
+
+    area.innerHTML += `<div class="student-print-page"><div class="six-boxes-grid">${boxesHtml}</div></div>`;
+  });
+
+  window.print();
+}
+
+async function clearMonitor() {
+  if (!confirm("هل أنت متأكد من مسح جميع سجلات وأكواد هذه المادة؟")) return;
+  const res = await fetch(`${DB_URL}/codes.json`);
+  const data = await res.json();
+  if (data) {
+    for (let k of Object.keys(data)) {
+      if (data[k].subjectKey === currentSub) {
+        await fetch(`${DB_URL}/codes/${k}.json`, { method: "DELETE" });
+      }
+    }
+  }
+  loadMonitor();
+}
+</script>
+</body>
+</html>

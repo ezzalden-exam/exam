@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftAssess - منصة الاختبارات الإلكترونية</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; -webkit-user-select: none; }
+  body { margin: 0; background: #e2e4e7; color: #222; }
+  #toast-banner {
+    position: fixed; top: -110px; left: 50%; transform: translateX(-50%);
+    background: #2e7d32; color: #fff; padding: 14px 30px; border-radius: 0 0 8px 8px;
+    font-weight: bold; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    transition: top 0.35s ease; z-index: 10000; text-align: center; min-width: 310px; max-width: 92%;
+  }
+  #toast-banner.warn-yellow {
+    background: #eab308; color: #fff; border: 2px solid #ca8a04; text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+  #toast-banner.err-red {
+    background: #dc2626; color: #fff; border: 2px solid #991b1b;
+  }
+  #toast-banner.info-blue {
+    background: #0284c7; color: #fff; border: 2px solid #0369a1;
+  }
+
+  #login-screen {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    min-height: 100vh; background: radial-gradient(circle, #f5f6f7 0%, #d5d8dc 100%); padding: 15px;
+  }
+  .moe-logo { width: 155px; height: 155px; margin-bottom: 24px; }
+  .login-form { width: 340px; text-align: center; }
+  .code-input {
+    width: 100%; padding: 13px 15px; border: 1.5px solid #444; background: rgba(255,255,255,0.92);
+    font-size: 19px; font-weight: bold; text-align: center; letter-spacing: 2px;
+    outline: none; margin-bottom: 14px; color: #111; direction: ltr;
+  }
+  .code-input::placeholder {
+    font-weight: 300; letter-spacing: 0px; font-size: 16px; color: #666; direction: rtl;
+  }
+  .code-input:focus { border-color: #6aa84f; background: #fff; }
+  .login-btn {
+    width: 100%; padding: 13px; background: #6aa84f; color: #fff; border: none;
+    font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .login-btn:hover { background: #5a9641; }
+  .sched-open-btn {
+    width: 100%; padding: 10px; background: #1b2631; color: #fff; border: none;
+    font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; border-radius: 4px;
+  }
+  .sched-open-btn:hover { background: #2c3e50; }
+  .swift-brand { margin-top: 24px; opacity: 0.9; }
+  #login-error { color: #c62828; font-weight: bold; font-size: 14px; margin-top: 12px; display: none; }
+
+  /* تنسيق جدول الامتحانات الملون مطابق لصورة الجدول */
+  .sched-modal-card {
+    background: #fff; border-radius: 8px; padding: 18px; width: 100%; max-width: 720px;
+    max-height: 92vh; overflow-y: auto; box-shadow: 0 5px 25px rgba(0,0,0,0.35);
+  }
+  .sched-banner-title {
+    background: #f5d076; color: #2d472c; font-weight: 900; font-size: 20px;
+    text-align: center; padding: 8px 20px; border-radius: 4px; margin: 0 auto 12px;
+    text-decoration: underline; width: fit-content;
+  }
+  .off-sched-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 14px; text-align: center; }
+  .off-sched-table th, .off-sched-table td { border: 1.5px solid #444; padding: 7px 6px; font-weight: bold; }
+  .off-sched-table tr.hdr-yellow th { background: #ffff00; color: #000; font-size: 16px; }
+  .off-sched-table tr.hdr-sub th { background: #cbd5e1; color: #000; font-size: 13px; }
+  .row-extra-gold td { background: #f9cb67; color: #000; }
+  .row-extra-gold td.time-red { color: #c62828; }
+  .row-main-day { background: #c5e0b4; color: #000; }
+  .row-main-sub { background: #d9e1f2; color: #000; }
+  .row-main-time { background: #d9d9d9; color: #c62828; }
+  .sched-notes { font-size: 13px; font-weight: bold; text-align: center; line-height: 1.7; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+
+  .center-screen { display: none; justify-content: center; align-items: center; min-height: 100vh; background: #e8eaed; padding: 15px; }
+  .info-card {
+    background: #fff; padding: 30px; border-radius: 6px; width: 100%; max-width: 520px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12); border-top: 5px solid #6aa84f;
+  }
+  .info-row { background: #f8f9fa; padding: 10px 14px; margin: 8px 0; border: 1px solid #e0e0e0; font-size: 15px; }
+  .inst-list { text-align: right; font-size: 14px; line-height: 1.8; background: #fff8e1; padding: 15px 25px; border-radius: 5px; border: 1px solid #ffe082; margin: 15px 0; }
+
+  #exam-screen { display: none; height: 100vh; flex-direction: column; background: #fff; }
+  .exam-header {
+    background: #1b2631; color: #fff; padding: 8px 20px; display: flex;
+    justify-content: space-between; align-items: center; border-bottom: 3px solid #6aa84f; flex-wrap: wrap; gap: 8px;
+  }
+  .net-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #2e7d32; color: #fff; }
+  .net-badge.offline { background: #c62828; }
+  .timer-box { background: #2c3e50; padding: 5px 14px; border-radius: 4px; font-weight: bold; font-size: 18px; border: 1px solid #fff; }
+  .timer-box.danger { background: #c62828; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  #time-alert-strip {
+    display: none; background: #b91c1c; color: #fff; text-align: center; padding: 7px 15px;
+    font-weight: bold; font-size: 14px; border-bottom: 2px solid #7f1d1d;
+  }
+
+  .sub-bar { background: #f1f3f5; padding: 7px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; flex-wrap: wrap; gap: 8px; }
+  .prog-wrap { flex: 1; max-width: 320px; display: flex; align-items: center; gap: 8px; }
+  .prog-track { flex: 1; height: 16px; background: #dcdcdc; border-radius: 10px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; background: #6aa84f; width: 0%; transition: width 0.3s; }
+  .tool-btn { padding: 5px 10px; border: 1px solid #999; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+  .tool-btn:hover { background: #e8f5e9; }
+
+  .exam-body { display: flex; flex: 1; overflow: hidden; }
+  .q-panel { flex: 3; padding: 20px 30px; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; }
+  .passage-box {
+    background: #f4f6f8; border-right: 4px solid #6aa84f; padding: 15px;
+    margin-bottom: 16px; line-height: 1.85; white-space: pre-line; color: #111;
+  }
+  .q-img { max-width: 100%; max-height: 260px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 14px; cursor: zoom-in; }
+  .q-title { font-weight: bold; margin-bottom: 16px; color: #000; white-space: pre-line; }
+  .opt-item {
+    display: block; padding: 12px 16px; border: 1.5px solid #ccc; margin-bottom: 10px;
+    border-radius: 5px; cursor: pointer; transition: 0.15s;
+  }
+  .opt-item:hover { background: #f1f8e9; border-color: #6aa84f; }
+  .opt-item.selected { background: #dcedc8; border-color: #558b2f; font-weight: bold; }
+
+  .essay-notice { background: #fff8e1; border: 2px dashed #ffb300; padding: 18px; border-radius: 6px; text-align: center; color: #795548; }
+  .essay-check { margin-top: 12px; padding: 9px 18px; background: #6aa84f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+  .nav-bar { display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid #ddd; margin-top: 15px; }
+  .btn-nav { padding: 10px 22px; border: none; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; color: #fff; background: #2c3e50; }
+  .btn-flag { background: #f57c00; }
+  .btn-submit { background: #2e7d32; display: none; }
+
+  .map-sidebar { flex: 1; max-width: 280px; background: #f4f6f8; border-right: 1px solid #ccc; padding: 15px; overflow-y: auto; }
+  .map-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; }
+  .map-btn { padding: 8px 0; text-align: center; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+  .map-btn.current { border: 2.5px solid #1b2631; }
+  .map-btn.answered { background: #6aa84f; color: #fff; border-color: #558b2f; }
+  .map-btn.flagged { background: #f57c00; color: #fff; border-color: #e65100; }
+
+  .overlay-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9990; justify-content: center; align-items: center; padding: 15px; }
+  .popup-card { background: #fff; border-radius: 8px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .calc-btn { padding: 12px; font-size: 16px; font-weight: bold; border: 1px solid #ccc; background: #f8f9fa; cursor: pointer; border-radius: 4px; }
+  .sym-btn { padding: 8px 12px; margin: 4px; font-size: 16px; border: 1px solid #aaa; background: #fff; cursor: pointer; border-radius: 4px; }
+
+  #warning-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(183, 28, 28, 0.96);
+    color: #fff; z-index: 9998; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; padding: 20px;
+  }
+  #freeze-overlay, #offline-freeze-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.98);
+    color: #fff; z-index: 9999; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; padding: 25px;
+  }
+  #proctor-alert-box {
+    display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #b71c1c; color: #fff; padding: 18px 28px; border-radius: 8px; border: 2px solid #fff;
+    z-index: 9997; box-shadow: 0 5px 20px rgba(0,0,0,0.4); text-align: center; max-width: 90%;
+  }
+</style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;" ondragstart="return false;">
+
+<div id="toast-banner">✓ تم تسليم الامتحان بنجاح!</div>
+
+<div id="proctor-alert-box">
+  <div style="font-weight:bold; font-size:17px; margin-bottom:6px;">🎙️ رسالة عاجلة من مراقب اللجنة:</div>
+  <div id="proctor-alert-msg" style="font-size:16px; margin-bottom:10px;"></div>
+  <audio id="proctor-audio-player" controls style="display:none; margin: 8px auto; width: 100%;"></audio>
+  <button onclick="dismissProctorAlert()" style="padding:6px 18px; background:#fff; color:#b71c1c; border:none; border-radius:4px; font-weight:bold; cursor:pointer; margin-top:6px;">فهمت</button>
+</div>
+
+<!-- شاشة تجميد الامتحان بأمر المراقب -->
+<div id="freeze-overlay">
+  <h1 style="color:#fbbf24; font-size:32px;">❄️ تم إيقاف جلستك مؤقتاً بأمر مراقب اللجنة</h1>
+  <p style="font-size:20px; max-width:520px; line-height:1.7;">يرجى الانتباه لتعليمات مراقب اللجنة.<br>سيتم استئناف الاختبار تلقائياً فور السماح لك.</p>
+</div>
+
+<!-- شاشة تجميد الامتحان عند انقطاع الإنترنت لأكثر من 15 ثانية -->
+<div id="offline-freeze-overlay">
+  <h1 style="color:#f87171;">⚠️ انقطع الاتصال بالشبكة!</h1>
+  <p style="font-size:20px; max-width:500px; line-height:1.7;">تم تجميد شاشة الاختبار مؤقتاً لحين عودة الاتصال بالإنترنت.<br>لا تغلق المتصفح، ستعود الأسئلة تلقائياً فور استقرار الشبكة.</p>
+</div>
+
+<!-- 1. شاشة الدخول -->
+<div id="login-screen">
+  <svg class="moe-logo" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92" fill="#f8f9fa" stroke="#a68936" stroke-width="5"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="#a68936" stroke-width="1.5"/>
+    <path d="M75 65 L100 45 L125 65 L118 115 L82 115 Z" fill="#c59b27"/>
+    <rect x="93" y="72" width="14" height="24" fill="#ce1126"/>
+    <rect x="97" y="72" width="6" height="24" fill="#fff"/>
+    <text x="100" y="138" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c3e50">وزارة التربية والتعليم</text>
+    <text x="100" y="156" text-anchor="middle" font-size="12" font-weight="bold" fill="#2c3e50">والتعليم الفني</text>
+  </svg>
+
+  <div class="login-form">
+    <input type="text" id="code-field" class="code-input" placeholder="رمز دخول الاختبار..." maxlength="9" autocomplete="off" oninput="formatCodeInput(this)">
+    <button class="login-btn" onclick="verifyCode()">تسجيل الدخول</button>
+    <button class="sched-open-btn" onclick="openScheduleModal()">📅 جدول مواعيد الامتحانات</button>
+    <div id="login-error"></div>
+  </div>
+
+  <div class="swift-brand">
+    <svg width="75" height="45" viewBox="0 0 100 60">
+      <path d="M25 45 C10 45 10 20 30 20 C45 20 55 40 70 40 C85 40 85 15 65 15" fill="none" stroke="#1e88e5" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="72" cy="12" r="4" fill="#1b2631"/>
+    </svg>
+  </div>
+</div>
+
+<!-- نافذة جدول الامتحانات الملون المحدث لحظياً من موقع المعلم -->
+<div class="overlay-modal" id="schedule-modal">
+  <div class="sched-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span id="world-clock-badge" style="font-size:12px; font-weight:bold; color:#15803d;">🌐 التوقيت العالمي (القاهرة): جاري المزامنة...</span>
+      <button onclick="closeModal('schedule-modal')" style="border:none; background:none; font-size:20px; cursor:pointer; font-weight:bold;">✖</button>
+    </div>
+
+    <div class="sched-banner-title">جدول الامتحانات نصف العام</div>
+
+    <table class="off-sched-table">
+      <thead>
+        <tr class="hdr-yellow">
+          <th rowspan="2" style="width:28%;">اليوم والتاريخ</th>
+          <th rowspan="2" style="width:36%;">المادة</th>
+          <th colspan="2">الميعاد</th>
+        </tr>
+        <tr class="hdr-sub">
+          <th>من</th>
+          <th>إلى</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-extra-gold">
+          <td>الجمعة<br>٢٠٢٧/١/١</td>
+          <td>التربية الدينية</td>
+          <td class="time-red">٨ م</td>
+          <td class="time-red">٨:٣٠ م</td>
+        </tr>
+        <tr class="row-extra-gold">
+          <td>السبت<br>٢٠٢٧/١/٢</td>
+          <td>اللغة الأجنبية الثانية</td>
+          <td class="time-red">٨ م</td>
+          <td class="time-red">٨:٣٠ م</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="off-sched-table">
+      <thead>
+        <tr class="hdr-yellow">
+          <th rowspan="2" style="width:28%;">اليوم والتاريخ</th>
+          <th rowspan="2" style="width:36%;">المادة</th>
+          <th colspan="2">الميعاد</th>
+        </tr>
+        <tr class="hdr-sub">
+          <th>من</th>
+          <th>إلى</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-main-day" id="sc-day-arabic">الأحد<br>٢٠٢٧/١/٣</td>
+          <td class="row-main-sub">اللغة العربية</td>
+          <td class="row-main-time" id="sc-from-arabic">٨ م</td>
+          <td class="row-main-time" id="sc-to-arabic">٩ م</td>
+        </tr>
+        <tr>
+          <td class="row-main-day" id="sc-day-english">الاثنين<br>٢٠٢٧/١/٤</td>
+          <td class="row-main-sub">اللغة الأجنبية</td>
+          <td class="row-main-time" id="sc-from-english">٨ م</td>
+          <td class="row-main-time" id="sc-to-english">٩ م</td>
+        </tr>
+        <tr>
+          <td class="row-main-day" id="sc-day-science">الجمعة<br>٢٠٢٧/١/٨</td>
+          <td class="row-main-sub">العلوم المتكاملة</td>
+          <td class="row-main-time" id="sc-from-science">٨ م</td>
+          <td class="row-main-time" id="sc-to-science">٨:٤٥ م</td>
+        </tr>
+        <tr class="row-extra-gold">
+          <td>السبت<br>٢٠٢٧/١/٩</td>
+          <td>البرمجة</td>
+          <td class="time-red">٨ م</td>
+          <td class="time-red">٨:٣٠ م</td>
+        </tr>
+        <tr>
+          <td class="row-main-day" id="sc-day-math">الأحد<br>٢٠٢٧/١/١٠</td>
+          <td class="row-main-sub">الرياضيات</td>
+          <td class="row-main-time" id="sc-from-math">٨ م</td>
+          <td class="row-main-time" id="sc-to-math">٨:٤٥ م</td>
+        </tr>
+        <tr>
+          <td class="row-main-day" id="sc-day-history">الاثنين<br>٢٠٢٧/١/١١</td>
+          <td class="row-main-sub">التاريخ</td>
+          <td class="row-main-time" id="sc-from-history">٨ م</td>
+          <td class="row-main-time" id="sc-to-history">٨:٤٥ م</td>
+        </tr>
+        <tr>
+          <td class="row-main-day" id="sc-day-philosophy">الثلاثاء<br>٢٠٢٧/١/١٢</td>
+          <td class="row-main-sub">الفلسفة والمنطق</td>
+          <td class="row-main-time" id="sc-from-philosophy">٨ م</td>
+          <td class="row-main-time" id="sc-to-philosophy">٨:٤٥ م</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sched-notes">
+      <strong>الملاحظات :</strong> <span style="color:#d97706;">المواد خارج المجموع</span> بالإضافة إلى البرمجة الامتحان هيبقى في نفس الورقة<br>
+      أما <span style="color:#1d4ed8;">الداخل المجموع</span> هيكون إلكترونياً والمقالي في ورق بوكليت مع العلم لكل مادة كود خاص لدخول الامتحان
+    </div>
+  </div>
+</div>
+
+<!-- 2. شاشة البيانات والتعليمات الإلزامية -->
+<div class="center-screen" id="confirm-screen">
+  <div class="info-card">
+    <h3 style="margin-top:0; color:#1b2631; text-align:center;">بيانات الطالب وتعليمات اللجنة</h3>
+    <div class="info-row"><strong>الاسم:</strong> <span id="conf-name"></span></div>
+    <div class="info-row"><strong>المدرسة:</strong> <span id="conf-school"></span></div>
+    <div class="info-row"><strong>رقم الجلوس:</strong> <span id="conf-seat"></span> | <strong>اللجنة:</strong> <span id="conf-comm"></span></div>
+    <div class="info-row"><strong>المادة:</strong> <span id="conf-sub"></span> | <strong>الزمن المتاح:</strong> <span id="conf-dur"></span> دقيقة</div>
+    <div class="inst-list">
+      <strong>تعليمات هامة قبل البدء:</strong>
+      <ul style="margin:6px 0; padding-right:18px;">
+        <li>الأسئلة المقالية تُجاب في <strong>كراسة الإجابة الورقية</strong> المخصصة لها.</li>
+        <li>يُحظر مغادرة شاشة الاختبار أو فتح تطبيقات أخرى (3 محاولات بحد أقصى <strong>30 ثانية</strong> لكل محاولة).</li>
+        <li>الكود مرتبط بهذا الجهاز فقط ولا يمكن فتحه من أي جهاز آخر.</li>
+      </ul>
+    </div>
+    <label style="display:block; margin-bottom:12px; font-weight:bold; font-size:14px; cursor:pointer;">
+      <input type="checkbox" id="agree-check"> قرأت التعليمات وأوافق على بدء الاختبار
+    </label>
+    <button class="login-btn" onclick="beginExam()">بدء الامتحان الآن</button>
+  </div>
+</div>
+
+<!-- 3. شاشة الامتحان -->
+<div id="exam-screen">
+  <div class="exam-header">
+    <div style="font-size:14px;">
+      <strong id="hdr-sub"></strong> |
+      <span>الطالب: <strong id="hdr-name"></strong></span> |
+      <span>جلوس: <strong id="hdr-seat"></strong></span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="net-status" class="net-badge">● متصل ومؤمّن</span>
+      <div class="timer-box" id="timer-display">00:00</div>
+    </div>
+  </div>
+
+  <!-- شريط تنبيه الـ 5 دقائق والدقيقة الواحدة -->
+  <div id="time-alert-strip"></div>
+
+  <div class="sub-bar">
+    <div class="prog-wrap">
+      <span style="font-size:13px; font-weight:bold;">الإنجاز:</span>
+      <div class="prog-track"><div class="prog-bar-fill" id="prog-fill"></div></div>
+      <span id="prog-text" style="font-size:13px; font-weight:bold; color:#2e7d32;">0%</span>
+    </div>
+    <div>
+      <button class="tool-btn" onclick="changeFont(2)">أ+</button>
+      <button class="tool-btn" onclick="changeFont(-2)">أ-</button>
+      <button class="tool-btn lockable-tool" onclick="openModal('calc-modal')">🧮 آلة حاسبة</button>
+      <button class="tool-btn lockable-tool" onclick="openModal('sym-modal')">∑ رموز</button>
+      <button class="tool-btn lockable-tool" onclick="openModal('chat-modal')">💬 التواصل مع المراقب</button>
+    </div>
+  </div>
+
+  <div class="exam-body">
+    <div class="q-panel" id="q-container" style="font-size:17px;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:8px; margin-bottom:14px;">
+          <span id="q-indicator" style="font-weight:bold; color:#1b2631;"></span>
+          <button class="btn-nav btn-flag" style="padding:6px 14px; font-size:13px;" onclick="toggleFlag()">🚩 علامة للمراجعة</button>
+        </div>
+        <div id="passage-area" class="passage-box" style="display:none;"></div>
+        <img id="q-image" class="q-img" style="display:none;" onclick="zoomImage(this.src)">
+        <div id="q-text" class="q-title"></div>
+        <div id="answer-area"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn-nav" onclick="prevQ()">السابق</button>
+        <button class="btn-nav btn-submit" id="final-submit-btn" onclick="openReviewModal()">مراجعة وتسليم الامتحان</button>
+        <button class="btn-nav" id="next-btn" onclick="nextQ()">التالي</button>
+      </div>
+    </div>
+
+    <div class="map-sidebar">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4 style="margin:0;">خريطة الأسئلة</h4>
+        <button class="tool-btn" style="font-size:11px;" id="filter-unans-btn" onclick="toggleUnansweredFilter()">المتروكة فقط</button>
+      </div>
+      <div style="font-size:11px; color:#555; margin-top:6px;">
+        <span style="color:#6aa84f;">■</span> مُجاب &nbsp;
+        <span style="color:#f57c00;">■</span> مراجعة &nbsp;
+        <span style="color:#999;">□</span> متبقي
+      </div>
+      <div class="map-grid" id="map-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الآلة الحاسبة -->
+<div class="overlay-modal" id="calc-modal">
+  <div class="popup-card" style="max-width:300px;">
+    <div style="display:flex; justify-content:space-between;"><strong>الآلة الحاسبة</strong><button onclick="closeModal('calc-modal')">✖</button></div>
+    <input type="text" id="calc-disp" readonly style="width:100%; padding:10px; font-size:20px; text-align:left; margin-top:8px; direction:ltr;">
+    <div class="calc-grid">
+      <button class="calc-btn" onclick="cIn('7')">7</button><button class="calc-btn" onclick="cIn('8')">8</button><button class="calc-btn" onclick="cIn('9')">9</button><button class="calc-btn" onclick="cIn('/')">÷</button>
+      <button class="calc-btn" onclick="cIn('4')">4</button><button class="calc-btn" onclick="cIn('5')">5</button><button class="calc-btn" onclick="cIn('6')">6</button><button class="calc-btn" onclick="cIn('*')">×</button>
+      <button class="calc-btn" onclick="cIn('1')">1</button><button class="calc-btn" onclick="cIn('2')">2</button><button class="calc-btn" onclick="cIn('3')">3</button><button class="calc-btn" onclick="cIn('-')">-</button>
+      <button class="calc-btn" onclick="cIn('C')">C</button><button class="calc-btn" onclick="cIn('0')">0</button><button class="calc-btn" onclick="cIn('.')">.</button><button class="calc-btn" onclick="cIn('+')">+</button>
+      <button class="calc-btn" style="grid-column:span 4; background:#6aa84f; color:#fff;" onclick="cCalc()">=</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الرموز الرياضية والكيميائية -->
+<div class="overlay-modal" id="sym-modal">
+  <div class="popup-card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><strong>الرموز الرياضية والكيميائية</strong><button onclick="closeModal('sym-modal')">✖</button></div>
+    <div>
+      <button class="sym-btn" onclick="copySym('√')">√</button><button class="sym-btn" onclick="copySym('π')">π</button>
+      <button class="sym-btn" onclick="copySym('θ')">θ</button><button class="sym-btn" onclick="copySym('Δ')">Δ</button>
+      <button class="sym-btn" onclick="copySym('→')">→</button><button class="sym-btn" onclick="copySym('⇌')">⇌</button>
+      <button class="sym-btn" onclick="copySym('°')">°</button><button class="sym-btn" onclick="copySym('²')">²</button>
+      <button class="sym-btn" onclick="copySym('³')">³</button><button class="sym-btn" onclick="copySym('≠')">≠</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التواصل مع المراقب -->
+<div class="overlay-modal" id="chat-modal">
+  <div class="popup-card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>التواصل مع مراقب اللجنة</strong><button onclick="closeModal('chat-modal')">✖</button></div>
+    <div id="st-chat-box" style="height:150px; overflow-y:auto; border:1px solid #ccc; padding:8px; background:#f9f9f9; margin-bottom:8px; font-size:13px;"></div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="st-chat-in" style="flex:1; padding:8px;" placeholder="اكتب رسالتك للمراقب...">
+      <button class="btn-nav" style="padding:8px 14px;" onclick="sendStudentMsg()">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة المراجعة النهائية قبل التسليم -->
+<div class="overlay-modal" id="review-modal">
+  <div class="popup-card">
+    <h3 style="margin-top:0;">ملخص المراجعة النهائية</h3>
+    <div id="review-summary" style="font-size:15px; line-height:1.9; margin-bottom:15px;"></div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-nav" style="flex:1; background:#555;" onclick="closeModal('review-modal')">العودة للمراجعة</button>
+      <button class="btn-nav" style="flex:1; background:#2e7d32;" onclick="submitExam('تم التسليم بنجاح')">تأكيد التسليم النهائي</button>
+    </div>
+  </div>
+</div>
+
+<!-- تكبير الصورة -->
+<div class="overlay-modal" id="zoom-modal" onclick="closeModal('zoom-modal')">
+  <img id="zoomed-img" style="max-width:95%; max-height:90%; border:3px solid #fff;">
+</div>
+
+<!-- تحذير الخروج من المتصفح (30 ثانية) -->
+<div id="warning-overlay">
+  <h1>⚠️ تحذير أمني: مغادرة نافذة الامتحان!</h1>
+  <p style="font-size:20px;">ممنوع الخروج من شاشة الاختبار أو فتح أي تطبيق آخر.</p>
+  <p id="attempt-info" style="font-size:18px; font-weight:bold;"></p>
+  <div style="font-size:52px; font-weight:bold; margin:20px 0;" id="warn-countdown">30</div>
+  <button onclick="returnToExam()" style="padding:14px 35px; font-size:18px; font-weight:bold; background:#fff; color:#b71c1c; border:none; border-radius:5px; cursor:pointer;">العودة للامتحان فوراً</button>
+</div>
+<script>
+const DB_URL = ["https://", "swift-exam-ef154-default-rtdb", ".firebaseio.com"].join("");
+let examObj = null;
+let currentIdx = 0;
+let answers = [];
+let flags = [];
+let totalSeconds = 0;
+let examTimer = null;
+let syncTimer = null;
+let isExamRunning = false;
+let exitAttempts = 0;
+let warnInterval = null;
+let offlineTimer = null;
+let fontSize = 17;
+let filterUnans = false;
+let lastVoiceTime = 0;
+let lastRecordTime = 0;
+let lastJumpTime = 0;
+let lastBonusTime = 0;
+let bell5Played = false;
+let bell1Played = false;
+let batteryLevel = "--%";
+let serverTimeOffsetMs = 0;
+let knownScheduleUpdates = {};
+let isFirstScheduleSync = true;
+
+/* مزامنة الوقت العالمي الحقيقي من السيرفر لتجاهل أي تغيير في ساعة أو تاريخ التابلت */
+async function syncWorldTime() {
+  try {
+    const t0 = Date.now();
+    const res = await fetch(`${DB_URL}/.info/serverTimeOffset.json`);
+    const offset = await res.json();
+    if (typeof offset === "number") {
+      serverTimeOffsetMs = offset;
+      return;
+    }
+    const headerDate = res.headers.get("Date");
+    if (headerDate) {
+      const srvMs = new Date(headerDate).getTime();
+      const t1 = Date.now();
+      serverTimeOffsetMs = (srvMs + Math.floor((t1 - t0) / 2)) - t1;
+    }
+  } catch (e) {}
+}
+
+function getRealWorldNowMs() {
+  return Date.now() + serverTimeOffsetMs;
+}
+
+/* تحويل نص التاريخ والوقت من الجدول إلى توقيت القاهرة العالمي (+02:00) */
+function parseCairoTimestamp(dtStr) {
+  if (!dtStr) return null;
+  if (dtStr.includes("+") || dtStr.endsWith("Z")) return new Date(dtStr).getTime();
+  return new Date(dtStr + "+02:00").getTime();
+}
+
+/* مزامنة جدول الامتحانات من موقع المعلم وإطلاق إشعار عند تغيير ميعاد أي مادة */
+async function syncScheduleOverrides() {
+  try {
+    const res = await fetch(`${DB_URL}/schedule_overrides.json`);
+    const data = await res.json();
+    if (!data) return;
+
+    Object.entries(data).forEach(([subKey, info]) => {
+      if (!info) return;
+      const dayCell = document.getElementById("sc-day-" + subKey);
+      const fromCell = document.getElementById("sc-from-" + subKey);
+      const toCell = document.getElementById("sc-to-" + subKey);
+
+      if (dayCell && info.dayLabel) {
+        const parts = info.dayLabel.split(" ");
+        dayCell.innerHTML = parts.length > 1 ? `${parts[0]}<br>${parts.slice(1).join(" ")}` : info.dayLabel;
+      }
+      if (fromCell && info.fromLabel) fromCell.innerText = info.fromLabel;
+      if (toCell && info.toLabel) toCell.innerText = info.toLabel;
+
+      const prevTime = knownScheduleUpdates[subKey] || 0;
+      if (info.updatedAt && info.updatedAt > prevTime) {
+        knownScheduleUpdates[subKey] = info.updatedAt;
+        if (!isFirstScheduleSync) {
+          showTopToast("info-blue", `📢 تنبيه: تم تغيير موعد مادة (${info.subjectName})`, 5500);
+        }
+      }
+    });
+    isFirstScheduleSync = false;
+  } catch (e) {}
+}
+
+syncWorldTime();
+syncScheduleOverrides();
+setInterval(syncWorldTime, 15000);
+setInterval(syncScheduleOverrides, 3500);
+
+function openScheduleModal() {
+  syncScheduleOverrides();
+  syncWorldTime().then(() => {
+    const cairoStr = new Date(getRealWorldNowMs()).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "full", timeStyle: "short" });
+    document.getElementById("world-clock-badge").innerText = `🌐 التوقيت العالمي (القاهرة): ${cairoStr}`;
+  });
+  openModal("schedule-modal");
+}
+
+function showTopToast(typeClass, htmlMsg, durationMs = 5000) {
+  const toast = document.getElementById("toast-banner");
+  toast.className = typeClass || "";
+  toast.innerHTML = htmlMsg;
+  toast.style.top = "0px";
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => { toast.style.top = "-110px"; }, durationMs);
+}
+
+if (navigator.getBattery) {
+  navigator.getBattery().then(b => {
+    batteryLevel = Math.round(b.level * 100) + "%";
+    b.addEventListener("levelchange", () => { batteryLevel = Math.round(b.level * 100) + "%"; });
+  }).catch(() => {});
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem("swift_device_id");
+  if (!id) {
+    id = "DEV-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
+    localStorage.setItem("swift_device_id", id);
+  }
+  return id;
+}
+
+/* تنسيق الكود تلقائياً: تحويل الحروف للكابيتال وإضافة الشرطة (-) تلقائياً بعد أول حرفين */
+function formatCodeInput(el) {
+  let val = el.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (val.length > 2) {
+    val = val.slice(0, 2) + "-" + val.slice(2, 8);
+  }
+  el.value = val;
+}
+
+/* منع الاختصارات بصمت تام بدون طلب إذن الحافظة */
+document.addEventListener("keydown", e => {
+  if (isExamRunning && (e.key === "PrintScreen" || e.key === "F12" || (e.ctrlKey && ["p","s","u","c","v","x","a"].includes(e.key.toLowerCase())))) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("online", () => {
+  const b = document.getElementById("net-status");
+  b.className = "net-badge";
+  b.innerText = "● متصل ومؤمّن";
+  clearTimeout(offlineTimer);
+  document.getElementById("offline-freeze-overlay").style.display = "none";
+});
+
+window.addEventListener("offline", () => {
+  const b = document.getElementById("net-status");
+  b.className = "net-badge offline";
+  b.innerText = "● انقطع الإنترنت - لا تغلق الصفحة!";
+  if (isExamRunning) {
+    clearTimeout(offlineTimer);
+    offlineTimer = setTimeout(() => {
+      if (!navigator.onLine && isExamRunning) {
+        document.getElementById("offline-freeze-overlay").style.display = "flex";
+      }
+    }, 15000);
+  }
+});
+
+function saveLocalCrashBackup() {
+  if (!examObj) return;
+  localStorage.setItem("swift_backup_" + examObj.code, JSON.stringify({
+    answers, flags, exitAttempts, savedAt: getRealWorldNowMs(), remSecAtSave: totalSeconds
+  }));
+}
+
+function clearLocalCrashBackup(code) {
+  localStorage.removeItem("swift_backup_" + code);
+}
+
+async function verifyCode() {
+  let raw = document.getElementById("code-field").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const err = document.getElementById("login-error");
+  err.style.display = "none";
+
+  /* أي إدخال فارغ أو كود خاطئ يظهر نفس الإشعار الأصفر الموحد */
+  if (!raw) {
+    showTopToast("warn-yellow", "⚠️ تحذير: حدث عطل ما ، يرجى إعادة المحاولة في وقت لاحق", 5500);
+    return;
+  }
+
+  const code = raw.length > 2 ? (raw.slice(0, 2) + "-" + raw.slice(2, 8)) : raw;
+
+  try {
+    await syncWorldTime();
+    const realNow = getRealWorldNowMs();
+
+    const res = await fetch(`${DB_URL}/codes/${code}.json`);
+    const data = await res.json();
+
+    /* إذا كان الكود غير موجود أو أي كلام يظهر نفس الإشعار الأصفر الموحد */
+    if (!data) {
+      showTopToast("warn-yellow", "⚠️ تحذير: حدث عطل ما ، يرجى إعادة المحاولة في وقت لاحق", 5500);
+      return;
+    }
+
+    const startMs = parseCairoTimestamp(data.scheduledStart);
+    const endMs = parseCairoTimestamp(data.scheduledEnd);
+
+    /* الدخول المبكر قبل ميعاد المادة العالمي: نزول مستطيل أصفر بخط أبيض بدون عداد */
+    if (startMs && realNow < startMs) {
+      showTopToast("warn-yellow", "⚠️ تحذير: حدث عطل ما ، يرجى إعادة المحاولة في وقت لاحق", 5500);
+      return;
+    }
+
+    /* انتهاء الوقت الرسمي للمادة حسب التوقيت العالمي */
+    if (endMs && realNow >= endMs) {
+      showTopToast("err-red", "⛔ انتهى الوقت الرسمي المحدد لامتحان هذه المادة", 5500);
+      return;
+    }
+
+    const myDev = getDeviceId();
+    const localBackupRaw = localStorage.getItem("swift_backup_" + code);
+    const isCrashRecovery = (data.used === true && data.deviceId === myDev && localBackupRaw && !data.status.includes("التسليم") && !data.status.includes("الإخراج") && !data.status.includes("انتهى"));
+
+    if (data.used === true && !isCrashRecovery) {
+      err.innerText = "كود الاختبار تم استخدامه مسبقاً!";
+      err.style.display = "block";
+      return;
+    }
+
+    if (data.deviceId && data.deviceId !== myDev) {
+      err.innerText = "هذا الكود مرتبط بجهاز آخر ولا يمكن فتحه من هذا الجهاز!";
+      err.style.display = "block";
+      return;
+    }
+
+    examObj = data;
+    document.getElementById("login-screen").style.display = "none";
+
+    if (isCrashRecovery) {
+      const bkp = JSON.parse(localBackupRaw);
+      const elapsedOffline = Math.floor((realNow - bkp.savedAt) / 1000);
+      totalSeconds = Math.max(0, bkp.remSecAtSave - elapsedOffline);
+      if (endMs) {
+        const remToOfficialEnd = Math.max(0, Math.floor((endMs - realNow) / 1000));
+        if (remToOfficialEnd < totalSeconds) totalSeconds = remToOfficialEnd;
+      }
+      answers = bkp.answers;
+      flags = bkp.flags || new Array(examObj.questions.length).fill(false);
+      exitAttempts = bkp.exitAttempts || examObj.exitCount || 0;
+      resumeExamDirectly();
+    } else {
+      showConfirmScreen();
+    }
+  } catch (e) {
+    showTopToast("warn-yellow", "⚠️ تحذير: حدث عطل ما ، يرجى إعادة المحاولة في وقت لاحق", 5500);
+  }
+}
+
+/* حساب الزمن المتبقي بدقة من التوقيت العالمي الحقيقي بحيث ينتهي مع نهاية ميعاد اللجنة بالظبط */
+function calcAvailableSeconds() {
+  const realNow = getRealWorldNowMs();
+  let baseSec = (examObj.remainingSeconds !== undefined && examObj.remainingSeconds !== null)
+    ? examObj.remainingSeconds
+    : (examObj.duration * 60);
+
+  const startMs = parseCairoTimestamp(examObj.scheduledStart);
+  const endMs = parseCairoTimestamp(examObj.scheduledEnd);
+
+  if (startMs && (!examObj.liveAnswers || examObj.liveAnswers.length === 0)) {
+    const lateSec = Math.floor((realNow - startMs) / 1000);
+    if (lateSec > 0) {
+      baseSec = Math.max(10, (examObj.duration * 60) - lateSec);
+    }
+  }
+
+  if (endMs) {
+    const remToEnd = Math.max(0, Math.floor((endMs - realNow) / 1000));
+    if (remToEnd < baseSec) baseSec = remToEnd;
+  }
+  return baseSec;
+}
+
+function showConfirmScreen() {
+  const availSec = calcAvailableSeconds();
+  document.getElementById("conf-name").innerText = examObj.studentName;
+  document.getElementById("conf-school").innerText = examObj.schoolName || "غير محدد";
+  document.getElementById("conf-seat").innerText = examObj.seatNumber;
+  document.getElementById("conf-comm").innerText = examObj.committee || "1";
+  document.getElementById("conf-sub").innerText = examObj.subjectName;
+  document.getElementById("conf-dur").innerText = Math.ceil(availSec / 60);
+  document.getElementById("confirm-screen").style.display = "flex";
+}
+
+async function beginExam() {
+  if (!document.getElementById("agree-check").checked) {
+    alert("يرجى التأشير على مربع الموافقة على التعليمات أولاً.");
+    return;
+  }
+
+  totalSeconds = calcAvailableSeconds();
+  if (totalSeconds <= 0) {
+    showTopToast("err-red", "⛔ انتهى الوقت الرسمي المحدد لامتحان هذه المادة", 5500);
+    document.getElementById("confirm-screen").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    return;
+  }
+
+  if (Array.isArray(examObj.liveAnswers) && examObj.liveAnswers.length === examObj.questions.length) {
+    answers = examObj.liveAnswers;
+  } else {
+    answers = examObj.questions.map(q => q.type === "mrq" ? [] : null);
+  }
+  flags = new Array(examObj.questions.length).fill(false);
+
+  resumeExamDirectly();
+}
+
+async function resumeExamDirectly() {
+  const myDev = getDeviceId();
+  saveLocalCrashBackup();
+
+  await fetch(`${DB_URL}/codes/${examObj.code}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      used: true,
+      deviceId: myDev,
+      status: "يؤدي الامتحان الآن",
+      remainingSeconds: totalSeconds,
+      liveAnswers: answers,
+      battery: batteryLevel,
+      isFullscreen: true
+    })
+  });
+
+  isExamRunning = true;
+  bell5Played = false;
+  bell1Played = false;
+  document.getElementById("time-alert-strip").style.display = "none";
+
+  document.getElementById("hdr-sub").innerText = examObj.subjectName;
+  document.getElementById("hdr-name").innerText = examObj.studentName;
+  document.getElementById("hdr-seat").innerText = examObj.seatNumber;
+
+  document.getElementById("confirm-screen").style.display = "none";
+  document.getElementById("exam-screen").style.display = "flex";
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+
+  buildMap();
+  renderQuestion(0);
+  startCountdown();
+  syncTimer = setInterval(syncWithProctor, 1000);
+}
+
+function isAnswered(i) {
+  const q = examObj.questions[i];
+  if (q.type === "mrq") return Array.isArray(answers[i]) && answers[i].length > 0;
+  return answers[i] !== null && answers[i] !== undefined;
+}
+
+function updateProgress() {
+  let done = 0;
+  examObj.questions.forEach((_, i) => { if (isAnswered(i)) done++; });
+  const pct = Math.round((done / examObj.questions.length) * 100);
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-text").innerText = pct + "%";
+  return done;
+}
+
+function buildMap() {
+  const grid = document.getElementById("map-grid");
+  grid.innerHTML = "";
+  examObj.questions.forEach((_, i) => {
+    if (filterUnans && isAnswered(i)) return;
+    const b = document.createElement("div");
+    b.className = "map-btn";
+    if (i === currentIdx) b.classList.add("current");
+    if (flags[i]) b.classList.add("flagged");
+    else if (isAnswered(i)) b.classList.add("answered");
+    b.innerText = i + 1;
+    b.onclick = () => renderQuestion(i);
+    grid.appendChild(b);
+  });
+}
+
+function toggleUnansweredFilter() {
+  filterUnans = !filterUnans;
+  document.getElementById("filter-unans-btn").innerText = filterUnans ? "عرض الكل" : "المتروكة فقط";
+  buildMap();
+}
+
+function renderQuestion(idx) {
+  currentIdx = idx;
+  const q = examObj.questions[idx];
+  const isLast = idx === examObj.questions.length - 1;
+
+  document.getElementById("q-indicator").innerText = `السؤال ${idx + 1} من ${examObj.questions.length}`;
+  document.getElementById("final-submit-btn").style.display = isLast ? "inline-block" : "none";
+  document.getElementById("next-btn").style.display = isLast ? "none" : "inline-block";
+
+  const passBox = document.getElementById("passage-area");
+  if (q.passage) { passBox.style.display = "block"; passBox.innerText = q.passage; }
+  else { passBox.style.display = "none"; }
+
+  const imgEl = document.getElementById("q-image");
+  if (q.image) { imgEl.style.display = "block"; imgEl.src = q.image; }
+  else { imgEl.style.display = "none"; }
+
+  document.getElementById("q-text").innerText = q.q;
+  const area = document.getElementById("answer-area");
+  area.innerHTML = "";
+
+  if (q.type === "mcq") {
+    q.options.forEach((opt, oIdx) => {
+      const div = document.createElement("div");
+      div.className = "opt-item" + (answers[idx] === oIdx ? " selected" : "");
+      div.innerText = opt;
+      div.onclick = () => { answers[idx] = oIdx; saveLocalCrashBackup(); renderQuestion(idx); instantPush(); };
+      area.appendChild(div);
+    });
+  } else if (q.type === "mrq") {
+    if (!Array.isArray(answers[idx])) answers[idx] = [];
+    q.options.forEach((opt, oIdx) => {
+      const sel = answers[idx].includes(oIdx);
+      const div = document.createElement("div");
+      div.className = "opt-item" + (sel ? " selected" : "");
+      div.innerText = (sel ? "☑ " : "☐ ") + opt;
+      div.onclick = () => {
+        if (sel) answers[idx] = answers[idx].filter(x => x !== oIdx);
+        else if (answers[idx].length < 2) answers[idx].push(oIdx);
+        else alert("مسموح باختيار إجابتين فقط!");
+        saveLocalCrashBackup();
+        renderQuestion(idx);
+        instantPush();
+      };
+      area.appendChild(div);
+    });
+  } else {
+    const done = answers[idx] === "تمت الإجابة في كراسة المقالي";
+    area.innerHTML = `
+      <div class="essay-notice">
+        <strong>سؤال مقالي:</strong> تُكتب إجابة هذا السؤال في <u>كراسة الإجابة الورقية</u> المخصصة للمقالي.<br>
+        <button class="essay-check" onclick="markEssayDone(${idx})">
+          ${done ? "✓ تم تأكيد كتابة الإجابة في الكراسة الورقية" : "تأكيد إتمام الإجابة في الكراسة الورقية"}
+        </button>
+      </div>
+    `;
+  }
+  updateProgress();
+  buildMap();
+}
+
+function markEssayDone(idx) {
+  answers[idx] = "تمت الإجابة في كراسة المقالي";
+  saveLocalCrashBackup();
+  renderQuestion(idx);
+  instantPush();
+}
+function toggleFlag() { flags[currentIdx] = !flags[currentIdx]; saveLocalCrashBackup(); buildMap(); }
+function nextQ() { if (currentIdx < examObj.questions.length - 1) { renderQuestion(currentIdx + 1); instantPush(); } }
+function prevQ() { if (currentIdx > 0) { renderQuestion(currentIdx - 1); instantPush(); } }
+
+function startCountdown() {
+  examTimer = setInterval(() => {
+    if (totalSeconds <= 0) {
+      submitExam("انتهى وقت الامتحان تلقائياً (Auto-Close)");
+      return;
+    }
+    totalSeconds--;
+    saveLocalCrashBackup();
+
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    const disp = document.getElementById("timer-display");
+    const strip = document.getElementById("time-alert-strip");
+    disp.innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+
+    if (totalSeconds <= 300 && totalSeconds > 60) {
+      disp.classList.add("danger");
+      strip.style.display = "block";
+      strip.innerText = "⚠️ تنبيه: متبقٍ أقل من 5 دقائق على إغلاق اللجنة تلقائياً!";
+      if (!bell5Played) { bell5Played = true; playBell(660); }
+    } else if (totalSeconds <= 60) {
+      disp.classList.add("danger");
+      strip.style.display = "block";
+      strip.innerText = "🚨 تنبيه أخير: متبقٍ أقل من دقيقة واحدة على تسليم الورقة تلقائياً!";
+      if (!bell1Played) { bell1Played = true; playBell(880); }
+    } else {
+      disp.classList.remove("danger");
+      strip.style.display = "none";
+    }
+  }, 1000);
+}
+
+function playBell(freq = 660) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); osc.frequency.value = freq;
+    osc.connect(ctx.destination); osc.start(); setTimeout(() => osc.stop(), 450);
+  } catch(e) {}
+}
+
+function dismissProctorAlert() {
+  const player = document.getElementById("proctor-audio-player");
+  player.pause();
+  player.style.display = "none";
+  document.getElementById("proctor-alert-box").style.display = "none";
+}
+
+function instantPush() {
+  if (!isExamRunning) return;
+  const done = updateProgress();
+  fetch(`${DB_URL}/codes/${examObj.code}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      progress: done,
+      currentQIndex: currentIdx,
+      remainingSeconds: totalSeconds,
+      liveAnswers: answers,
+      battery: batteryLevel,
+      isFullscreen: !!document.fullscreenElement
+    })
+  }).catch(() => {});
+}
+
+async function syncWithProctor() {
+  if (!isExamRunning) return;
+  try {
+    instantPush();
+
+    const res = await fetch(`${DB_URL}/codes/${examObj.code}.json`);
+    const data = await res.json();
+    if (!data) return;
+
+    if (data.forceSubmit === true) {
+      submitExam("تم الإخراج بواسطة المراقب");
+      return;
+    }
+
+    /* استقبال الوقت الإضافي الفوري من المراقب أثناء أداء الامتحان */
+    if (data.liveBonusTime && data.liveBonusTime.time > lastBonusTime) {
+      lastBonusTime = data.liveBonusTime.time;
+      const addSec = Number(data.liveBonusTime.addSeconds) || 0;
+      if (addSec > 0) {
+        totalSeconds += addSec;
+        if (totalSeconds > 300) { bell5Played = false; bell1Played = false; }
+        saveLocalCrashBackup();
+        showTopToast("", `⏱️ منحك مراقب اللجنة +${Math.round(addSec / 60)} دقيقة إضافية الآن!`, 5000);
+        playBell(740);
+      }
+    }
+
+    document.getElementById("freeze-overlay").style.display = data.frozen ? "flex" : "none";
+
+    document.querySelectorAll(".lockable-tool").forEach(btn => {
+      btn.style.display = data.toolsLocked ? "none" : "inline-block";
+    });
+    if (data.toolsLocked) {
+      closeModal("calc-modal"); closeModal("sym-modal"); closeModal("chat-modal");
+    }
+
+    if (data.forceJump && data.forceJump.time > lastJumpTime) {
+      lastJumpTime = data.forceJump.time;
+      if (data.forceJump.index >= 0 && data.forceJump.index < examObj.questions.length) {
+        renderQuestion(data.forceJump.index);
+      }
+    }
+
+    if (data.voiceRecord && data.voiceRecord.time > lastRecordTime) {
+      lastRecordTime = data.voiceRecord.time;
+      document.getElementById("proctor-alert-msg").innerText = "رسالة صوتية مسجلة من مراقب اللجنة:";
+      const player = document.getElementById("proctor-audio-player");
+      player.src = data.voiceRecord.audio;
+      player.style.display = "block";
+      document.getElementById("proctor-alert-box").style.display = "block";
+      player.play().catch(() => {});
+    }
+
+    if (data.voiceWarning && data.voiceWarning.time > lastVoiceTime) {
+      lastVoiceTime = data.voiceWarning.time;
+      document.getElementById("proctor-audio-player").style.display = "none";
+      document.getElementById("proctor-alert-msg").innerText = data.voiceWarning.text;
+      document.getElementById("proctor-alert-box").style.display = "block";
+      playBell();
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(data.voiceWarning.text);
+        u.lang = "ar-SA";
+        window.speechSynthesis.speak(u);
+      }
+    }
+  } catch(e) {}
+}
+
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden && isExamRunning) {
+    exitAttempts++;
+    saveLocalCrashBackup();
+    await fetch(`${DB_URL}/codes/${examObj.code}.json`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ exitCount: exitAttempts })
+    });
+
+    if (exitAttempts > 3) { submitExam("تسليم إجباري (تجاوز 3 محاولات خروج)"); return; }
+
+    document.getElementById("attempt-info").innerText = `المحاولة رقم ${exitAttempts} من 3 المسموح بها`;
+    document.getElementById("warning-overlay").style.display = "flex";
+    let sec = 30;
+    document.getElementById("warn-countdown").innerText = sec;
+    clearInterval(warnInterval);
+    warnInterval = setInterval(() => {
+      sec--;
+      document.getElementById("warn-countdown").innerText = sec;
+      if (sec <= 0) { clearInterval(warnInterval); submitExam("تسليم إجباري (تجاوز 30 ثانية خارج المتصفح)"); }
+    }, 1000);
+  }
+});
+
+function returnToExam() {
+  clearInterval(warnInterval);
+  document.getElementById("warning-overlay").style.display = "none";
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+
+function changeFont(d) { fontSize = Math.min(26, Math.max(14, fontSize + d)); document.getElementById("q-container").style.fontSize = fontSize + "px"; }
+function openModal(id) { document.getElementById(id).style.display = "flex"; if (id === "chat-modal") loadStudentChat(); }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+function zoomImage(src) { document.getElementById("zoomed-img").src = src; openModal("zoom-modal"); }
+function cIn(v) { const d = document.getElementById("calc-disp"); if (v === "C") d.value = ""; else d.value += v; }
+function cCalc() { const d = document.getElementById("calc-disp"); try { d.value = Function('"use strict";return (' + d.value + ')')(); } catch(e) { d.value = "خطأ"; } }
+function copySym(s) { alert("الرمز: " + s); }
+
+async function loadStudentChat() {
+  const res = await fetch(`${DB_URL}/chats/${examObj.code}.json`);
+  const data = await res.json();
+  const box = document.getElementById("st-chat-box");
+  box.innerHTML = "";
+  if (data) Object.values(data).forEach(m => { box.innerHTML += `<div><strong>${m.sender}:</strong> ${m.text}</div>`; });
+}
+async function sendStudentMsg() {
+  const txt = document.getElementById("st-chat-in").value.trim();
+  if (!txt) return;
+  await fetch(`${DB_URL}/chats/${examObj.code}.json`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sender: "الطالب", text: txt })
+  });
+  document.getElementById("st-chat-in").value = "";
+  loadStudentChat();
+}
+
+function openReviewModal() {
+  const done = updateProgress();
+  const total = examObj.questions.length;
+  const flaggedCount = flags.filter(Boolean).length;
+  document.getElementById("review-summary").innerHTML = `
+    • إجمالي عدد الأسئلة: <strong>${total}</strong><br>
+    • الأسئلة المُجابة: <strong style="color:green;">${done}</strong><br>
+    • الأسئلة المتروكة بدون إجابة: <strong style="color:red;">${total - done}</strong><br>
+    • الأسئلة الموضوع عليها علامة مراجعة: <strong style="color:#f57c00;">${flaggedCount}</strong>
+  `;
+  openModal("review-modal");
+}
+
+async function submitExam(reason) {
+  if (!isExamRunning) return;
+  isExamRunning = false;
+  clearInterval(examTimer); clearInterval(warnInterval); clearInterval(syncTimer); clearTimeout(offlineTimer);
+  closeModal("review-modal");
+  document.getElementById("warning-overlay").style.display = "none";
+  document.getElementById("freeze-overlay").style.display = "none";
+  document.getElementById("offline-freeze-overlay").style.display = "none";
+  document.getElementById("time-alert-strip").style.display = "none";
+  const submittedCode = examObj.code;
+  clearLocalCrashBackup(submittedCode);
+
+  const paper = {
+    code: submittedCode, subjectKey: examObj.subjectKey, subjectName: examObj.subjectName,
+    studentName: examObj.studentName, seatNumber: examObj.seatNumber,
+    schoolName: examObj.schoolName || "غير محدد",
+    secretNumber: examObj.secretNumber || "غير محدد", committee: examObj.committee || "1",
+    proctorNote: examObj.proctorNote || "",
+    submittedAt: new Date().toLocaleTimeString('ar-EG'),
+    statusFlag: reason.includes("الإخراج") ? "ملغى بقرار لجنة" : "ناجح / مكتمل",
+    exported: false, reviewerVerified: false, finalScore: 0,
+    items: examObj.questions.map((q, i) => {
+      let autoScore = 0;
+      let studentAnsText = "لم يُجب";
+      let correctText = "";
+      if (q.type === "mcq") {
+        correctText = q.options[q.ans];
+        if (answers[i] !== null && answers[i] !== undefined) {
+          studentAnsText = q.options[answers[i]];
+          if (answers[i] === q.ans) autoScore = q.marks;
+        }
+      } else if (q.type === "mrq") {
+        correctText = q.ans.map(x => q.options[x]).join(" ، ");
+        if (Array.isArray(answers[i]) && answers[i].length > 0) {
+          studentAnsText = answers[i].map(x => q.options[x]).join(" ، ");
+          const perOpt = q.marks / 2;
+          answers[i].forEach(sel => { if (q.ans.includes(sel)) autoScore += perOpt; });
+        }
+      } else {
+        correctText = q.ans;
+        if (answers[i] === "تمت الإجابة في كراسة المقالي") {
+          studentAnsText = "تمت الإجابة في كراسة المقالي";
+          autoScore = q.marks;
+        } else {
+          studentAnsText = "لم يُؤكد الحل بالكراسة الورقية";
+          autoScore = 0;
+        }
+      }
+      return { q: q.q, type: q.type, maxMarks: q.marks, studentAns: studentAnsText, correctAns: correctText, score: autoScore, reviewerScore: autoScore };
+    })
+  };
+
+  await fetch(`${DB_URL}/submissions/${submittedCode}.json`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(paper)
+  });
+
+  await fetch(`${DB_URL}/codes/${submittedCode}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      status: reason,
+      exitCount: exitAttempts,
+      progress: examObj.questions.length,
+      remainingSeconds: totalSeconds,
+      liveAnswers: answers
+    })
+  });
+
+  if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  document.getElementById("exam-screen").style.display = "none";
+  document.getElementById("code-field").value = "";
+  document.getElementById("login-screen").style.display = "flex";
+
+  showTopToast("", `✓ تم تسليم الامتحان بنجاح — رقم الكود: (<span dir="ltr">${submittedCode}</span>)`, 6000);
+}
+</script>
+</body>
+</html>
