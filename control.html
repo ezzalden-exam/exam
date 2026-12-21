@@ -22,6 +22,8 @@
   .tab.cert-tab.active { background: #1b2631; color: #fff; }
   .tab.appeal-tab { border-color: #b91c1c; color: #b91c1c; }
   .tab.appeal-tab.active { background: #b91c1c; color: #fff; }
+  .tab.scan-tab { border-color: #0284c7; color: #0284c7; }
+  .tab.scan-tab.active { background: #0284c7; color: #fff; }
   .appeal-badge {
     background: #dc2626; color: #fff; border-radius: 12px; padding: 2px 8px; font-size: 11px;
     margin-right: 6px; animation: pulseBadge 1.2s infinite; display: none;
@@ -58,7 +60,7 @@
   .cert-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f8f9fa; padding: 14px; border: 1px solid #ccc; margin-bottom: 16px; font-size: 15px; }
   .cert-footer { margin-top: 18px; padding: 14px; border: 1.5px solid #1b2631; text-align: center; font-size: 17px; font-weight: bold; background: #f9f9f9; }
 
-  /* نوافذ الكاميرا ومراجعة درجات المقالي OMR */
+  /* نوافذ وتبويب الكاميرا ومراجعة درجات المقالي OMR */
   .cam-modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 14px; overflow-y: auto; }
   .cam-modal-box { background: #fff; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; border-radius: 8px; padding: 18px; box-shadow: 0 5px 25px rgba(0,0,0,0.35); }
   .cam-viewport { position: relative; width: 100%; max-width: 500px; margin: 10px auto; background: #000; border-radius: 8px; overflow: hidden; border: 3px solid #1b2631; }
@@ -68,6 +70,7 @@
   .omr-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin: 12px 0; max-height: 290px; overflow-y: auto; padding: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
   .omr-q-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 5px; padding: 8px; text-align: center; }
   .omr-q-card.warn-card { border-color: #dc2626; background: #fef2f2; }
+  .student-info-result-box { background: #f0fdf4; border: 2px solid #16a34a; border-radius: 8px; padding: 18px; max-width: 520px; margin: 15px auto; text-align: right; line-height: 2; font-size: 15px; }
 
   @page { size: A4 portrait; margin: 10mm; }
   @media print {
@@ -119,6 +122,41 @@
     <p id="boss-err" style="color:red; font-size:13px; display:none; margin-top:8px;">كلمة مرور رئيس الكنترول غير صحيحة</p>
   </div>
 
+  <!-- تبويب مسح الباركود بالكاميرا -> صفحة كلمة سر المراجع -> بيانات الطالب -->
+  <div id="scan-tab-section" style="display:none;">
+    <div class="panel" style="text-align:center;">
+      <h3 style="margin-top:0; color:#0284c7;">📷 مسح باركود الغلاف أو الورقة للاستعلام عن بيانات الطالب</h3>
+
+      <!-- المرحلة 1: الكاميرا -->
+      <div id="tab-scan-cam-area">
+        <p style="font-size:13px; color:#555;">وجّه الكاميرا نحو الباركود المستطيلي في أعلى الغلاف أو الورقة</p>
+        <div class="cam-viewport">
+          <video id="tab-bc-video" autoplay playsinline muted></video>
+          <div class="cam-guide-rect"></div>
+        </div>
+        <div id="tab-bc-status" style="font-weight:bold; color:#0284c7; margin:8px 0; font-size:14px;">جاري تشغيل الكاميرا...</div>
+        <button class="btn-sm" style="background:#16a34a; padding:10px 20px; font-size:14px;" onclick="captureTabBarcodeNow()">📸 التقاط وقراءة الباركود الآن</button>
+      </div>
+
+      <!-- المرحلة 2: صفحة إدخال كلمة سر المراجع -->
+      <div id="tab-scan-rev-auth" style="display:none; max-width:420px; margin:20px auto; background:#f8fafc; padding:22px; border-radius:8px; border:2px solid #7c3aed;">
+        <h3 style="margin-top:0; color:#6b21a8;">🔐 التحقق من كلمة سر المراجع</h3>
+        <p id="tab-rev-subject-label" style="font-weight:bold; font-size:14px; color:#1b2631;"></p>
+        <input type="password" id="tab-rev-pass-input" class="field" style="text-align:center; font-size:16px; margin:12px 0;" placeholder="••••••••" autocomplete="new-password">
+        <p id="tab-rev-err" style="color:#dc2626; font-weight:bold; font-size:13px; display:none; margin:6px 0;">كلمة سر المراجع غير صحيحة!</p>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-green" style="flex:1; background:#7c3aed;" onclick="verifyTabReviewerPass()">عرض بيانات الطالب</button>
+          <button class="btn-sm" style="background:#475569; padding:10px 14px;" onclick="resetScanTab()">إعادة المسح</button>
+        </div>
+      </div>
+
+      <!-- المرحلة 3: عرض بيانات الطالب كاملة -->
+      <div id="tab-scan-student-data" style="display:none;">
+        <div class="student-info-result-box" id="tab-student-card-html"></div>
+        <button class="btn-sm" style="background:#0284c7; padding:10px 20px; font-size:14px;" onclick="resetScanTab()">📷 مسح باركود طالب آخر</button>
+      </div>
+    </div>
+  </div>
   <!-- لوحة تصحيح المادة -->
   <div id="sub-content" style="display:none;">
     <div class="panel">
@@ -139,7 +177,7 @@
       <!-- شريط البحث وقارئ الباركود بالكاميرا -->
       <div style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap;">
         <input type="text" id="paper-search" class="field" style="flex:1; min-width:220px;" placeholder="🔍 امسح الباركود المستطيل (XX-000000) أو اكتب الرقم السري / رقم الجلوس / كود الكراسة / الاسم..." oninput="filterPapersList()" onkeydown="if(event.key==='Enter') filterPapersList()">
-        <button class="btn-sm" style="background:#0284c7; padding:8px 14px; font-size:13px;" onclick="openBarcodeCameraModal()">📷 مسح باركود الغلاف بالكاميرا</button>
+        <button class="btn-sm" style="background:#0284c7; padding:8px 14px; font-size:13px;" onclick="openBarcodeCameraModal('paper')">📷 مسح باركود الغلاف بالكاميرا</button>
         <button class="btn-sm" style="background:#475569; padding:8px 14px;" onclick="document.getElementById('paper-search').value=''; filterPapersList();">مسح البحث</button>
       </div>
 
@@ -166,6 +204,7 @@
       </div>
     </div>
   </div>
+
   <!-- تبويب التظلمات ومراجعة الأوراق -->
   <div id="appeals-section" style="display:none;">
     <div class="panel">
@@ -182,9 +221,10 @@
   <div id="cert-section" style="display:none;">
     <div class="panel">
       <h3 style="margin-top:0; border-bottom:2px solid #eee; padding-bottom:8px;">رصد درجات أعمال السنة وإصدار شهادة الطالب النهائية</h3>
-      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
-        <input type="text" id="cert-search-box" class="field" style="max-width:280px;" placeholder="🔍 ابحث برقم الجلوس أو الاسم..." oninput="filterCertStudents()">
-        <select id="cert-student-select" class="field" style="max-width:340px;" onchange="loadStudentForCert()">
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
+        <input type="text" id="cert-search-box" class="field" style="max-width:260px;" placeholder="🔍 ابحث برقم الجلوس أو الاسم..." oninput="filterCertStudents()">
+        <button class="btn-sm" style="background:#0284c7; padding:9px 14px; font-size:13px;" onclick="openBarcodeCameraModal('cert')">📷 مسح الباركود بالكاميرا</button>
+        <select id="cert-student-select" class="field" style="max-width:320px;" onchange="loadStudentForCert()">
           <option value="">-- اختر طالباً من القائمة --</option>
         </select>
         <span id="draft-saved-tag" style="color:#16a34a; font-weight:bold; font-size:13px; display:none;">✓ توجد مسودة محفوظة لهذا الطالب</span>
@@ -303,14 +343,14 @@
   </div>
 </div>
 
-<!-- 1. نافذة مسح باركود الغلاف بالكاميرا (تعمل داخل الكنترول فقط) -->
+<!-- 1. نافذة مسح باركود الغلاف بالكاميرا (للبحث في أوراق المادة أو في تبويب الشهادة) -->
 <div class="cam-modal-bg" id="bc-cam-modal">
   <div class="cam-modal-box" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:8px;">
       <h3 style="margin:0; color:#1b2631;">📷 مسح باركود الغلاف بالكاميرا</h3>
       <button onclick="closeBarcodeCameraModal()" style="border:none; background:none; font-size:22px; cursor:pointer;">✖</button>
     </div>
-    <p style="font-size:13px; color:#555; margin:8px 0;">وجّه الكاميرا نحو الباركود المستطيلي في أعلى الغلاف أو الورقة لجلب ورقة الطالب فوراً</p>
+    <p style="font-size:13px; color:#555; margin:8px 0;">وجّه الكاميرا نحو الباركود المستطيلي في أعلى الغلاف أو الورقة</p>
     <div class="cam-viewport">
       <video id="bc-video" autoplay playsinline muted></video>
       <div class="cam-guide-rect"></div>
@@ -348,7 +388,6 @@
       </div>
     </div>
 
-    <!-- شاشة المراجعة والتأكيد السريعة قبل الاعتماد -->
     <div id="omr-step-review" style="display:none;">
       <div style="background:#eff6ff; border:1px solid #93c5fd; padding:10px; border-radius:6px; margin:10px 0; text-align:center;">
         <strong style="color:#1e3a8a; font-size:15px;" id="omr-summary-sentence"></strong>
@@ -401,6 +440,11 @@ let pendingCertPayload = null;
 /* متغيرات الكاميرا والباركود وتصحيح المقالي OMR */
 let bcStream = null;
 let bcInterval = null;
+let bcModalMode = "paper";
+let tabBcStream = null;
+let tabBcInterval = null;
+let pendingTabScanObj = null;
+
 let omrStream = null;
 let activeOmrPaperCode = null;
 let detectedOmrList = [];
@@ -471,10 +515,18 @@ function renderTabs() {
   certBtn.onclick = () => selectTab("cert");
   wrap.appendChild(certBtn);
 
+  /* تبويب مسح الباركود الجديد بجانب شهادة الطالب وأعمال السنة */
+  const scanBtn = document.createElement("div");
+  scanBtn.className = "tab scan-tab" + (currentTab === "scan" ? " active" : "");
+  scanBtn.innerText = "📷 مسح الباركود";
+  scanBtn.onclick = () => selectTab("scan");
+  wrap.appendChild(scanBtn);
+
   checkAppealsCounter(false);
 }
 
 function selectTab(key) {
+  stopTabBarcodeCamera();
   currentTab = key;
   renderTabs();
   document.getElementById("sub-lock").style.display = "none";
@@ -482,6 +534,12 @@ function selectTab(key) {
   document.getElementById("sub-content").style.display = "none";
   document.getElementById("cert-section").style.display = "none";
   document.getElementById("appeals-section").style.display = "none";
+  document.getElementById("scan-tab-section").style.display = "none";
+
+  if (key === "scan") {
+    openScanTab();
+    return;
+  }
 
   if (key === "cert" || key === "appeals") {
     pendingBossTarget = key;
@@ -549,7 +607,153 @@ function applyScaling(rawScore) {
   return rawScore;
 }
 
-/* دعم قارئ الباركود والبحث النصي الفوري */
+/* ==================== تبويب مسح الباركود -> كلمة سر المراجع -> بيانات الطالب ==================== */
+function openScanTab() {
+  document.getElementById("scan-tab-section").style.display = "block";
+  resetScanTab();
+}
+
+function stopTabBarcodeCamera() {
+  clearInterval(tabBcInterval);
+  if (tabBcStream) {
+    tabBcStream.getTracks().forEach(t => t.stop());
+    tabBcStream = null;
+  }
+}
+
+async function resetScanTab() {
+  pendingTabScanObj = null;
+  document.getElementById("tab-scan-cam-area").style.display = "block";
+  document.getElementById("tab-scan-rev-auth").style.display = "none";
+  document.getElementById("tab-scan-student-data").style.display = "none";
+
+  const stEl = document.getElementById("tab-bc-status");
+  stEl.style.color = "#0284c7";
+  stEl.innerText = "جاري تشغيل الكاميرا والبحث عن الباركود...";
+
+  try {
+    tabBcStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById("tab-bc-video");
+    video.srcObject = tabBcStream;
+    await video.play();
+
+    if ("BarcodeDetector" in window) {
+      const detector = new BarcodeDetector({ formats: ["code_39", "code_128", "qr_code"] });
+      clearInterval(tabBcInterval);
+      tabBcInterval = setInterval(async () => {
+        if (!tabBcStream || video.readyState < 2) return;
+        try {
+          const found = await detector.detect(video);
+          if (found && found.length > 0) {
+            onTabBarcodeDetected(found[0].rawValue.trim().toUpperCase());
+          }
+        } catch (err) {}
+      }, 450);
+    } else {
+      stEl.innerText = "وجّه الباركود داخل الإطار الأخضر ثم اضغط (التقاط وقراءة الباركود الآن)";
+    }
+  } catch (e) {
+    stEl.style.color = "#dc2626";
+    stEl.innerText = "تعذر تشغيل الكاميرا! تأكد من السماح للمتصفح باستخدام الكاميرا.";
+  }
+}
+
+function captureTabBarcodeNow() {
+  const video = document.getElementById("tab-bc-video");
+  if (!video || video.readyState < 2) return;
+  const canvas = document.getElementById("omr-proc-canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  if ("BarcodeDetector" in window) {
+    const detector = new BarcodeDetector({ formats: ["code_39", "code_128"] });
+    detector.detect(canvas).then(res => {
+      if (res && res.length > 0) {
+        onTabBarcodeDetected(res[0].rawValue.trim().toUpperCase());
+      } else {
+        document.getElementById("tab-bc-status").style.color = "#dc2626";
+        document.getElementById("tab-bc-status").innerText = "لم يتم التقاط الباركود بوضوح — قرّب الكاميرا قليلاً.";
+      }
+    }).catch(() => {});
+  }
+}
+
+async function onTabBarcodeDetected(rawVal) {
+  const clean = rawVal.replace(/\*/g, "").trim().toUpperCase();
+  stopTabBarcodeCamera();
+
+  let examCode = clean;
+  let subKey = null;
+  const parts = clean.split("-");
+  if (parts.length >= 3 && SHORT_TO_SUB[parts[parts.length - 1]]) {
+    subKey = SHORT_TO_SUB[parts[parts.length - 1]];
+    examCode = parts.slice(0, parts.length - 1).join("-");
+  }
+
+  const [codeRes, subRes] = await Promise.all([
+    fetch(`${DB_URL}/codes/${examCode}.json`),
+    fetch(`${DB_URL}/submissions/${examCode}.json`)
+  ]);
+  const codeData = await codeRes.json();
+  const subData = await subRes.json();
+  const record = subData || codeData;
+
+  if (!subKey && record && record.subjectKey) subKey = record.subjectKey;
+
+  if (!subKey || !SUBJECTS[subKey]) {
+    alert(`تم مسح الباركود (${clean}) ولكن لم يتم التعرف على المادة!`);
+    resetScanTab();
+    return;
+  }
+
+  pendingTabScanObj = { barcode: clean, examCode, subKey, record };
+
+  document.getElementById("tab-scan-cam-area").style.display = "none";
+  document.getElementById("tab-scan-rev-auth").style.display = "block";
+  document.getElementById("tab-rev-subject-label").innerText = `مادة (${SUBJECTS[subKey].name}) — كود: ${examCode}\nأدخل كلمة سر المراجع للمادة لعرض بيانات الطالب:`;
+  document.getElementById("tab-rev-pass-input").value = "";
+  document.getElementById("tab-rev-err").style.display = "none";
+  setTimeout(() => document.getElementById("tab-rev-pass-input").focus(), 100);
+}
+
+function verifyTabReviewerPass() {
+  if (!pendingTabScanObj) return;
+  const entered = document.getElementById("tab-rev-pass-input").value.trim();
+  const expected = SUBJECTS[pendingTabScanObj.subKey].revCode;
+
+  if (entered !== expected) {
+    document.getElementById("tab-rev-err").style.display = "block";
+    return;
+  }
+
+  const rec = pendingTabScanObj.record;
+  document.getElementById("tab-scan-rev-auth").style.display = "none";
+  document.getElementById("tab-scan-student-data").style.display = "block";
+
+  if (!rec) {
+    document.getElementById("tab-student-card-html").innerHTML = `<div style="color:#dc2626; font-weight:bold; text-align:center;">لم يتم العثور على بيانات مسجلة للكود (${pendingTabScanObj.examCode})</div>`;
+    return;
+  }
+
+  document.getElementById("tab-student-card-html").innerHTML = `
+    <div style="text-align:center; font-weight:bold; font-size:17px; color:#15803d; border-bottom:1.5px solid #86efac; padding-bottom:6px; margin-bottom:10px;">
+      ✓ بيانات الطالب المعتمدة (مادة ${SUBJECTS[pendingTabScanObj.subKey].name})
+    </div>
+    <div><strong>اسم الطالب:</strong> ${rec.studentName}</div>
+    <div><strong>رقم الجلوس:</strong> ${rec.seatNumber}</div>
+    <div><strong>المدرسة:</strong> ${rec.schoolName || "غير محدد"}</div>
+    <div><strong>اللجنة:</strong> ${rec.committee || "1"}</div>
+    <div><strong>الرقم السري:</strong> <span style="color:#b91c1c; font-weight:bold;">${rec.secretNumber || "-"}</span></div>
+    <div><strong>كود الامتحان:</strong> <span dir="ltr" style="font-weight:bold;">${pendingTabScanObj.examCode}</span></div>
+    <div><strong>حالة الورقة:</strong> ${rec.statusFlag || rec.status || "مكتمل"}</div>
+  `;
+}
+
+/* ==================== دعم قارئ الباركود والبحث النصي في أوراق المادة والشهادة ==================== */
 function filterPapersList() {
   const q = document.getElementById("paper-search").value.trim().toLowerCase().replace(/\*/g, "");
   document.querySelectorAll(".paper-card").forEach(card => {
@@ -558,6 +762,123 @@ function filterPapersList() {
   });
 }
 
+async function openBarcodeCameraModal(mode = "paper") {
+  bcModalMode = mode;
+  document.getElementById("bc-cam-modal").style.display = "flex";
+  const msgEl = document.getElementById("bc-scan-msg");
+  msgEl.style.color = "#0284c7";
+  msgEl.innerText = "جاري تشغيل الكاميرا والبحث عن الباركود...";
+
+  try {
+    bcStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById("bc-video");
+    video.srcObject = bcStream;
+    await video.play();
+
+    if ("BarcodeDetector" in window) {
+      const detector = new BarcodeDetector({ formats: ["code_39", "code_128", "qr_code"] });
+      clearInterval(bcInterval);
+      bcInterval = setInterval(async () => {
+        if (!bcStream || video.readyState < 2) return;
+        try {
+          const found = await detector.detect(video);
+          if (found && found.length > 0) {
+            processScannedBarcode(found[0].rawValue.trim().toUpperCase());
+          }
+        } catch (err) {}
+      }, 450);
+    } else {
+      msgEl.innerText = "وجّه الباركود داخل الإطار الأخضر ثم اضغط (التقاط وقراءة فورية)";
+    }
+  } catch (e) {
+    msgEl.style.color = "#dc2626";
+    msgEl.innerText = "تعذر تشغيل الكاميرا! تأكد من السماح للمتصفح باستخدام الكاميرا.";
+  }
+}
+
+function closeBarcodeCameraModal() {
+  clearInterval(bcInterval);
+  if (bcStream) {
+    bcStream.getTracks().forEach(t => t.stop());
+    bcStream = null;
+  }
+  document.getElementById("bc-cam-modal").style.display = "none";
+}
+
+function captureBarcodeNow() {
+  const video = document.getElementById("bc-video");
+  if (!video || video.readyState < 2) return;
+  const canvas = document.getElementById("omr-proc-canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  if ("BarcodeDetector" in window) {
+    const detector = new BarcodeDetector({ formats: ["code_39", "code_128"] });
+    detector.detect(canvas).then(res => {
+      if (res && res.length > 0) {
+        processScannedBarcode(res[0].rawValue.trim().toUpperCase());
+      } else {
+        document.getElementById("bc-scan-msg").style.color = "#dc2626";
+        document.getElementById("bc-scan-msg").innerText = "لم يتم التقاط الباركود بوضوح — قرّب الكاميرا قليلاً.";
+      }
+    }).catch(() => {});
+  }
+}
+
+async function processScannedBarcode(rawVal) {
+  const clean = rawVal.replace(/\*/g, "").trim().toUpperCase();
+  closeBarcodeCameraModal();
+
+  let targetCode = clean;
+  let detectedSub = null;
+  const parts = clean.split("-");
+  if (parts.length >= 3 && SHORT_TO_SUB[parts[parts.length - 1]]) {
+    detectedSub = SHORT_TO_SUB[parts[parts.length - 1]];
+    targetCode = parts.slice(0, parts.length - 1).join("-");
+  }
+
+  /* إذا كان المسح من داخل تبويب شهادة الطالب وأعمال السنة */
+  if (bcModalMode === "cert") {
+    const paper = Object.values(allSubmissionsCache).find(p => p.code && p.code.toUpperCase() === targetCode);
+    if (paper && paper.seatNumber) {
+      document.getElementById("cert-search-box").value = paper.seatNumber;
+      filterCertStudents();
+    } else {
+      const cRes = await fetch(`${DB_URL}/codes/${targetCode}.json`);
+      const cData = await cRes.json();
+      if (cData && cData.seatNumber) {
+        document.getElementById("cert-search-box").value = cData.seatNumber;
+        filterCertStudents();
+      } else {
+        alert(`تم مسح الكود (${targetCode}) ولكن لم يتم العثور على شهادة مصدرة لهذا الطالب بعد.`);
+      }
+    }
+    return;
+  }
+
+  if (detectedSub && SUBJECTS[detectedSub] && detectedSub !== currentTab) {
+    if (unlockedSubs[detectedSub]) {
+      currentTab = detectedSub;
+      renderTabs();
+      document.getElementById("active-sub-name").innerText = "كنترول التصحيح - " + SUBJECTS[detectedSub].name;
+      document.getElementById("scale-mode").value = SUBJECTS[detectedSub].defaultScale;
+      await loadSubmissions();
+    } else {
+      selectTab(detectedSub);
+      document.getElementById("paper-search").value = targetCode;
+      alert(`تم مسح باركود مادة (${SUBJECTS[detectedSub].name}) — الكود: ${targetCode}.\nأدخل كود كنترول المادة لفتح المظروف وعرض الورقة.`);
+      return;
+    }
+  }
+
+  document.getElementById("paper-search").value = targetCode;
+  filterPapersList();
+}
+/* ==================== تحميل وعرض أوراق المادة + تصوير مرآة الدرجات OMR ==================== */
 async function loadSubmissions() {
   try {
     const res = await fetch(`${DB_URL}/submissions.json`);
@@ -726,108 +1047,7 @@ function recalc(code) {
   document.getElementById(`sum-${code}`).innerText = sum;
 }
 
-/* ==================== الإضافة 1: مسح باركود الغلاف بالكاميرا داخل الكنترول ==================== */
-async function openBarcodeCameraModal() {
-  document.getElementById("bc-cam-modal").style.display = "flex";
-  const msgEl = document.getElementById("bc-scan-msg");
-  msgEl.style.color = "#0284c7";
-  msgEl.innerText = "جاري تشغيل الكاميرا والبحث عن الباركود...";
-
-  try {
-    bcStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
-    });
-    const video = document.getElementById("bc-video");
-    video.srcObject = bcStream;
-    await video.play();
-
-    if ("BarcodeDetector" in window) {
-      const detector = new BarcodeDetector({ formats: ["code_39", "code_128", "qr_code"] });
-      clearInterval(bcInterval);
-      bcInterval = setInterval(async () => {
-        if (!bcStream || video.readyState < 2) return;
-        try {
-          const found = await detector.detect(video);
-          if (found && found.length > 0) {
-            processScannedBarcode(found[0].rawValue.trim().toUpperCase());
-          }
-        } catch (err) {}
-      }, 450);
-    } else {
-      msgEl.innerText = "وجّه الباركود داخل الإطار الأخضر ثم اضغط (التقاط وقراءة فورية)";
-    }
-  } catch (e) {
-    msgEl.style.color = "#dc2626";
-    msgEl.innerText = "تعذر تشغيل الكاميرا! تأكد من السماح للمتصفح باستخدام الكاميرا.";
-  }
-}
-
-function closeBarcodeCameraModal() {
-  clearInterval(bcInterval);
-  if (bcStream) {
-    bcStream.getTracks().forEach(t => t.stop());
-    bcStream = null;
-  }
-  document.getElementById("bc-cam-modal").style.display = "none";
-}
-
-function captureBarcodeNow() {
-  const video = document.getElementById("bc-video");
-  if (!video || video.readyState < 2) return;
-  const canvas = document.getElementById("omr-proc-canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-  if ("BarcodeDetector" in window) {
-    const detector = new BarcodeDetector({ formats: ["code_39", "code_128"] });
-    detector.detect(canvas).then(res => {
-      if (res && res.length > 0) {
-        processScannedBarcode(res[0].rawValue.trim().toUpperCase());
-      } else {
-        document.getElementById("bc-scan-msg").style.color = "#dc2626";
-        document.getElementById("bc-scan-msg").innerText = "لم يتم التقاط الباركود بوضوح — قرّب الكاميرا قليلاً.";
-      }
-    }).catch(() => {});
-  } else {
-    document.getElementById("bc-scan-msg").style.color = "#dc2626";
-    document.getElementById("bc-scan-msg").innerText = "المتصفح لا يدعم القراءة التلقائية، يمكنك كتابة الكود في مربع البحث.";
-  }
-}
-
-async function processScannedBarcode(rawVal) {
-  const clean = rawVal.replace(/\*/g, "").trim().toUpperCase();
-  closeBarcodeCameraModal();
-
-  let targetCode = clean;
-  let detectedSub = null;
-  const parts = clean.split("-");
-  if (parts.length >= 3 && SHORT_TO_SUB[parts[parts.length - 1]]) {
-    detectedSub = SHORT_TO_SUB[parts[parts.length - 1]];
-    targetCode = parts.slice(0, parts.length - 1).join("-");
-  }
-
-  if (detectedSub && SUBJECTS[detectedSub] && detectedSub !== currentTab) {
-    if (unlockedSubs[detectedSub]) {
-      currentTab = detectedSub;
-      renderTabs();
-      document.getElementById("active-sub-name").innerText = "كنترول التصحيح - " + SUBJECTS[detectedSub].name;
-      document.getElementById("scale-mode").value = SUBJECTS[detectedSub].defaultScale;
-      await loadSubmissions();
-    } else {
-      selectTab(detectedSub);
-      document.getElementById("paper-search").value = targetCode;
-      alert(`تم مسح باركود مادة (${SUBJECTS[detectedSub].name}) — الكود: ${targetCode}.\nأدخل كود كنترول المادة لفتح المظروف وعرض الورقة.`);
-      return;
-    }
-  }
-
-  document.getElementById("paper-search").value = targetCode;
-  filterPapersList();
-}
-
-/* ==================== الإضافة 2 و 3: تصوير مرآة الدرجات OMR أو رفع صورة من الاستوديو + شاشة التأكيد السريعة ==================== */
+/* ==================== تصوير مرآة الدرجات OMR أو رفعها من الاستوديو + شاشة التأكيد ==================== */
 async function openOmrCameraForPaper(code) {
   activeOmrPaperCode = code;
   document.getElementById("omr-step-capture").style.display = "block";
@@ -1009,7 +1229,8 @@ function confirmAndApplyOmrGrades() {
   recalc(code);
   closeOmrCameraModal();
 }
-/* ==================== المرحلة الأولى والثانية من الكنترول الأصلي ==================== */
+
+/* ==================== تصدير المصحح ومراجعة المراجع والتظلمات والشهادة كما في ملفك الأصلي ==================== */
 async function exportResult(code, maxTotal) {
   if (!confirm("تأكيد تصدير نتيجة المصحح؟ سيظهر اسم الطالب في الكشف مع إتاحة فتح الورقة للمراجع.")) return;
   const paper = loadedPapers[code];
@@ -1118,7 +1339,6 @@ async function clearSubmissions() {
   loadSubmissions();
 }
 
-/* ==================== إدارة التظلمات ==================== */
 function openAppealsTab() {
   document.getElementById("appeals-section").style.display = "block";
   document.getElementById("appeal-review-box").innerHTML = "";
@@ -1282,7 +1502,6 @@ async function saveAppealDecision(appealId, code, maxTotal) {
   document.getElementById("appeal-review-box").innerHTML = "";
 }
 
-/* ==================== تبويب شهادة الطالب وأعمال السنة ==================== */
 async function openCertTab() {
   document.getElementById("cert-section").style.display = "block";
   document.getElementById("cert-builder").style.display = "none";
