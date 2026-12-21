@@ -129,7 +129,7 @@
 
       <!-- المرحلة 1: الكاميرا -->
       <div id="tab-scan-cam-area">
-        <p style="font-size:13px; color:#555;">وجّه الكاميرا نحو الباركود المستطيلي في أعلى الغلاف أو الورقة</p>
+        <p style="font-size:13px; color:#555;">وجّه الكاميرا نحو الباركود المستطيلي (سواء مطبوعاً على ورق أو على شاشة جهاز)</p>
         <div class="cam-viewport">
           <video id="tab-bc-video" autoplay playsinline muted></video>
           <div class="cam-guide-rect"></div>
@@ -350,7 +350,7 @@
       <h3 style="margin:0; color:#1b2631;">📷 مسح باركود الغلاف بالكاميرا</h3>
       <button onclick="closeBarcodeCameraModal()" style="border:none; background:none; font-size:22px; cursor:pointer;">✖</button>
     </div>
-    <p style="font-size:13px; color:#555; margin:8px 0;">وجّه الكاميرا نحو الباركود المستطيلي في أعلى الغلاف أو الورقة</p>
+    <p style="font-size:13px; color:#555; margin:8px 0;">وجّه الكاميرا نحو الباركود المستطيلي (سواء على ورق أو على شاشة جهاز)</p>
     <div class="cam-viewport">
       <video id="bc-video" autoplay playsinline muted></video>
       <div class="cam-guide-rect"></div>
@@ -515,7 +515,6 @@ function renderTabs() {
   certBtn.onclick = () => selectTab("cert");
   wrap.appendChild(certBtn);
 
-  /* تبويب مسح الباركود الجديد بجانب شهادة الطالب وأعمال السنة */
   const scanBtn = document.createElement("div");
   scanBtn.className = "tab scan-tab" + (currentTab === "scan" ? " active" : "");
   scanBtn.innerText = "📷 مسح الباركود";
@@ -607,6 +606,44 @@ function applyScaling(rawScore) {
   return rawScore;
 }
 
+/* ==================== مطابقة ذكية مضادة لانعكاس الشاشات (5 <-> S , 0 <-> O , 1 <-> I , 8 <-> B , 2 <-> Z) ==================== */
+function normalizeCodeForScreen(str) {
+  return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
+    .replace(/5/g, "S")
+    .replace(/0/g, "O")
+    .replace(/1/g, "I")
+    .replace(/8/g, "B")
+    .replace(/2/g, "Z");
+}
+
+function findRecordSmartly(allRecordsMap, scannedCode) {
+  const list = Object.values(allRecordsMap || {});
+  const cleanTarget = scannedCode.replace(/[^A-Z0-9\-]/g, "");
+  const normTarget = normalizeCodeForScreen(cleanTarget);
+  const digits6Match = cleanTarget.match(/\d{6}/);
+  const digits6 = digits6Match ? digits6Match[0] : null;
+
+  return list.find(item => {
+    const dbCode = (item.code || "").toUpperCase();
+    const dbSec = (item.secretNumber || "").toString().toUpperCase();
+    if (dbCode === cleanTarget || dbSec === cleanTarget) return true;
+    if (normTarget.length >= 6 && normalizeCodeForScreen(dbCode).includes(normTarget.slice(0, 8))) return true;
+    if (digits6 && dbCode.includes(digits6)) return true;
+    return false;
+  }) || null;
+}
+
+function captureEnhancedScreenFrame(videoEl) {
+  const canvas = document.getElementById("omr-proc-canvas");
+  canvas.width = videoEl.videoWidth;
+  canvas.height = videoEl.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.filter = "grayscale(100%) contrast(175%) brightness(105%)";
+  ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+  ctx.filter = "none";
+  return canvas;
+}
+
 /* ==================== تبويب مسح الباركود -> كلمة سر المراجع -> بيانات الطالب ==================== */
 function openScanTab() {
   document.getElementById("scan-tab-section").style.display = "block";
@@ -629,7 +666,7 @@ async function resetScanTab() {
 
   const stEl = document.getElementById("tab-bc-status");
   stEl.style.color = "#0284c7";
-  stEl.innerText = "جاري تشغيل الكاميرا والبحث عن الباركود...";
+  stEl.innerText = "💡 تنبيه: لو بتمسح من شاشة تليفون/جهاز، قلّل سطوع الشاشة وميّل الموبايل لتجنب الانعكاس...";
 
   try {
     tabBcStream = await navigator.mediaDevices.getUserMedia({
@@ -645,7 +682,11 @@ async function resetScanTab() {
       tabBcInterval = setInterval(async () => {
         if (!tabBcStream || video.readyState < 2) return;
         try {
-          const found = await detector.detect(video);
+          let found = await detector.detect(video);
+          if (!found || found.length === 0) {
+            const enhCanvas = captureEnhancedScreenFrame(video);
+            found = await detector.detect(enhCanvas);
+          }
           if (found && found.length > 0) {
             onTabBarcodeDetected(found[0].rawValue.trim().toUpperCase());
           }
@@ -663,11 +704,7 @@ async function resetScanTab() {
 function captureTabBarcodeNow() {
   const video = document.getElementById("tab-bc-video");
   if (!video || video.readyState < 2) return;
-  const canvas = document.getElementById("omr-proc-canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const canvas = captureEnhancedScreenFrame(video);
 
   if ("BarcodeDetector" in window) {
     const detector = new BarcodeDetector({ formats: ["code_39", "code_128"] });
@@ -676,7 +713,7 @@ function captureTabBarcodeNow() {
         onTabBarcodeDetected(res[0].rawValue.trim().toUpperCase());
       } else {
         document.getElementById("tab-bc-status").style.color = "#dc2626";
-        document.getElementById("tab-bc-status").innerText = "لم يتم التقاط الباركود بوضوح — قرّب الكاميرا قليلاً.";
+        document.getElementById("tab-bc-status").innerText = "لم يتضح الباركود بسبب انعكاس الشاشة — غيّر زاوية الموبايل قليلاً وجرب تاني.";
       }
     }).catch(() => {});
   }
@@ -689,32 +726,45 @@ async function onTabBarcodeDetected(rawVal) {
   let examCode = clean;
   let subKey = null;
   const parts = clean.split("-");
-  if (parts.length >= 3 && SHORT_TO_SUB[parts[parts.length - 1]]) {
+
+  if (parts.length >= 2 && SHORT_TO_SUB[parts[parts.length - 1]]) {
     subKey = SHORT_TO_SUB[parts[parts.length - 1]];
-    examCode = parts.slice(0, parts.length - 1).join("-");
+    if (parts.length === 3 && parts[1] === "EX2027") {
+      examCode = parts[0];
+    } else {
+      examCode = parts.slice(0, parts.length - 1).join("-");
+    }
   }
 
-  const [codeRes, subRes] = await Promise.all([
-    fetch(`${DB_URL}/codes/${examCode}.json`),
-    fetch(`${DB_URL}/submissions/${examCode}.json`)
+  const [codesRes, subsRes] = await Promise.all([
+    fetch(`${DB_URL}/codes.json`),
+    fetch(`${DB_URL}/submissions.json`)
   ]);
-  const codeData = await codeRes.json();
-  const subData = await subRes.json();
-  const record = subData || codeData;
+  const allC = (await codesRes.json()) || {};
+  const allS = (await subsRes.json()) || {};
+
+  const matchSub = findRecordSmartly(allS, examCode);
+  const matchCode = findRecordSmartly(allC, examCode);
+  const record = matchSub || matchCode || null;
 
   if (!subKey && record && record.subjectKey) subKey = record.subjectKey;
 
   if (!subKey || !SUBJECTS[subKey]) {
-    alert(`تم مسح الباركود (${clean}) ولكن لم يتم التعرف على المادة!`);
+    alert(`تم قراءة الباركود (${clean}) ولكن الكود غير مسجل في قاعدة البيانات بعد.`);
     resetScanTab();
     return;
   }
 
-  pendingTabScanObj = { barcode: clean, examCode, subKey, record };
+  pendingTabScanObj = {
+    barcode: clean,
+    examCode: (record && record.code) || examCode,
+    subKey,
+    record
+  };
 
   document.getElementById("tab-scan-cam-area").style.display = "none";
   document.getElementById("tab-scan-rev-auth").style.display = "block";
-  document.getElementById("tab-rev-subject-label").innerText = `مادة (${SUBJECTS[subKey].name}) — كود: ${examCode}\nأدخل كلمة سر المراجع للمادة لعرض بيانات الطالب:`;
+  document.getElementById("tab-rev-subject-label").innerText = `مادة (${SUBJECTS[subKey].name}) — كود: ${pendingTabScanObj.examCode}\nأدخل كلمة سر المراجع للمادة لعرض بيانات الطالب:`;
   document.getElementById("tab-rev-pass-input").value = "";
   document.getElementById("tab-rev-err").style.display = "none";
   setTimeout(() => document.getElementById("tab-rev-pass-input").focus(), 100);
@@ -753,7 +803,7 @@ function verifyTabReviewerPass() {
   `;
 }
 
-/* ==================== دعم قارئ الباركود والبحث النصي في أوراق المادة والشهادة ==================== */
+/* ==================== دعم قارئ الباركود والبحث السريع في أوراق المادة والشهادة ==================== */
 function filterPapersList() {
   const q = document.getElementById("paper-search").value.trim().toLowerCase().replace(/\*/g, "");
   document.querySelectorAll(".paper-card").forEach(card => {
@@ -767,7 +817,7 @@ async function openBarcodeCameraModal(mode = "paper") {
   document.getElementById("bc-cam-modal").style.display = "flex";
   const msgEl = document.getElementById("bc-scan-msg");
   msgEl.style.color = "#0284c7";
-  msgEl.innerText = "جاري تشغيل الكاميرا والبحث عن الباركود...";
+  msgEl.innerText = "💡 تنبيه: لو بتمسح من شاشة تليفون/جهاز، قلّل سطوع الشاشة وميّل الموبايل لتجنب الانعكاس...";
 
   try {
     bcStream = await navigator.mediaDevices.getUserMedia({
@@ -783,7 +833,11 @@ async function openBarcodeCameraModal(mode = "paper") {
       bcInterval = setInterval(async () => {
         if (!bcStream || video.readyState < 2) return;
         try {
-          const found = await detector.detect(video);
+          let found = await detector.detect(video);
+          if (!found || found.length === 0) {
+            const enhCanvas = captureEnhancedScreenFrame(video);
+            found = await detector.detect(enhCanvas);
+          }
           if (found && found.length > 0) {
             processScannedBarcode(found[0].rawValue.trim().toUpperCase());
           }
@@ -810,11 +864,7 @@ function closeBarcodeCameraModal() {
 function captureBarcodeNow() {
   const video = document.getElementById("bc-video");
   if (!video || video.readyState < 2) return;
-  const canvas = document.getElementById("omr-proc-canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const canvas = captureEnhancedScreenFrame(video);
 
   if ("BarcodeDetector" in window) {
     const detector = new BarcodeDetector({ formats: ["code_39", "code_128"] });
@@ -823,7 +873,7 @@ function captureBarcodeNow() {
         processScannedBarcode(res[0].rawValue.trim().toUpperCase());
       } else {
         document.getElementById("bc-scan-msg").style.color = "#dc2626";
-        document.getElementById("bc-scan-msg").innerText = "لم يتم التقاط الباركود بوضوح — قرّب الكاميرا قليلاً.";
+        document.getElementById("bc-scan-msg").innerText = "لم يتضح الباركود بسبب انعكاس الشاشة — غيّر زاوية الموبايل قليلاً وجرب تاني.";
       }
     }).catch(() => {});
   }
@@ -836,26 +886,35 @@ async function processScannedBarcode(rawVal) {
   let targetCode = clean;
   let detectedSub = null;
   const parts = clean.split("-");
-  if (parts.length >= 3 && SHORT_TO_SUB[parts[parts.length - 1]]) {
+
+  if (parts.length >= 2 && SHORT_TO_SUB[parts[parts.length - 1]]) {
     detectedSub = SHORT_TO_SUB[parts[parts.length - 1]];
-    targetCode = parts.slice(0, parts.length - 1).join("-");
+    if (parts.length === 3 && parts[1] === "EX2027") {
+      targetCode = parts[0];
+    } else {
+      targetCode = parts.slice(0, parts.length - 1).join("-");
+    }
   }
 
-  /* إذا كان المسح من داخل تبويب شهادة الطالب وأعمال السنة */
+  const [cRes, sRes] = await Promise.all([
+    fetch(`${DB_URL}/codes.json`),
+    fetch(`${DB_URL}/submissions.json`)
+  ]);
+  const allC = (await cRes.json()) || {};
+  const allS = (await sRes.json()) || {};
+  const foundRec = findRecordSmartly(allS, targetCode) || findRecordSmartly(allC, targetCode);
+
+  if (foundRec) {
+    targetCode = foundRec.code;
+    if (!detectedSub) detectedSub = foundRec.subjectKey;
+  }
+
   if (bcModalMode === "cert") {
-    const paper = Object.values(allSubmissionsCache).find(p => p.code && p.code.toUpperCase() === targetCode);
-    if (paper && paper.seatNumber) {
-      document.getElementById("cert-search-box").value = paper.seatNumber;
+    if (foundRec && foundRec.seatNumber) {
+      document.getElementById("cert-search-box").value = foundRec.seatNumber;
       filterCertStudents();
     } else {
-      const cRes = await fetch(`${DB_URL}/codes/${targetCode}.json`);
-      const cData = await cRes.json();
-      if (cData && cData.seatNumber) {
-        document.getElementById("cert-search-box").value = cData.seatNumber;
-        filterCertStudents();
-      } else {
-        alert(`تم مسح الكود (${targetCode}) ولكن لم يتم العثور على شهادة مصدرة لهذا الطالب بعد.`);
-      }
+      alert(`تم مسح الكود (${targetCode}) ولكن لم يتم العثور على شهادة مصدرة لهذا الطالب بعد.`);
     }
     return;
   }
@@ -1630,954 +1689,6 @@ function recalcCertRow(subKey) {
   document.getElementById(`cw70-${subKey}`).innerText = cw70.toFixed(1);
   document.getElementById(`tot100-${subKey}`).innerText = (ex + cw70).toFixed(1);
 }
-/* ==================== تحميل وعرض أوراق المادة + تصوير مرآة الدرجات OMR ==================== */
-async function loadSubmissions() {
-  try {
-    const res = await fetch(`${DB_URL}/submissions.json`);
-    const data = await res.json();
-    allSubmissionsCache = data || {};
-    const list = document.getElementById("papers-list");
-    const sheetBody = document.getElementById("sheet-tbody");
-
-    if (!data) {
-      list.innerHTML = "<p style='text-align:center; color:#666;'>لا توجد أوراق إجابة مسلمة حتى الآن.</p>";
-      sheetBody.innerHTML = "";
-      return;
-    }
-
-    const subPapers = Object.values(data).filter(p => p.subjectKey === currentTab);
-    list.innerHTML = "";
-    sheetBody.innerHTML = "";
-    loadedPapers = {};
-
-    if (subPapers.length === 0) {
-      list.innerHTML = "<p style='text-align:center; color:#666;'>لا توجد أوراق إجابة لهذه المادة حتى الآن.</p>";
-      return;
-    }
-
-    subPapers.forEach(paper => {
-      loadedPapers[paper.code] = paper;
-      renderPaperCard(paper, list);
-      if (paper.exported === true) {
-        const scaled = applyScaling(paper.finalScore);
-        sheetBody.innerHTML += `
-          <tr>
-            <td>${paper.committee || "1"}</td>
-            <td><strong>${paper.secretNumber || "-"}</strong></td>
-            <td>${paper.seatNumber}</td>
-            <td><strong>${paper.studentName}</strong></td>
-            <td>${paper.finalScore} / ${paper.maxTotal}</td>
-            <td><strong>${scaled} / 30</strong></td>
-            <td>${paper.statusFlag || "مكتمل"}</td>
-          </tr>
-        `;
-      }
-    });
-    filterPapersList();
-  } catch (e) {}
-}
-
-function renderPaperCard(paper, container) {
-  const card = document.createElement("div");
-  card.className = "paper-card";
-  const searchKey = `${paper.secretNumber} ${paper.seatNumber} ${paper.code} ${paper.exported ? paper.studentName : ""}`.toLowerCase();
-  card.setAttribute("data-search", searchKey);
-
-  const isRevMode = reviewerUnlockedPapers[paper.code] === true;
-
-  if (paper.exported === true && !isRevMode) {
-    const scaled = applyScaling(paper.finalScore);
-    card.innerHTML = `
-      <div class="paper-head">
-        <div>
-          <strong>اسم الطالب: ${paper.studentName}</strong> | <span>المدرسة: ${paper.schoolName || "-"}</span> | <span>جلوس: <strong>${paper.seatNumber}</strong></span> | <span>سري: <strong>${paper.secretNumber}</strong></span> | <span>كود: <strong dir="ltr">${paper.code}</strong></span>
-        </div>
-        <span style="color:#2e7d32; font-weight:bold;">${paper.reviewerVerified ? "✓ مُعتمد ومُراجع" : "مُصدّر من المصحح (بانتظار المراجع)"}</span>
-      </div>
-      <div class="exported-box" style="margin-bottom:10px;">
-        الطالب (${paper.studentName}) — الدرجة الفعلية: ${paper.finalScore} / ${paper.maxTotal} &nbsp; | &nbsp; درجة الامتحان (من ٣٠): ${scaled}
-      </div>
-      <div class="rev-verify-bar">
-        <strong style="color:#6b21a8; font-size:13px;">🔐 خاص بالمراجع (${SUBJECTS[paper.subjectKey].name}):</strong>
-        <input type="password" class="field" id="open-rev-pin-${paper.code}" style="width:170px;" placeholder="كود المراجع...">
-        <button class="btn-sm" style="background:#7c3aed; padding:8px 16px;" onclick="unlockPaperForReviewer('${paper.code}')">🔓 فتح الورقة للمراجعة والتعديل</button>
-      </div>
-    `;
-    container.appendChild(card);
-    return;
-  }
-
-  let mcqSum = 0, mcqMax = 0, essaySum = 0, essayMax = 0, zeroQs = [];
-  let rowsHtml = "";
-  let maxTotal = 0;
-
-  (paper.items || []).forEach((item, idx) => {
-    const m = Number(item.maxMarks);
-    const s = Number(item.score || 0);
-    maxTotal += m;
-    if (item.type === "essay") { essaySum += s; essayMax += m; }
-    else { mcqSum += s; mcqMax += m; }
-    if (s === 0) zeroQs.push(`س${idx + 1}`);
-
-    let statusBadge = "";
-    let rubricHtml = "";
-
-    if (item.type === "mcq" || item.type === "mrq") {
-      const isCorrect = item.studentAns === item.correctAns;
-      statusBadge = isCorrect
-        ? `<span class="badge-ok">✓ صحيح</span>`
-        : `<span class="badge-no">✗ خطأ (الصواب: ${item.correctAns})</span>`;
-    } else {
-      statusBadge = `<span class="badge-essay">مقالي (مُقدّر مبدئياً — طابق الكراسة الورقية)</span>`;
-      rubricHtml = `<div class="rubric-box"><strong>نموذج الإجابة وتوزيع الدرجات:</strong> ${item.correctAns}</div>`;
-    }
-
-    rowsHtml += `
-      <div class="q-row ${item.type === 'essay' ? 'essay-highlight' : ''}">
-        <div style="flex:1;">
-          <strong>${item.q}</strong><br>
-          <span style="font-size:13px; color:#333;">إجابة الطالب: <strong>${item.studentAns}</strong></span> &nbsp; ${statusBadge}
-          ${rubricHtml}
-        </div>
-        <div class="score-box">
-          <span>${isRevMode ? "درجة المراجع:" : "الدرجة:"}</span>
-          <input type="number" class="score-input ${isRevMode ? 'rev-input' : ''}" id="sc-${paper.code}-${idx}" value="${s}" min="0" max="${m}" step="0.5" oninput="recalc('${paper.code}')">
-          <span>/ ${m}</span>
-        </div>
-      </div>
-    `;
-  });
-
-  const initialSum = (paper.items || []).reduce((acc, it) => acc + Number(it.score || 0), 0);
-  const noteBanner = paper.proctorNote ? `<div class="note-alert">📝 ملاحظة سرية من مراقب اللجنة: ${paper.proctorNote}</div>` : "";
-  const revSummaryHtml = isRevMode ? `
-    <div class="rev-summary-box">
-      📋 ملخص المراجع السريع للطالب (${paper.studentName}): &nbsp;
-      الاختياري: ${mcqSum} / ${mcqMax} &nbsp;|&nbsp;
-      المقالي: ${essaySum} / ${essayMax} &nbsp;|&nbsp;
-      أسئلة درجتها صفر: ${zeroQs.length > 0 ? zeroQs.join(" ، ") : "لا يوجد"}
-    </div>
-  ` : "";
-
-  card.innerHTML = `
-    <div class="paper-head">
-      <div>
-        <span class="secret-tag">الرقم السري: ${paper.secretNumber}</span> &nbsp;
-        ${isRevMode ? `<span>الطالب: <strong>${paper.studentName}</strong></span> | ` : ""}
-        <span>جلوس: <strong>${paper.seatNumber}</strong></span> |
-        <span>لجنة: ${paper.committee || "1"}</span> |
-        <span>كود الكراسة: <strong dir="ltr">${paper.code}</strong></span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <button class="btn-sm" style="background:#d97706; padding:7px 12px;" onclick="openOmrCameraForPaper('${paper.code}')">📸 تصوير مرآة الدرجات OMR</button>
-        <div style="font-size:15px; font-weight:bold; color:#0284c7;">
-          المجموع: <span id="sum-${paper.code}">${initialSum}</span> / ${maxTotal}
-        </div>
-      </div>
-    </div>
-    ${noteBanner}
-    ${revSummaryHtml}
-    <div>${rowsHtml}</div>
-    <div style="display:flex; gap:10px; margin-top:12px; align-items:center; flex-wrap:wrap;">
-      <select id="flag-${paper.code}" class="field" style="width:190px;">
-        <option value="مكتمل" ${paper.statusFlag !== 'ملغى بقرار لجنة' ? 'selected' : ''}>حالة الورقة: عادي</option>
-        <option value="ملغى بقرار لجنة" ${paper.statusFlag === 'ملغى بقرار لجنة' ? 'selected' : ''}>ملغى بقرار لجنة (محضر غش)</option>
-      </select>
-      ${isRevMode
-        ? `<button class="btn-green" style="flex:1; background:#7c3aed;" onclick="saveReviewerEdits('${paper.code}', ${maxTotal})">💾 حفظ تعديلات المراجع واعتماد الورقة</button>`
-        : `<button class="btn-green" style="flex:1;" onclick="exportResult('${paper.code}', ${maxTotal})">اعتماد وتصدير النتيجة (كشف الاسم)</button>`
-      }
-    </div>
-  `;
-  container.appendChild(card);
-}
-
-function recalc(code) {
-  const paper = loadedPapers[code];
-  let sum = 0;
-  paper.items.forEach((_, idx) => { sum += parseFloat(document.getElementById(`sc-${code}-${idx}`).value) || 0; });
-  document.getElementById(`sum-${code}`).innerText = sum;
-}
-
-/* ==================== تصوير مرآة الدرجات OMR أو رفعها من الاستوديو + شاشة التأكيد ==================== */
-async function openOmrCameraForPaper(code) {
-  activeOmrPaperCode = code;
-  document.getElementById("omr-step-capture").style.display = "block";
-  document.getElementById("omr-step-review").style.display = "none";
-  document.getElementById("omr-cam-modal").style.display = "flex";
-
-  try {
-    omrStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } }
-    });
-    const video = document.getElementById("omr-video");
-    video.srcObject = omrStream;
-    await video.play();
-  } catch (e) {}
-}
-
-function closeOmrCameraModal() {
-  if (omrStream) {
-    omrStream.getTracks().forEach(t => t.stop());
-    omrStream = null;
-  }
-  document.getElementById("omr-cam-modal").style.display = "none";
-}
-
-function backToOmrCamera() {
-  document.getElementById("omr-step-review").style.display = "none";
-  document.getElementById("omr-step-capture").style.display = "block";
-}
-
-function captureOmrFromVideo() {
-  const video = document.getElementById("omr-video");
-  if (!video || video.readyState < 2) {
-    alert("الكاميرا غير جاهزة، يمكنك استخدام زر (رفع صورة من الاستوديو).");
-    return;
-  }
-  const canvas = document.getElementById("omr-proc-canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  processOmrImageCanvas(canvas);
-}
-
-function uploadOmrFromGallery(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.getElementById("omr-proc-canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      processOmrImageCanvas(canvas);
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-  event.target.value = "";
-}
-
-function processOmrImageCanvas(canvas) {
-  const paper = loadedPapers[activeOmrPaperCode];
-  if (!paper) return;
-
-  const essayEntries = [];
-  (paper.items || []).forEach((it, idx) => {
-    if (it.type === "essay") essayEntries.push({ idx, item: it });
-  });
-
-  if (essayEntries.length === 0) {
-    alert("لا توجد أسئلة مقالية في هذه الورقة.");
-    return;
-  }
-
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-
-  const roiX1 = Math.floor(w * 0.56);
-  const roiX2 = Math.floor(w * 0.87);
-  const roiY1 = Math.floor(h * 0.16);
-  const roiY2 = Math.floor(h * 0.86);
-  const roiW = Math.max(10, roiX2 - roiX1);
-  const roiH = Math.max(10, roiY2 - roiY1);
-
-  const rowH = roiH / essayEntries.length;
-  const bubbleCount = 6;
-  const cellW = roiW / bubbleCount;
-
-  detectedOmrList = essayEntries.map((entry, rIdx) => {
-    const maxM = Number(entry.item.maxMarks || 1);
-    const yTop = Math.floor(roiY1 + rIdx * rowH + rowH * 0.22);
-    const yBot = Math.floor(roiY1 + (rIdx + 1) * rowH - rowH * 0.22);
-
-    const scores = [];
-    for (let b = 0; b < bubbleCount; b++) {
-      const colFromLeft = (bubbleCount - 1) - b;
-      const xLeft = Math.floor(roiX1 + colFromLeft * cellW + cellW * 0.22);
-      const xRight = Math.floor(roiX1 + (colFromLeft + 1) * cellW - cellW * 0.22);
-
-      let dark = 0, total = 0;
-      const data = ctx.getImageData(xLeft, yTop, Math.max(1, xRight - xLeft), Math.max(1, yBot - yTop)).data;
-      for (let i = 0; i < data.length; i += 4) {
-        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        if (lum < 135) dark++;
-        total++;
-      }
-      scores.push({ grade: b, ratio: total > 0 ? dark / total : 0 });
-    }
-
-    const sorted = [...scores].sort((a, b) => b.ratio - a.ratio);
-    const isClear = sorted[0].ratio > 0.26 && (sorted[0].ratio - (sorted[1] ? sorted[1].ratio : 0)) > 0.06;
-    const chosen = isClear ? Math.min(maxM, sorted[0].grade) : 0;
-
-    return {
-      idx: entry.idx,
-      label: entry.item.q.split(":")[0] || `س${entry.idx + 1}`,
-      maxMarks: maxM,
-      grade: chosen,
-      uncertain: !isClear
-    };
-  });
-
-  renderOmrQuickReview();
-}
-
-function renderOmrQuickReview() {
-  document.getElementById("omr-step-capture").style.display = "none";
-  document.getElementById("omr-step-review").style.display = "block";
-
-  const grid = document.getElementById("omr-review-grid");
-  grid.innerHTML = "";
-
-  detectedOmrList.forEach((row, i) => {
-    grid.innerHTML += `
-      <div class="omr-q-card ${row.uncertain ? 'warn-card' : ''}">
-        <div style="font-weight:bold; font-size:13px; color:#1b2631;">${row.label}</div>
-        <div style="font-size:11px; color:#666; margin:2px 0;">العظمى: ${row.maxMarks}</div>
-        <input type="number" min="0" max="${row.maxMarks}" step="0.5" value="${row.grade}"
-          style="width:68px; padding:5px; text-align:center; font-weight:bold; font-size:15px; border:1.5px solid #0284c7; border-radius:4px;"
-          onchange="editDetectedOmrGrade(${i}, this.value)">
-        ${row.uncertain ? `<div style="font-size:10px; color:#dc2626; margin-top:2px;">⚠️ راجع التظليل</div>` : `<div style="font-size:10px; color:#16a34a; margin-top:2px;">✓ مقروء</div>`}
-      </div>
-    `;
-  });
-
-  updateOmrSummarySentence();
-}
-
-function editDetectedOmrGrade(i, val) {
-  const maxM = detectedOmrList[i].maxMarks;
-  let num = parseFloat(val);
-  if (isNaN(num) || num < 0) num = 0;
-  if (num > maxM) num = maxM;
-  detectedOmrList[i].grade = num;
-  detectedOmrList[i].uncertain = false;
-  updateOmrSummarySentence();
-}
-
-function updateOmrSummarySentence() {
-  const parts = detectedOmrList.map(r => `${r.label} = ${r.grade}`);
-  const sum = detectedOmrList.reduce((acc, r) => acc + Number(r.grade || 0), 0);
-  const maxSum = detectedOmrList.reduce((acc, r) => acc + Number(r.maxMarks || 0), 0);
-  document.getElementById("omr-summary-sentence").innerText = `تم رصد الدرجات التالية: ${parts.join(" ، ")} — الإجمالي = ${sum} من ${maxSum} — هل تؤكد الاعتماد؟`;
-}
-
-function confirmAndApplyOmrGrades() {
-  const code = activeOmrPaperCode;
-  if (!code) return;
-
-  detectedOmrList.forEach(r => {
-    const inp = document.getElementById(`sc-${code}-${r.idx}`);
-    if (inp) inp.value = r.grade;
-  });
-
-  recalc(code);
-  closeOmrCameraModal();
-}
-
-/* ==================== تصدير المصحح ومراجعة المراجع والتظلمات والشهادة كما في ملفك الأصلي ==================== */
-async function exportResult(code, maxTotal) {
-  if (!confirm("تأكيد تصدير نتيجة المصحح؟ سيظهر اسم الطالب في الكشف مع إتاحة فتح الورقة للمراجع.")) return;
-  const paper = loadedPapers[code];
-  let total = 0;
-  const updatedItems = paper.items.map((it, idx) => {
-    const val = parseFloat(document.getElementById(`sc-${code}-${idx}`).value) || 0;
-    total += val;
-    return { ...it, score: val };
-  });
-
-  const flagVal = document.getElementById(`flag-${code}`).value;
-  const finalScore = flagVal === "ملغى بقرار لجنة" ? 0 : total;
-  const scaled30 = applyScalingForSub(paper.subjectKey, finalScore);
-
-  await fetch(`${DB_URL}/submissions/${code}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: updatedItems, exported: true, finalScore, scaled30, maxTotal, statusFlag: flagVal })
-  });
-  loadSubmissions();
-}
-
-function unlockPaperForReviewer(code) {
-  const paper = loadedPapers[code];
-  const expectedPin = SUBJECTS[paper.subjectKey].revCode;
-  const enteredPin = document.getElementById(`open-rev-pin-${code}`).value.trim();
-
-  if (enteredPin !== expectedPin) {
-    alert(`كود المراجع غير صحيح! يرجى إدخال كود المراجع المخصص لمادة (${SUBJECTS[paper.subjectKey].name}).`);
-    return;
-  }
-
-  reviewerUnlockedPapers[code] = true;
-  loadSubmissions();
-}
-
-async function saveReviewerEdits(code, maxTotal) {
-  const paper = loadedPapers[code];
-  let total = 0;
-  const updatedItems = paper.items.map((it, idx) => {
-    const val = parseFloat(document.getElementById(`sc-${code}-${idx}`).value) || 0;
-    total += val;
-    return { ...it, score: val, reviewerScore: val };
-  });
-
-  const flagVal = document.getElementById(`flag-${code}`).value;
-  const finalScore = flagVal === "ملغى بقرار لجنة" ? 0 : total;
-  const scaled30 = applyScalingForSub(paper.subjectKey, finalScore);
-
-  await fetch(`${DB_URL}/submissions/${code}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: updatedItems, exported: true, reviewerVerified: true, finalScore, scaled30, maxTotal, statusFlag: flagVal })
-  });
-
-  reviewerUnlockedPapers[code] = false;
-  alert("تم حفظ تعديلات المراجع وتحديث درجة الطالب في الكشف والشهادة بنجاح!");
-  loadSubmissions();
-}
-
-async function printOfficialAnswerKey() {
-  const res = await fetch(`${DB_URL}/codes.json`);
-  const data = await res.json();
-  let sampleSub = null;
-  if (data) sampleSub = Object.values(data).find(c => c.subjectKey === currentTab);
-  if (!sampleSub || !sampleSub.questions) {
-    alert("لا توجد أسئلة مرفوعة لهذه المادة بعد. أصدر كوداً واحداً على الأقل للمادة أولاً.");
-    return;
-  }
-
-  const area = document.getElementById("key-print-area");
-  let rows = "";
-  sampleSub.questions.forEach((q, i) => {
-    let ansTxt = q.ans;
-    if (q.type === "mcq") ansTxt = q.options[q.ans];
-    if (q.type === "mrq") ansTxt = q.ans.map(x => q.options[x]).join(" ، ");
-    rows += `
-      <tr>
-        <td>${i + 1}</td>
-        <td style="text-align:right;">${q.q}</td>
-        <td style="text-align:right; font-weight:bold;">${ansTxt}</td>
-        <td><strong>${q.marks}</strong></td>
-      </tr>
-    `;
-  });
-
-  area.innerHTML = `
-    <div style="border:3px double #000; padding:18px;">
-      <h2 style="text-align:center; margin-top:0;">نموذج الإجابة الرسمي وتوزيع الدرجات (نسخة المراجع) — مادة: ${SUBJECTS[currentTab].name}</h2>
-      <table style="width:100%; border-collapse:collapse; font-size:13px;">
-        <thead><tr><th style="width:6%;">السؤال</th><th style="width:44%;">نص السؤال</th><th style="width:42%;">الإجابة المعتمدة</th><th style="width:8%;">الدرجة</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
-  window.print();
-}
-
-async function clearSubmissions() {
-  if (!confirm("هل أنت متأكد من مسح جميع أوراق ونتائج الطلاب لهذه المادة؟")) return;
-  const res = await fetch(`${DB_URL}/submissions.json`);
-  const data = await res.json();
-  if (data) {
-    for (let k of Object.keys(data)) {
-      if (data[k].subjectKey === currentTab) await fetch(`${DB_URL}/submissions/${k}.json`, { method: "DELETE" });
-    }
-  }
-  loadSubmissions();
-}
-
-function openAppealsTab() {
-  document.getElementById("appeals-section").style.display = "block";
-  document.getElementById("appeal-review-box").innerHTML = "";
-  loadAppeals();
-}
-
-async function loadAppeals() {
-  const res = await fetch(`${DB_URL}/appeals.json`);
-  const data = await res.json();
-  const box = document.getElementById("appeals-list");
-  box.innerHTML = "";
-
-  if (!data) {
-    box.innerHTML = "<p style='text-align:center; color:#666;'>لا توجد طلبات تظلم مقدمة حتى الآن.</p>";
-    return;
-  }
-
-  Object.entries(data).forEach(([id, ap]) => {
-    let statusTxt = "⏳ طلب جديد (بانتظار السماح بالاطلاع)";
-    let badgeColor = "#d97706";
-    if (ap.status === "approved_view") { statusTxt = "👁️ مسموح للطالب بالاطلاع"; badgeColor = "#0284c7"; }
-    if (ap.status === "contested") { statusTxt = "🚨 الطالب حدد أسئلة للتعديل (بانتظار المراجع)"; badgeColor = "#dc2626"; }
-    if (ap.status === "closed") { statusTxt = "✅ تم فحص التظلم وإغلاقه"; badgeColor = "#16a34a"; }
-
-    box.innerHTML += `
-      <div class="paper-card" style="margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <strong>الطالب: ${ap.studentName}</strong> | رقم الجلوس: <strong>${ap.seatNumber}</strong> | المادة: <strong>${ap.subjectName}</strong> | كود الاختبار: <strong dir="ltr">${ap.code}</strong>
-          </div>
-          <span style="background:${badgeColor}; color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold;">${statusTxt}</span>
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          ${ap.status === "pending" ? `<button class="btn-sm" style="background:#0284c7;" onclick="approveAppealView('${id}')">👁️ السماح للطالب بالاطلاع على ورقته</button>` : ""}
-          <button class="btn-sm" style="background:#1b2631;" onclick="openAppealPaperReview('${id}', '${ap.code}')">📋 فتح ورقة الطالب للمراجعة والتعديل</button>
-        </div>
-      </div>
-    `;
-  });
-  checkAppealsCounter(false);
-}
-
-async function approveAppealView(appealId) {
-  await fetch(`${DB_URL}/appeals/${appealId}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: "approved_view" })
-  });
-  alert("تمت الموافقة! يستطيع الطالب الآن رؤية ورقته كاملة في موقع النتيجة وتحديد الأسئلة التي يطلب مراجعتها.");
-  loadAppeals();
-}
-
-async function openAppealPaperReview(appealId, code) {
-  const [apRes, subRes] = await Promise.all([
-    fetch(`${DB_URL}/appeals/${appealId}.json`),
-    fetch(`${DB_URL}/submissions/${code}.json`)
-  ]);
-  const ap = await apRes.json();
-  const paper = await subRes.json();
-  const revBox = document.getElementById("appeal-review-box");
-
-  if (!paper) { revBox.innerHTML = "<p style='color:red;'>تعذر تحميل ورقة الطالب.</p>"; return; }
-
-  const contestedMap = ap.contestedItems || {};
-  let rows = "";
-  let maxTot = 0;
-
-  (paper.items || []).forEach((it, idx) => {
-    maxTot += Number(it.maxMarks);
-    const note = contestedMap[idx];
-    rows += `
-      <div class="q-row ${note ? 'contested' : ''}">
-        <div style="flex:1;">
-          <strong>${it.q}</strong><br>
-          <span style="font-size:13px;">إجابة الطالب: <strong>${it.studentAns}</strong> | الصواب: <strong>${it.correctAns}</strong></span>
-          ${note ? `<div style="color:#b91c1c; font-weight:bold; font-size:13px; margin-top:4px;">🚨 اعتراض الطالب: ${note}</div>` : ""}
-        </div>
-        <div class="score-box">
-          <span>الدرجة:</span>
-          <input type="number" class="score-input" id="ap-sc-${idx}" value="${it.score}" min="0" max="${it.maxMarks}" step="0.5">
-          <span>/ ${it.maxMarks}</span>
-        </div>
-      </div>
-    `;
-  });
-
-  revBox.innerHTML = `
-    <div class="panel" style="border:2px solid #b91c1c;">
-      <h4 style="margin-top:0; color:#b91c1c;">مراجعة ورقة التظلم للطالب: ${paper.studentName} (${paper.subjectName})</h4>
-      ${rows}
-      <div class="rev-verify-bar">
-        <strong style="color:#6b21a8;">🔐 كود مراجع المادة (${SUBJECTS[paper.subjectKey].name}):</strong>
-        <input type="password" id="ap-rev-pin" class="field" style="width:160px;" placeholder="كود المراجع...">
-        <input type="text" id="ap-decision-msg" class="field" style="flex:1;" placeholder="قرار المراجع (مثال: تم تعديل الدرجة بعد المراجعة)...">
-        <button class="btn-green" style="background:#b91c1c;" onclick="saveAppealDecision('${appealId}', '${code}', ${maxTot})">اعتماد التعديل وإغلاق التظلم</button>
-      </div>
-    </div>
-  `;
-  revBox.scrollIntoView({ behavior: "smooth" });
-}
-
-async function saveAppealDecision(appealId, code, maxTotal) {
-  const subRes = await fetch(`${DB_URL}/submissions/${code}.json`);
-  const paper = await subRes.json();
-  if (!paper) return;
-
-  const expectedPin = SUBJECTS[paper.subjectKey].revCode;
-  const enteredPin = document.getElementById("ap-rev-pin").value.trim();
-  if (enteredPin !== expectedPin) {
-    alert("كود المراجع غير صحيح! لا يمكن تعديل الدرجة إلا بكود مراجع المادة.");
-    return;
-  }
-
-  let newTotal = 0;
-  const updatedItems = paper.items.map((it, idx) => {
-    const val = parseFloat(document.getElementById(`ap-sc-${idx}`).value) || 0;
-    newTotal += val;
-    return { ...it, score: val, reviewerScore: val };
-  });
-
-  const oldScore = paper.finalScore;
-  const scaled30 = applyScalingForSub(paper.subjectKey, newTotal);
-  const msg = document.getElementById("ap-decision-msg").value.trim() || `تم فحص التظلم بواسطة المراجع (الدرجة الفعلية أصبحت ${newTotal} بدلاً من ${oldScore}).`;
-
-  await fetch(`${DB_URL}/submissions/${code}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: updatedItems, finalScore: newTotal, scaled30, reviewerVerified: true })
-  });
-
-  await fetch(`${DB_URL}/appeals/${appealId}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: "closed", decisionMsg: msg, oldScore, newScore: newTotal })
-  });
-
-  const certRes = await fetch(`${DB_URL}/certificates/${paper.seatNumber}.json`);
-  const existingCert = await certRes.json();
-  if (existingCert && existingCert.rawInputs && existingCert.rawInputs[paper.subjectKey]) {
-    existingCert.rawInputs[paper.subjectKey].ex30 = scaled30;
-    let grandTotal = 0;
-    let allPassed = true;
-    existingCert.mainSubjects = Object.keys(SUBJECTS).map(sKey => {
-      const inp = existingCert.rawInputs[sKey] || { ex30: 0, m1: 0, m2: 0, beh: 0, eval: 0, hw: 0 };
-      const exVal = sKey === paper.subjectKey ? scaled30 : Number(inp.ex30 || 0);
-      const tot = exVal + Number(inp.m1 || 0) + Number(inp.m2 || 0) + Number(inp.beh || 0) + Number(inp.eval || 0) + Number(inp.hw || 0);
-      grandTotal += tot;
-      if (tot < 50) allPassed = false;
-      return { name: SUBJECTS[sKey].name, score: Number(tot.toFixed(1)), grade: getGradeText(tot) };
-    });
-    (existingCert.extraSubjects || []).forEach(e => { if (Number(e.score) < 50) allPassed = false; });
-    existingCert.grandTotal = grandTotal.toFixed(1);
-    existingCert.overallGrade = getGradeText((grandTotal / 600) * 100);
-    existingCert.statusWord = allPassed ? "ناجح" : "راسب";
-
-    await fetch(`${DB_URL}/certificates/${paper.seatNumber}.json`, {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(existingCert)
-    });
-  }
-
-  alert("تم اعتماد قرار المراجع وتحديث درجة الطالب تلقائياً في الكنترول والشهادة!");
-  loadAppeals();
-  document.getElementById("appeal-review-box").innerHTML = "";
-}
-
-async function openCertTab() {
-  document.getElementById("cert-section").style.display = "block";
-  document.getElementById("cert-builder").style.display = "none";
-  document.getElementById("final-cert-wrapper").style.display = "none";
-  document.getElementById("cert-search-box").value = "";
-
-  const [subRes, certRes] = await Promise.all([
-    fetch(`${DB_URL}/submissions.json`),
-    fetch(`${DB_URL}/certificates.json`)
-  ]);
-  allSubmissionsCache = (await subRes.json()) || {};
-  allCertificatesCache = (await certRes.json()) || {};
-
-  const studentsMap = {};
-  Object.values(allSubmissionsCache).forEach(p => {
-    if (p.exported === true && p.seatNumber) {
-      studentsMap[p.seatNumber] = { name: p.studentName, seat: p.seatNumber, school: p.schoolName || "غير محدد" };
-    }
-  });
-  certStudentsList = Object.values(studentsMap);
-  renderCertStudentsDropdown(certStudentsList);
-}
-
-function renderCertStudentsDropdown(list) {
-  const sel = document.getElementById("cert-student-select");
-  sel.innerHTML = `<option value="">-- اختر طالباً من القائمة (${list.length}) --</option>`;
-  list.forEach(st => {
-    const opt = document.createElement("option");
-    opt.value = st.seat;
-    opt.innerText = `${st.name} (جلوس: ${st.seat})`;
-    sel.appendChild(opt);
-  });
-}
-
-function filterCertStudents() {
-  const q = document.getElementById("cert-search-box").value.trim().toLowerCase();
-  const filtered = certStudentsList.filter(st => st.seat.toLowerCase().includes(q) || st.name.toLowerCase().includes(q));
-  renderCertStudentsDropdown(filtered);
-  if (filtered.length === 1) {
-    document.getElementById("cert-student-select").value = filtered[0].seat;
-    loadStudentForCert();
-  }
-}
-
-async function loadStudentForCert() {
-  const seat = document.getElementById("cert-student-select").value;
-  document.getElementById("final-cert-wrapper").style.display = "none";
-  document.getElementById("draft-saved-tag").style.display = "none";
-  if (!seat) { document.getElementById("cert-builder").style.display = "none"; return; }
-
-  const [subRes, certRes] = await Promise.all([
-    fetch(`${DB_URL}/submissions.json`),
-    fetch(`${DB_URL}/certificates/${seat}.json`)
-  ]);
-  allSubmissionsCache = (await subRes.json()) || {};
-  const existingCert = await certRes.json();
-  if (existingCert) allCertificatesCache[seat] = existingCert;
-
-  if (existingCert && existingCert.isDraft) {
-    document.getElementById("draft-saved-tag").style.display = "inline";
-  }
-
-  if (existingCert && existingCert.published && !existingCert.pausedForTazalom) {
-    document.getElementById("cert-builder").style.display = "none";
-    renderExistingCertPreview(existingCert);
-    return;
-  }
-
-  document.getElementById("cert-builder").style.display = "block";
-
-  const tbody = document.getElementById("cert-inputs-tbody");
-  tbody.innerHTML = "";
-  Object.keys(SUBJECTS).forEach(subKey => {
-    const paper = Object.values(allSubmissionsCache).find(p => p.seatNumber === seat && p.subjectKey === subKey && p.exported === true);
-    const examScore30 = paper ? (paper.scaled30 !== undefined ? paper.scaled30 : applyScalingForSub(subKey, paper.finalScore)) : 0;
-    const savedSub = existingCert && existingCert.rawInputs ? existingCert.rawInputs[subKey] : null;
-    const cwRec = savedSub || { m1: 0, m2: 0, beh: 0, eval: 0, hw: 0 };
-    const cwSum = Number(cwRec.m1) + Number(cwRec.m2) + Number(cwRec.beh) + Number(cwRec.eval) + Number(cwRec.hw);
-
-    tbody.innerHTML += `
-      <tr>
-        <td><strong>${SUBJECTS[subKey].name}</strong></td>
-        <td><strong id="ex30-${subKey}">${examScore30}</strong></td>
-        <td><input type="number" class="score-input" id="cm1-${subKey}" value="${cwRec.m1}" min="0" max="15" step="0.5" oninput="recalcCertRow('${subKey}')"></td>
-        <td><input type="number" class="score-input" id="cm2-${subKey}" value="${cwRec.m2}" min="0" max="15" step="0.5" oninput="recalcCertRow('${subKey}')"></td>
-        <td><input type="number" class="score-input" id="cbeh-${subKey}" value="${cwRec.beh}" min="0" max="10" step="0.5" oninput="recalcCertRow('${subKey}')"></td>
-        <td><input type="number" class="score-input" id="ceval-${subKey}" value="${cwRec.eval}" min="0" max="15" step="0.5" oninput="recalcCertRow('${subKey}')"></td>
-        <td><input type="number" class="score-input" id="chw-${subKey}" value="${cwRec.hw}" min="0" max="15" step="0.5" oninput="recalcCertRow('${subKey}')"></td>
-        <td><strong id="cw70-${subKey}">${cwSum.toFixed(1)}</strong> / 70</td>
-        <td><strong id="tot100-${subKey}" style="color:#0284c7;">${(Number(examScore30) + cwSum).toFixed(1)}</strong> / 100</td>
-      </tr>
-    `;
-  });
-
-  const extraBody = document.getElementById("extra-inputs-tbody");
-  extraBody.innerHTML = "";
-  Object.keys(EXTRA_SUBJECTS).forEach(exKey => {
-    const savedEx = existingCert && existingCert.rawInputs ? existingCert.rawInputs[exKey] : null;
-    const exRec = savedEx || { ex30: 0, m1: 0, m2: 0, beh: 0, eval: 0, hw: 0 };
-    const cwSum = Number(exRec.m1) + Number(exRec.m2) + Number(exRec.beh) + Number(exRec.eval) + Number(exRec.hw);
-
-    extraBody.innerHTML += `
-      <tr>
-        <td><strong>${EXTRA_SUBJECTS[exKey].name}</strong></td>
-        <td><input type="number" class="score-input" id="ex30-${exKey}" value="${exRec.ex30}" min="0" max="30" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><input type="number" class="score-input" id="cm1-${exKey}" value="${exRec.m1}" min="0" max="15" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><input type="number" class="score-input" id="cm2-${exKey}" value="${exRec.m2}" min="0" max="15" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><input type="number" class="score-input" id="cbeh-${exKey}" value="${exRec.beh}" min="0" max="10" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><input type="number" class="score-input" id="ceval-${exKey}" value="${exRec.eval}" min="0" max="15" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><input type="number" class="score-input" id="chw-${exKey}" value="${exRec.hw}" min="0" max="15" step="0.5" oninput="recalcExtraRow('${exKey}')"></td>
-        <td><strong id="cw70-${exKey}">${cwSum.toFixed(1)}</strong> / 70</td>
-        <td><strong id="tot100-${exKey}" style="color:#6d28d9;">${(Number(exRec.ex30) + cwSum).toFixed(1)}</strong> / 100</td>
-      </tr>
-    `;
-  });
-}
-
-function recalcCertRow(subKey) {
-  const ex = parseFloat(document.getElementById(`ex30-${subKey}`).innerText) || 0;
-  const m1 = Math.min(15, parseFloat(document.getElementById(`cm1-${subKey}`).value) || 0);
-  const m2 = Math.min(15, parseFloat(document.getElementById(`cm2-${subKey}`).value) || 0);
-  const beh = Math.min(10, parseFloat(document.getElementById(`cbeh-${subKey}`).value) || 0);
-  const ev = Math.min(15, parseFloat(document.getElementById(`ceval-${subKey}`).value) || 0);
-  const hw = Math.min(15, parseFloat(document.getElementById(`chw-${subKey}`).value) || 0);
-  const cw70 = m1 + m2 + beh + ev + hw;
-  document.getElementById(`cw70-${subKey}`).innerText = cw70.toFixed(1);
-  document.getElementById(`tot100-${subKey}`).innerText = (ex + cw70).toFixed(1);
-}
-
-function recalcExtraRow(exKey) {
-  const ex = Math.min(30, parseFloat(document.getElementById(`ex30-${exKey}`).value) || 0);
-  const m1 = Math.min(15, parseFloat(document.getElementById(`cm1-${exKey}`).value) || 0);
-  const m2 = Math.min(15, parseFloat(document.getElementById(`cm2-${exKey}`).value) || 0);
-  const beh = Math.min(10, parseFloat(document.getElementById(`cbeh-${exKey}`).value) || 0);
-  const ev = Math.min(15, parseFloat(document.getElementById(`ceval-${exKey}`).value) || 0);
-  const hw = Math.min(15, parseFloat(document.getElementById(`chw-${exKey}`).value) || 0);
-  const cw70 = m1 + m2 + beh + ev + hw;
-  document.getElementById(`cw70-${exKey}`).innerText = cw70.toFixed(1);
-  document.getElementById(`tot100-${exKey}`).innerText = (ex + cw70).toFixed(1);
-}
-
-function getGradeText(score100) {
-  if (score100 >= 85) return "ممتاز";
-  if (score100 >= 75) return "جيد جداً";
-  if (score100 >= 65) return "جيد";
-  if (score100 >= 50) return "مقبول";
-  return "دون المستوى";
-}
-
-function collectCertPayload(isDraftMode) {
-  const seat = document.getElementById("cert-student-select").value;
-  if (!seat) return null;
-
-  const samplePaper = Object.values(allSubmissionsCache).find(p => p.seatNumber === seat && p.exported === true);
-  const prevCert = allCertificatesCache[seat];
-  const refNum = (prevCert && prevCert.refNumber) ? prevCert.refNumber : ("MOE-" + seat + "-" + Math.floor(1000 + Math.random() * 9000));
-  const issueDate = new Date().toLocaleDateString('ar-EG');
-
-  let grandTotal = 0;
-  let allPassed = true;
-  const mainSubjectsList = [];
-  const rawInputs = {};
-
-  Object.keys(SUBJECTS).forEach(subKey => {
-    const ex30 = parseFloat(document.getElementById(`ex30-${subKey}`).innerText) || 0;
-    const m1 = Math.min(15, parseFloat(document.getElementById(`cm1-${subKey}`).value) || 0);
-    const m2 = Math.min(15, parseFloat(document.getElementById(`cm2-${subKey}`).value) || 0);
-    const beh = Math.min(10, parseFloat(document.getElementById(`cbeh-${subKey}`).value) || 0);
-    const ev = Math.min(15, parseFloat(document.getElementById(`ceval-${subKey}`).value) || 0);
-    const hw = Math.min(15, parseFloat(document.getElementById(`chw-${subKey}`).value) || 0);
-    rawInputs[subKey] = { ex30, m1, m2, beh, eval: ev, hw };
-
-    const tot = parseFloat(document.getElementById(`tot100-${subKey}`).innerText) || 0;
-    grandTotal += tot;
-    if (tot < 50) allPassed = false;
-    const gr = getGradeText(tot);
-    mainSubjectsList.push({ name: SUBJECTS[subKey].name, score: tot, grade: gr });
-  });
-
-  const overallPct = (grandTotal / 600) * 100;
-  const overallGrade = getGradeText(overallPct);
-  const extraSubjectsList = [];
-
-  Object.keys(EXTRA_SUBJECTS).forEach(exKey => {
-    const ex30 = Math.min(30, parseFloat(document.getElementById(`ex30-${exKey}`).value) || 0);
-    const m1 = Math.min(15, parseFloat(document.getElementById(`cm1-${exKey}`).value) || 0);
-    const m2 = Math.min(15, parseFloat(document.getElementById(`cm2-${exKey}`).value) || 0);
-    const beh = Math.min(10, parseFloat(document.getElementById(`cbeh-${exKey}`).value) || 0);
-    const ev = Math.min(15, parseFloat(document.getElementById(`ceval-${exKey}`).value) || 0);
-    const hw = Math.min(15, parseFloat(document.getElementById(`chw-${exKey}`).value) || 0);
-    rawInputs[exKey] = { ex30, m1, m2, beh, eval: ev, hw };
-
-    const tot = parseFloat(document.getElementById(`tot100-${exKey}`).innerText) || 0;
-    if (tot < 50) allPassed = false;
-    const statusText = tot >= 50 ? `ناجح (${getGradeText(tot)})` : "راسب";
-    extraSubjectsList.push({ name: EXTRA_SUBJECTS[exKey].name, score: tot, statusText });
-  });
-
-  const statusWord = allPassed ? "ناجح" : "راسب";
-
-  return {
-    studentName: samplePaper.studentName,
-    seatNumber: seat,
-    schoolName: samplePaper.schoolName || "غير محدد",
-    refNumber: refNum,
-    issueDate: issueDate,
-    mainSubjects: mainSubjectsList,
-    extraSubjects: extraSubjectsList,
-    grandTotal: grandTotal.toFixed(1),
-    overallGrade: overallGrade,
-    statusWord: statusWord,
-    rawInputs: rawInputs,
-    isDraft: isDraftMode,
-    published: prevCert ? !!prevCert.published : false,
-    pausedForTazalom: prevCert ? !!prevCert.pausedForTazalom : false
-  };
-}
-
-async function saveCertDraft() {
-  const payload = collectCertPayload(true);
-  if (!payload) return;
-  await fetch(`${DB_URL}/certificates/${payload.seatNumber}.json`, {
-    method: "PUT", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  allCertificatesCache[payload.seatNumber] = payload;
-  document.getElementById("draft-saved-tag").style.display = "inline";
-  alert("💾 تم حفظ مسودة درجات أعمال السنة ودرجات الامتحانات بنجاح! ستجدها محفوظة عند فتح الصفحة في أي وقت.");
-}
-
-function generateFinalCertificate() {
-  const payload = collectCertPayload(false);
-  if (!payload) return;
-  pendingCertPayload = payload;
-  renderExistingCertPreview(pendingCertPayload);
-}
-
-function renderExistingCertPreview(cert) {
-  pendingCertPayload = cert;
-  document.getElementById("c-name").innerText = cert.studentName;
-  document.getElementById("c-seat").innerText = cert.seatNumber;
-  document.getElementById("c-school").innerText = cert.schoolName;
-  document.getElementById("c-ref").innerText = cert.refNumber;
-  document.getElementById("c-date").innerText = cert.issueDate;
-
-  const tbody = document.getElementById("final-cert-tbody");
-  tbody.innerHTML = "";
-  (cert.mainSubjects || []).forEach(s => {
-    tbody.innerHTML += `<tr><td><strong>${s.name}</strong></td><td>100</td><td>50</td><td><strong>${s.score}</strong></td><td>${s.grade}</td></tr>`;
-  });
-  tbody.innerHTML += `
-    <tr style="background:#f1f3f5; font-size:15px;">
-      <td><strong>المجموع الكلي</strong></td><td><strong>600</strong></td><td><strong>300</strong></td>
-      <td><strong>${cert.grandTotal}</strong></td><td><strong>${cert.overallGrade}</strong></td>
-    </tr>
-  `;
-
-  const extraFinalBody = document.getElementById("final-extra-tbody");
-  extraFinalBody.innerHTML = "";
-  (cert.extraSubjects || []).forEach(e => {
-    extraFinalBody.innerHTML += `<tr><td><strong>${e.name}</strong></td><td>100</td><td>50</td><td><strong>${e.score}</strong></td><td>${e.statusText}</td></tr>`;
-  });
-
-  document.getElementById("final-cert-result").innerText = `حالة الطالب: ${cert.statusWord} — التقدير العام: ${cert.overallGrade}`;
-
-  const pubBtn = document.getElementById("publish-cert-btn");
-  const pauseBtn = document.getElementById("tazalom-pause-btn");
-
-  if (cert.published && !cert.pausedForTazalom) {
-    pubBtn.disabled = true;
-    pubBtn.style.background = "#0284c7";
-    pubBtn.innerText = "✓ منشورة في بوابة النتائج";
-    pauseBtn.style.display = "inline-block";
-  } else {
-    pubBtn.disabled = false;
-    pubBtn.style.background = "#2e7d32";
-    pubBtn.innerText = "📢 نشر وإرسال الشهادة لموقع النتيجة";
-    pauseBtn.style.display = "none";
-  }
-
-  document.getElementById("final-cert-wrapper").style.display = "block";
-  document.getElementById("final-cert-wrapper").scrollIntoView({ behavior: "smooth" });
-}
-
-async function publishCertificateToPortal() {
-  if (!pendingCertPayload) return;
-  if (!confirm(`هل أنت متأكد من نشر شهادة الطالب (${pendingCertPayload.studentName}) على بوابة النتائج الرسمية؟`)) return;
-
-  const pubBtn = document.getElementById("publish-cert-btn");
-  pubBtn.disabled = true;
-  pubBtn.innerText = "جاري النشر...";
-
-  pendingCertPayload.published = true;
-  pendingCertPayload.pausedForTazalom = false;
-  pendingCertPayload.isDraft = false;
-
-  await fetch(`${DB_URL}/certificates/${pendingCertPayload.seatNumber}.json`, {
-    method: "PUT", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(pendingCertPayload)
-  });
-
-  allCertificatesCache[pendingCertPayload.seatNumber] = pendingCertPayload;
-  renderExistingCertPreview(pendingCertPayload);
-  alert("تم نشر الشهادة بنجاح! يستطيع الطالب الآن إدخال رقم جلوسه في موقع النتيجة وطباعة شهادته.");
-}
-
-async function pauseCertForTazalom() {
-  if (!pendingCertPayload) return;
-  if (!confirm("⚠️ سيتم إيقاف ظهور الشهادة مؤقتاً في موقع النتيجة وفتح خانات الدرجات للتعديل. هل تريد المتابعة؟")) return;
-
-  pendingCertPayload.pausedForTazalom = true;
-
-  await fetch(`${DB_URL}/certificates/${pendingCertPayload.seatNumber}.json`, {
-    method: "PUT", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(pendingCertPayload)
-  });
-
-  allCertificatesCache[pendingCertPayload.seatNumber] = pendingCertPayload;
-  loadStudentForCert();
-  alert("تم إيقاف الشهادة مؤقتاً وفتح خانات الدرجات للتعديل. بعد الانتهاء اضغط على (إصدار وعرض الشهادة) ثم (نشر وإرسال الشهادة).");
-}
-</script>
-</body>
-</html>
 
 function recalcExtraRow(exKey) {
   const ex = Math.min(30, parseFloat(document.getElementById(`ex30-${exKey}`).value) || 0);
