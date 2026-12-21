@@ -61,7 +61,7 @@
   .btn-mic.recording { background: #2f855a; animation: pulseMic 1s infinite; }
   @keyframes pulseMic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
-  /* تنسيقات الطباعة النظيفة بدون أي ورق أبيض زائد */
+  /* تنسيقات الطباعة الرسمية المطابقة للغلاف الجديد (OMR + خط القطع + الباركود القابل للمسح) */
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
@@ -74,38 +74,66 @@
     .subject-ticket-box { border: 2px dashed #000; padding: 12px 10px; text-align: center; border-radius: 6px; background: #fff; line-height: 1.5; }
     .ticket-schedule-badge { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #000; padding: 4px 6px; font-size: 12px; font-weight: bold; margin: 5px 0; border-radius: 4px; }
 
-    /* كراسة المقالي الرسمية (الغلاف أو صفحات الأسئلة) */
+    /* ورقة الغلاف الجديدة المطابقة للصورة */
     .eb-sheet {
-      width: 210mm; height: 296mm; padding: 12mm 15mm;
+      width: 210mm; height: 296mm; padding: 10mm 14mm;
       page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; background: #fff;
     }
     .eb-sheet:last-child { page-break-after: auto; }
-    .eb-gov-hdr {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 0 20px; font-size: 16px; font-weight: bold; line-height: 1.7; text-align: center;
+
+    .omr-top-header {
+      display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;
     }
-    .eb-title {
-      background: #e5e5e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      text-align: center; padding: 10px 20px; font-size: 20px; font-weight: 900; margin: 14px auto 18px; width: 88%;
+    .omr-titles-center {
+      flex: 1; text-align: center; padding-right: 10px;
     }
-    .eb-table { width: 100%; border-collapse: collapse; font-size: 16px; text-align: center; border: 2.5px solid #000; margin-top: 0; }
-    .eb-table th, .eb-table td { border: 2px solid #000; padding: 8px 3px; font-weight: 900; background: #fff; }
-    .eb-table th { background: #d9d9d9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; height: 60px; font-size: 17px; }
-    .eb-table td.eb-grow { height: 70px; font-size: 17px; }
+    .omr-titles-center h2 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.35; }
+    .omr-titles-center h3 { margin: 3px 0; font-size: 17px; font-weight: 900; }
+    .omr-titles-center p { margin: 2px 0; font-size: 14px; font-weight: bold; }
+    .omr-barcode-box { text-align: center; min-width: 195px; }
+    .omr-barcode-label { font-family: 'Courier New', monospace; font-size: 14px; font-weight: 900; letter-spacing: 1.5px; margin-top: 1px; }
 
-    .eb-barcode-center { text-align: center; margin: 16px 0 10px; }
-    .eb-code-val { font-family: 'Courier New', monospace; font-size: 19px; letter-spacing: 2px; font-weight: 900; margin-top: 2px; }
-
-    .eb-cut-wrap { display: flex; align-items: center; justify-content: center; margin: 10px 0 18px; }
-    .eb-cut-line { width: 76%; border-top: 2.5px dashed #000; }
-    .eb-cut-scissors { font-size: 18px; margin-left: 6px; font-weight: bold; }
-
-    .eb-student-rect {
-      border: 2.5px solid #000; padding: 16px 22px; margin: 0 10px 4px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px;
-      font-size: 18px; font-weight: bold; line-height: 1.8;
+    /* جدول مرآة الدرجات OMR */
+    .omr-mirror-wrap { border: 2px solid #000; padding: 2px; background: #fff; }
+    .omr-mirror-banner {
+      background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      border-bottom: 2px solid #000; text-align: center; font-size: 17px; font-weight: 900; padding: 4px 0;
+    }
+    .omr-table { width: 100%; border-collapse: collapse; margin: 0; text-align: center; font-size: 13px; }
+    .omr-table th, .omr-table td { border: 1.5px solid #000; padding: 3px 4px; font-weight: bold; background: #fff; }
+    .omr-table th {
+      background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      font-size: 13px; font-weight: 900; padding: 5px 3px;
+    }
+    .omr-bubbles-row {
+      display: flex; justify-content: center; align-items: center; gap: 6px; padding: 1px 0;
+    }
+    .omr-bubble {
+      display: inline-flex; justify-content: center; align-items: center;
+      width: 20px; height: 20px; border: 1.5px solid #000; border-radius: 50%;
+      font-size: 12px; font-weight: 900; line-height: 1; background: #fff;
+    }
+    .omr-warn-bar {
+      border: 1.5px solid #000; text-align: center; font-size: 12.5px; font-weight: 900; padding: 3px; margin-top: 4px;
     }
 
+    /* خط قطع الكنترول بالـ ✂ */
+    .omr-cut-line-wrap {
+      display: flex; align-items: center; justify-content: center; margin: 6px 0; font-size: 13px; font-weight: 900;
+    }
+    .omr-cut-dash { flex: 1; border-top: 2px dashed #000; margin: 0 6px; }
+
+    /* مستطيل بيانات الطالب الفارغ (تُملأ بمعرفة الطالب والملاحظين) */
+    .omr-student-box { border: 2px solid #000; padding: 2px; background: #fff; }
+    .omr-student-banner {
+      background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      border-bottom: 2px solid #000; text-align: center; font-size: 15px; font-weight: 900; padding: 3px 0;
+    }
+    .omr-student-body {
+      padding: 8px 14px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 14px; font-weight: 900; line-height: 1.85;
+    }
+
+    /* صفحات الأسئلة المقالية الداخلية */
     .eb-inner-hdr {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 2.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; font-size: 13px; font-weight: 900;
@@ -178,7 +206,6 @@
 
     <div class="code-alert" id="code-box">
       <div style="font-weight:bold; font-size:15px;">تم توليد وتنشيط الأكواد للطالب (<span id="issued-for"></span>):</div>
-      <!-- شريط الطباعة المجمعة (يظهر عند توليد المواد الست دفعة واحدة) -->
       <div class="bulk-print-bar" id="bulk-print-actions" style="display:none;">
         <button class="btn-sm" style="background:#1b2631; padding:9px 16px; font-size:13px;" onclick="printBulkCoversForStudent()">🖨️ طباعة أغلفة جميع المواد (PDF واحد)</button>
         <button class="btn-sm" style="background:#6d28d9; padding:9px 16px; font-size:13px;" onclick="printBulkEssaysForStudent()">📄 طباعة الأسئلة المقالية لجميع المواد (PDF واحد)</button>
@@ -608,7 +635,7 @@ function generateRandomCode() {
   return `${l1}${l2}-${nums}`;
 }
 
-/* توليد باركود مستطيل 1D Barcode قياسي (Code-39) يحمل البيانات السرية فقط: كود الامتحان + الرقم السري + كود المادة */
+/* توليد باركود مستطيلي Code-39 قياسي وقابل للمسح الضوئي بالكاميرا والماسح (مع منطقة أمان بيضاء Quiet Zone) */
 const CODE39_MAP = {
   '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
   '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
@@ -623,26 +650,27 @@ const CODE39_MAP = {
 function makeSecretBarcodeValue(item) {
   const shortSub = (OFFICIAL_SCHEDULES[item.subjectKey] && OFFICIAL_SCHEDULES[item.subjectKey].shortCode) || "EX";
   const sec = (item.secretNumber || "0000").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return `${item.code}-S${sec}-${shortSub}`;
+  return `${sec}-EX2027-${shortSub}`;
 }
 
-function makeBarcode1DSvg(text, height = 42, barUnit = 1.45) {
+function makeBarcode1DSvg(text, height = 46, barUnit = 1.7) {
   const clean = "*" + text.toUpperCase().replace(/[^A-Z0-9\-]/g, "") + "*";
-  let x = 6;
+  const quietZone = 14;
+  let x = quietZone;
   let bars = "";
   for (let i = 0; i < clean.length; i++) {
     const pattern = CODE39_MAP[clean[i]] || CODE39_MAP['-'];
     for (let j = 0; j < 9; j++) {
-      const w = (pattern[j] === 'w' ? 2.5 : 1) * barUnit;
+      const w = (pattern[j] === 'w' ? 2.6 : 1) * barUnit;
       if (j % 2 === 0) {
-        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`;
+        bars += `<rect x="${x.toFixed(1)}" y="3" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`;
       }
       x += w;
     }
     x += barUnit;
   }
-  const totalW = Math.ceil(x + 6);
-  return `<svg width="${totalW}" height="${height + 4}" viewBox="0 0 ${totalW} ${height + 4}" xmlns="${SVG_NS}"><rect width="${totalW}" height="${height + 4}" fill="#fff"/>${bars}</svg>`;
+  const totalW = Math.ceil(x + quietZone);
+  return `<svg width="${totalW}" height="${height + 6}" viewBox="0 0 ${totalW} ${height + 6}" xmlns="${SVG_NS}"><rect width="${totalW}" height="${height + 6}" fill="#fff"/>${bars}</svg>`;
 }
 
 function formatScheduleParts(startStr, endStr, subKey) {
@@ -714,12 +742,12 @@ async function resetEntireSystem() {
   await fetch(`${DB_URL}/certificates.json`, { method: "DELETE" });
   await fetch(`${DB_URL}/appeals.json`, { method: "DELETE" });
   await fetch(`${DB_URL}/schedule_overrides.json`, { method: "DELETE" });
+  await fetch(`${DB_URL}/secret_index.json`, { method: "DELETE" });
   document.getElementById("code-box").style.display = "none";
   if (currentSub && unlockedSubs[currentSub]) loadMonitor();
   alert("تم تصفير ومسح جميع البيانات من المنصات الأربع بنجاح!");
 }
 
-/* ترتيب التبويبات من اليمين إلى الشمال حسب ترتيب الجدول الرسمي */
 function renderTabs() {
   const wrap = document.getElementById("subject-tabs");
   wrap.innerHTML = "";
@@ -882,9 +910,16 @@ async function createAllCodesForStudent() {
         forceSubmit: false, questions: qList
       };
 
-      await fetch(`${DB_URL}/codes/${code}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-      });
+      const barcodeKey = makeSecretBarcodeValue(payload);
+      await Promise.all([
+        fetch(`${DB_URL}/codes/${code}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        }),
+        fetch(`${DB_URL}/secret_index/${barcodeKey}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, secretNumber: stSecret, subjectKey: subKey, subjectName: sub.name, studentName: stName, seatNumber: stSeat, schoolName: stSchool, committee: stComm })
+        })
+      ]);
 
       lastIssuedStudentCodes.push(code);
 
@@ -954,9 +989,16 @@ async function createSingleCodeForStudent() {
     forceSubmit: false, questions: qList
   };
 
-  await fetch(`${DB_URL}/codes/${code}.json`, {
-    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-  });
+  const barcodeKey = makeSecretBarcodeValue(payload);
+  await Promise.all([
+    fetch(`${DB_URL}/codes/${code}.json`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    }),
+    fetch(`${DB_URL}/secret_index/${barcodeKey}.json`, {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, secretNumber: stSecret, subjectKey: currentSub, subjectName: sub.name, studentName: stName, seatNumber: stSeat, schoolName: stSchool, committee: stComm })
+    })
+  ]);
 
   lastIssuedStudentCodes = [code];
   document.getElementById("bulk-print-actions").style.display = "none";
@@ -997,7 +1039,6 @@ async function applyTimeSettings() {
   SUBJECTS[currentSub].scheduledStart = startTime;
   SUBJECTS[currentSub].scheduledEnd = endTime;
 
-  /* تحديث الجدول الحي في موقع الطالب وإرسال تنبيه التغيير */
   await fetch(`${DB_URL}/schedule_overrides/${currentSub}.json`, {
     method: "PUT", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -1027,70 +1068,110 @@ async function applyTimeSettings() {
   alert(`تم حفظ الميعاد (${schedInfo.fullLabel}) ومزامنته مع جدول موقع الطالب بنجاح!`);
 }
 
-/* ==================== بناء صفحات الغلاف والأسئلة المقالية بشكل مستقل تماماً ==================== */
+/* ==================== بناء الغلاف الرسمي الجديد (OMR + خط القطع + بيانات فارغة للطالب) ==================== */
+function formatArabicMarksLabel(m) {
+  const val = Number(m);
+  if (val === 1) return "درجة واحدة";
+  if (val === 2) return "درجتان";
+  if (val >= 3 && val <= 10) return `${val} درجات`;
+  return `${val} درجة`;
+}
+
 function buildCoverPageHtml(item) {
   const sub = SUBJECTS[item.subjectKey];
   const essayQs = sub.questions.filter(q => q.type === "essay");
-  const activeDur = (currentSub === item.subjectKey && document.getElementById("cfg-duration"))
-    ? (parseInt(document.getElementById("cfg-duration").value) || item.duration)
-    : item.duration;
-
-  let thCols = `<th style="width:18%;">السؤال</th>`;
-  let tdMarks = `<td class="eb-grow">الدرجة<br>العظمى</td>`;
-  let tdGrader = `<td class="eb-grow">درجة<br>المصحح</td>`;
-  let tdRev = `<td class="eb-grow">درجة المراجع</td>`;
-  let totalEssayMarks = 0;
-
-  essayQs.forEach(q => {
-    totalEssayMarks += Number(q.marks);
-    thCols += `<th>س${q.id}</th>`;
-    tdMarks += `<td class="eb-grow" style="font-size:20px;">${q.marks}</td>`;
-    tdGrader += `<td class="eb-grow"></td>`;
-    tdRev += `<td class="eb-grow"></td>`;
-  });
-
-  thCols += `<th style="width:15%;">المجموع</th>`;
-  tdMarks += `<td class="eb-grow" style="font-size:20px;">${totalEssayMarks}</td>`;
-  tdGrader += `<td class="eb-grow"></td>`;
-  tdRev += `<td class="eb-grow"></td>`;
-
   const secretBarcodeText = makeSecretBarcodeValue(item);
-  const coverBarcode = makeBarcode1DSvg(secretBarcodeText, 44, 1.45);
+  const coverBarcode = makeBarcode1DSvg(secretBarcodeText, 46, 1.55);
+
+  let rowsHtml = "";
+  essayQs.forEach(q => {
+    const maxM = Math.ceil(Number(q.marks));
+    let bubbles = "";
+    for (let d = 0; d <= maxM; d++) {
+      bubbles += `<span class="omr-bubble">${d}</span>`;
+    }
+    rowsHtml += `
+      <tr>
+        <td style="font-weight:900; font-size:14px;">س${q.id}</td>
+        <td><div class="omr-bubbles-row">${bubbles}</div></td>
+        <td>${formatArabicMarksLabel(q.marks)}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+    `;
+  });
 
   return `
     <div class="eb-sheet">
       <div>
-        <div class="eb-gov-hdr">
-          <div>وزارة التربية والتعليم<br>محافظة الاسكندرية<br>إدارة الامتحانات الإلكترونية</div>
-          <div>الفصل الدراسي الاول<br>الصف الاول الثانوي<br>الزمن : ${activeDur} دقيقة</div>
+        <div class="omr-top-header">
+          <div class="omr-titles-center">
+            <h2>جمهورية مصر العربية<br>وزارة التربية والتعليم والتعليم الفني</h2>
+            <h3>كراسة إجابة الأسئلة المقالية - الصف الأول الثانوي ( العام - البكالوريا )</h3>
+            <p>العام الدراسي: ٢٠٢٦ - ٢٠٢٧<br>الدور الأول - المادة: ${item.subjectName}</p>
+          </div>
+          <div class="omr-barcode-box">
+            ${coverBarcode}
+            <div class="omr-barcode-label" dir="ltr">${secretBarcodeText}</div>
+          </div>
         </div>
-        <div class="eb-title">كراسة إجابة الأسئلة المقالية — مادة: ${item.subjectName}</div>
-        <table class="eb-table">
-          <thead><tr>${thCols}</tr></thead>
-          <tbody>
-            <tr>${tdMarks}</tr>
-            <tr>${tdGrader}</tr>
-            <tr>${tdRev}</tr>
-          </tbody>
-        </table>
+
+        <div class="omr-mirror-wrap">
+          <div class="omr-mirror-banner">مرآة الدرجات (خاصة بلجنة التصحيح والكنترول)</div>
+          <table class="omr-table">
+            <thead>
+              <tr>
+                <th style="width:11%;">السؤال</th>
+                <th style="width:27%;">تظليل الدرجة (OMR)</th>
+                <th style="width:15%;">درجة السؤال</th>
+                <th style="width:15%;">الدرجة بالأرقام</th>
+                <th style="width:17%;">الدرجة بالحروف</th>
+                <th style="width:15%;">توقيع المصحح</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr style="height:44px;">
+                <td style="font-size:12px; font-weight:900;">الرقم السري:<br>..............</td>
+                <td style="font-size:16px; font-weight:900;">المجموع الكلي</td>
+                <td></td>
+                <td></td>
+                <td style="font-size:12px; vertical-align:top; padding-top:4px;">توقيع رئيس الحجرة</td>
+                <td style="font-size:12px; vertical-align:top; padding-top:4px;">توقيع مراجع الكنترول</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="omr-warn-bar">تنبيه: يحظر الكتابة أو التظليل في هذا الجزء الخاص بالكنترول</div>
       </div>
 
       <div>
-        <div class="eb-barcode-center">
-          ${coverBarcode}
-          <div class="eb-code-val" dir="ltr">${secretBarcodeText}</div>
+        <div class="omr-cut-line-wrap">
+          <span>✂</span>
+          <div class="omr-cut-dash"></div>
+          <span>خط قطع الكنترول (يفصل عند التصحيح)</span>
+          <div class="omr-cut-dash"></div>
+          <span>✂</span>
         </div>
 
-        <div class="eb-cut-wrap">
-          <div class="eb-cut-line"></div>
-          <span class="eb-cut-scissors">✂</span>
-        </div>
-
-        <div class="eb-student-rect">
-          <div>الاسم : &nbsp; ${item.studentName}</div>
-          <div>رقم الجلوس : &nbsp; ${item.seatNumber}</div>
-          <div>المدرسة : &nbsp; ${item.schoolName || "-"}</div>
-          <div>المادة : &nbsp; ${item.subjectName}</div>
+        <div class="omr-student-box">
+          <div class="omr-student-banner">بيانات الطالب (تُملأ بمعرفة الطالب والملاحظين)</div>
+          <div class="omr-student-body">
+            <div style="flex:1.4;">
+              <div>الاسم: ...............................................................</div>
+              <div>رقم الجلوس: ......................................................</div>
+              <div>المادة: <strong>${item.subjectName}</strong></div>
+              <div>المدرسة: ............................................................</div>
+              <div>اللجنة: ..............................................................</div>
+              <div>توقيع الطالب: ....................................................</div>
+            </div>
+            <div style="flex:1; text-align:left; padding-bottom:4px;">
+              <div>توقيع الملاحظين: ١- ...............................</div>
+              <div>٢- ...............................</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1101,7 +1182,7 @@ function buildEssayQuestionsPagesHtml(item) {
   const sub = SUBJECTS[item.subjectKey];
   const essayQs = sub.questions.filter(q => q.type === "essay");
   const secretBarcodeText = makeSecretBarcodeValue(item);
-  const innerBarcode = makeBarcode1DSvg(secretBarcodeText, 24, 1.15);
+  const innerBarcode = makeBarcode1DSvg(secretBarcodeText, 30, 1.35);
 
   let normalEssays = essayQs;
   let taabirQ = null;
@@ -1115,7 +1196,6 @@ function buildEssayQuestionsPagesHtml(item) {
     englishEssayQ = essayQs.find(q => q.id === 28);
   }
 
-  /* تجميع كل صفحات الأسئلة أولاً لحساب العدد الكلي لصفحات المادة بدقة */
   const rawPageBodies = [];
 
   for (let i = 0; i < normalEssays.length; i += 3) {
@@ -1176,7 +1256,7 @@ function buildEssayQuestionsPagesHtml(item) {
       <div class="eb-sheet">
         <div>
           <div class="eb-inner-hdr">
-            <div>${innerBarcode}<div style="font-size:11px; font-family:monospace;" dir="ltr">${secretBarcodeText}</div></div>
+            <div style="text-align:center;">${innerBarcode}<div style="font-size:12px; font-weight:900; font-family:monospace;" dir="ltr">${secretBarcodeText}</div></div>
             <div class="eb-page-tag">مادة: ${item.subjectName} — صفحة ${pIdx + 1} من ${totalSubPages}</div>
           </div>
           ${instBanner}
@@ -1194,7 +1274,6 @@ function buildEssayQuestionsPagesHtml(item) {
   return pagesHtml;
 }
 
-/* طباعة غلاف مادة واحدة فقط */
 async function printSingleCover(code) {
   const res = await fetch(`${DB_URL}/codes/${code}.json`);
   const item = await res.json();
@@ -1203,7 +1282,6 @@ async function printSingleCover(code) {
   window.print();
 }
 
-/* طباعة الأسئلة المقالية لمادة واحدة فقط */
 async function printSingleEssay(code) {
   const res = await fetch(`${DB_URL}/codes/${code}.json`);
   const item = await res.json();
@@ -1212,7 +1290,6 @@ async function printSingleEssay(code) {
   window.print();
 }
 
-/* طباعة أغلفة جميع المواد الست للطالب في ملف PDF واحد */
 async function printBulkCoversForStudent() {
   if (!lastIssuedStudentCodes || lastIssuedStudentCodes.length === 0) return;
   let html = "";
@@ -1225,7 +1302,6 @@ async function printBulkCoversForStudent() {
   window.print();
 }
 
-/* طباعة الأسئلة المقالية لجميع المواد الست للطالب في ملف PDF واحد */
 async function printBulkEssaysForStudent() {
   if (!lastIssuedStudentCodes || lastIssuedStudentCodes.length === 0) return;
   let html = "";
