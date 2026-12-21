@@ -61,7 +61,7 @@
   .btn-mic.recording { background: #2f855a; animation: pulseMic 1s infinite; }
   @keyframes pulseMic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
-  /* تنسيقات الطباعة الرسمية المطابقة للغلاف الجديد (OMR + خط القطع + الباركود القابل للمسح) */
+  /* تنسيقات الطباعة الرسمية المطابقة للغلاف المعدّل */
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
@@ -90,10 +90,10 @@
     .omr-titles-center h2 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.35; }
     .omr-titles-center h3 { margin: 3px 0; font-size: 17px; font-weight: 900; }
     .omr-titles-center p { margin: 2px 0; font-size: 14px; font-weight: bold; }
-    .omr-barcode-box { text-align: center; min-width: 195px; }
-    .omr-barcode-label { font-family: 'Courier New', monospace; font-size: 14px; font-weight: 900; letter-spacing: 1.5px; margin-top: 1px; }
+    .omr-barcode-box { text-align: center; min-width: 155px; }
+    .omr-barcode-label { font-family: 'Courier New', monospace; font-size: 12px; font-weight: 900; letter-spacing: 1.2px; margin-top: 1px; }
 
-    /* جدول مرآة الدرجات OMR */
+    /* جدول مرآة الدرجات OMR (6 دوائر منتظمة 0 إلى 5) */
     .omr-mirror-wrap { border: 2px solid #000; padding: 2px; background: #fff; }
     .omr-mirror-banner {
       background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -106,7 +106,7 @@
       font-size: 13px; font-weight: 900; padding: 5px 3px;
     }
     .omr-bubbles-row {
-      display: flex; justify-content: center; align-items: center; gap: 6px; padding: 1px 0;
+      display: grid; grid-template-columns: repeat(6, 20px); justify-content: center; align-items: center; gap: 6px; padding: 1px 0;
     }
     .omr-bubble {
       display: inline-flex; justify-content: center; align-items: center;
@@ -635,7 +635,7 @@ function generateRandomCode() {
   return `${l1}${l2}-${nums}`;
 }
 
-/* توليد باركود مستطيلي Code-39 قياسي وقابل للمسح الضوئي بالكاميرا والماسح (مع منطقة أمان بيضاء Quiet Zone) */
+/* توليد باركود مستطيلي Code-39 قياسي مصغر وقابل للمسح الضوئي (يحمل كود الامتحان + أول حرفين من المادة) */
 const CODE39_MAP = {
   '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
   '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
@@ -649,28 +649,28 @@ const CODE39_MAP = {
 
 function makeSecretBarcodeValue(item) {
   const shortSub = (OFFICIAL_SCHEDULES[item.subjectKey] && OFFICIAL_SCHEDULES[item.subjectKey].shortCode) || "EX";
-  const sec = (item.secretNumber || "0000").toString().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return `${sec}-EX2027-${shortSub}`;
+  const examCode = (item.code || "XX-000000").toString().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+  return `${examCode}-${shortSub}`;
 }
 
-function makeBarcode1DSvg(text, height = 46, barUnit = 1.7) {
+function makeBarcode1DSvg(text, height = 34, barUnit = 1.2) {
   const clean = "*" + text.toUpperCase().replace(/[^A-Z0-9\-]/g, "") + "*";
-  const quietZone = 14;
+  const quietZone = 10;
   let x = quietZone;
   let bars = "";
   for (let i = 0; i < clean.length; i++) {
     const pattern = CODE39_MAP[clean[i]] || CODE39_MAP['-'];
     for (let j = 0; j < 9; j++) {
-      const w = (pattern[j] === 'w' ? 2.6 : 1) * barUnit;
+      const w = (pattern[j] === 'w' ? 2.5 : 1) * barUnit;
       if (j % 2 === 0) {
-        bars += `<rect x="${x.toFixed(1)}" y="3" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`;
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${height}" fill="#000"/>`;
       }
       x += w;
     }
     x += barUnit;
   }
   const totalW = Math.ceil(x + quietZone);
-  return `<svg width="${totalW}" height="${height + 6}" viewBox="0 0 ${totalW} ${height + 6}" xmlns="${SVG_NS}"><rect width="${totalW}" height="${height + 6}" fill="#fff"/>${bars}</svg>`;
+  return `<svg width="${totalW}" height="${height + 4}" viewBox="0 0 ${totalW} ${height + 4}" xmlns="${SVG_NS}"><rect width="${totalW}" height="${height + 4}" fill="#fff"/>${bars}</svg>`;
 }
 
 function formatScheduleParts(startStr, endStr, subKey) {
@@ -1068,7 +1068,7 @@ async function applyTimeSettings() {
   alert(`تم حفظ الميعاد (${schedInfo.fullLabel}) ومزامنته مع جدول موقع الطالب بنجاح!`);
 }
 
-/* ==================== بناء الغلاف الرسمي الجديد (OMR + خط القطع + بيانات فارغة للطالب) ==================== */
+/* ==================== بناء الغلاف الرسمي المعدّل (6 دوائر منتظمة 0 إلى 5 + باركود مصغر بكود الامتحان وأول حرفين) ==================== */
 function formatArabicMarksLabel(m) {
   const val = Number(m);
   if (val === 1) return "درجة واحدة";
@@ -1081,13 +1081,12 @@ function buildCoverPageHtml(item) {
   const sub = SUBJECTS[item.subjectKey];
   const essayQs = sub.questions.filter(q => q.type === "essay");
   const secretBarcodeText = makeSecretBarcodeValue(item);
-  const coverBarcode = makeBarcode1DSvg(secretBarcodeText, 46, 1.55);
+  const coverBarcode = makeBarcode1DSvg(secretBarcodeText, 34, 1.2);
 
   let rowsHtml = "";
   essayQs.forEach(q => {
-    const maxM = Math.ceil(Number(q.marks));
     let bubbles = "";
-    for (let d = 0; d <= maxM; d++) {
+    for (let d = 0; d <= 5; d++) {
       bubbles += `<span class="omr-bubble">${d}</span>`;
     }
     rowsHtml += `
@@ -1182,7 +1181,7 @@ function buildEssayQuestionsPagesHtml(item) {
   const sub = SUBJECTS[item.subjectKey];
   const essayQs = sub.questions.filter(q => q.type === "essay");
   const secretBarcodeText = makeSecretBarcodeValue(item);
-  const innerBarcode = makeBarcode1DSvg(secretBarcodeText, 30, 1.35);
+  const innerBarcode = makeBarcode1DSvg(secretBarcodeText, 24, 1.1);
 
   let normalEssays = essayQs;
   let taabirQ = null;
@@ -1256,7 +1255,7 @@ function buildEssayQuestionsPagesHtml(item) {
       <div class="eb-sheet">
         <div>
           <div class="eb-inner-hdr">
-            <div style="text-align:center;">${innerBarcode}<div style="font-size:12px; font-weight:900; font-family:monospace;" dir="ltr">${secretBarcodeText}</div></div>
+            <div style="text-align:center;">${innerBarcode}<div style="font-size:11px; font-weight:900; font-family:monospace;" dir="ltr">${secretBarcodeText}</div></div>
             <div class="eb-page-tag">مادة: ${item.subjectName} — صفحة ${pIdx + 1} من ${totalSubPages}</div>
           </div>
           ${instBanner}
