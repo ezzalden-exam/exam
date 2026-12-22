@@ -66,7 +66,7 @@
   .cam-viewport { position: relative; width: 100%; max-width: 500px; margin: 10px auto; background: #000; border-radius: 8px; overflow: hidden; border: 3px solid #1b2631; }
   .cam-viewport video { width: 100%; display: block; max-height: 340px; object-fit: cover; }
   .cam-guide-rect { position: absolute; inset: 20% 8%; border: 3px dashed #22c55e; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.42); pointer-events: none; }
-  .cam-guide-rect.omr-mode { inset: 8% 6%; border-color: #f59e0b; }
+  .cam-guide-rect.omr-mode { inset: 6% 4%; border-color: #f59e0b; }
   .omr-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin: 12px 0; max-height: 290px; overflow-y: auto; padding: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
   .omr-q-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 5px; padding: 8px; text-align: center; }
   .omr-q-card.warn-card { border-color: #dc2626; background: #fef2f2; }
@@ -373,7 +373,7 @@
 
     <div id="omr-step-capture">
       <p style="font-size:13px; color:#444; margin:8px 0; text-align:center;">
-        صوّر جدول <strong>(مرآة الدرجات)</strong> المظلل بالكاميرا أو ارفع صورته من استوديو الهاتف:
+        ضع <strong>البرواز الأسود الخارجي لجدول مرآة الدرجات</strong> داخل الإطار البرتقالي وصوّره أو ارفع صورته من الاستوديو:
       </p>
       <div class="cam-viewport">
         <video id="omr-video" autoplay playsinline muted></video>
@@ -1106,7 +1106,7 @@ function recalc(code) {
   document.getElementById(`sum-${code}`).innerText = sum;
 }
 
-/* ==================== تصوير مرآة الدرجات OMR أو رفعها من الاستوديو + شاشة التأكيد ==================== */
+/* ==================== محرك قراءة مرآة الدرجات OMR الذكي (يكتشف البرواز الأسود ويقرأ الدوائر 0 إلى 5) ==================== */
 async function openOmrCameraForPaper(code) {
   activeOmrPaperCode = code;
   document.getElementById("omr-step-capture").style.display = "block";
@@ -1170,6 +1170,56 @@ function uploadOmrFromGallery(event) {
   event.target.value = "";
 }
 
+function detectMirrorTableBounds(ctx, w, h) {
+  const img = ctx.getImageData(0, 0, w, h).data;
+  const isDark = (x, y) => {
+    const i = (y * w + x) * 4;
+    return (0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2]) < 115;
+  };
+
+  let topY = Math.floor(h * 0.05);
+  let botY = Math.floor(h * 0.95);
+  let leftX = Math.floor(w * 0.05);
+  let rightX = Math.floor(w * 0.95);
+
+  for (let y = Math.floor(h * 0.04); y < Math.floor(h * 0.45); y++) {
+    let darkCount = 0;
+    for (let x = Math.floor(w * 0.15); x < Math.floor(w * 0.85); x += 2) {
+      if (isDark(x, y)) darkCount++;
+    }
+    if (darkCount > (w * 0.7 * 0.5) * 0.65) { topY = y; break; }
+  }
+
+  for (let y = Math.floor(h * 0.96); y > Math.floor(h * 0.55); y--) {
+    let darkCount = 0;
+    for (let x = Math.floor(w * 0.15); x < Math.floor(w * 0.85); x += 2) {
+      if (isDark(x, y)) darkCount++;
+    }
+    if (darkCount > (w * 0.7 * 0.5) * 0.65) { botY = y; break; }
+  }
+
+  for (let x = Math.floor(w * 0.03); x < Math.floor(w * 0.35); x++) {
+    let darkCount = 0;
+    for (let y = topY; y < botY; y += 2) {
+      if (isDark(x, y)) darkCount++;
+    }
+    if (darkCount > ((botY - topY) * 0.5) * 0.65) { leftX = x; break; }
+  }
+
+  for (let x = Math.floor(w * 0.97); x > Math.floor(w * 0.65); x--) {
+    let darkCount = 0;
+    for (let y = topY; y < botY; y += 2) {
+      if (isDark(x, y)) darkCount++;
+    }
+    if (darkCount > ((botY - topY) * 0.5) * 0.65) { rightX = x; break; }
+  }
+
+  if (botY - topY < h * 0.25) { topY = Math.floor(h * 0.06); botY = Math.floor(h * 0.94); }
+  if (rightX - leftX < w * 0.4) { leftX = Math.floor(w * 0.05); rightX = Math.floor(w * 0.95); }
+
+  return { topY, botY, leftX, rightX };
+}
+
 function processOmrImageCanvas(canvas) {
   const paper = loadedPapers[activeOmrPaperCode];
   if (!paper) return;
@@ -1187,42 +1237,51 @@ function processOmrImageCanvas(canvas) {
   const ctx = canvas.getContext("2d");
   const w = canvas.width;
   const h = canvas.height;
+  const bounds = detectMirrorTableBounds(ctx, w, h);
 
-  const roiX1 = Math.floor(w * 0.56);
-  const roiX2 = Math.floor(w * 0.87);
-  const roiY1 = Math.floor(h * 0.16);
-  const roiY2 = Math.floor(h * 0.86);
-  const roiW = Math.max(10, roiX2 - roiX1);
-  const roiH = Math.max(10, roiY2 - roiY1);
+  const tableW = bounds.rightX - bounds.leftX;
+  const tableH = bounds.botY - bounds.topY;
 
-  const rowH = roiH / essayEntries.length;
+  const omrRightX = bounds.rightX - tableW * 0.115;
+  const omrLeftX = bounds.rightX - tableW * 0.375;
+  const omrColW = Math.max(12, omrRightX - omrLeftX);
+
+  const rowsStartY = bounds.topY + tableH * 0.21;
+  const rowsEndY = bounds.botY - tableH * 0.12;
+  const rowsAreaH = Math.max(12, rowsEndY - rowsStartY);
+
+  const rowH = rowsAreaH / essayEntries.length;
   const bubbleCount = 6;
-  const cellW = roiW / bubbleCount;
+  const cellW = omrColW / bubbleCount;
 
   detectedOmrList = essayEntries.map((entry, rIdx) => {
-    const maxM = Number(entry.item.maxMarks || 1);
-    const yTop = Math.floor(roiY1 + rIdx * rowH + rowH * 0.22);
-    const yBot = Math.floor(roiY1 + (rIdx + 1) * rowH - rowH * 0.22);
+    const maxM = Number(entry.item.maxMarks || 5);
+    const yTop = Math.floor(rowsStartY + rIdx * rowH + rowH * 0.24);
+    const yBot = Math.floor(rowsStartY + (rIdx + 1) * rowH - rowH * 0.24);
 
     const scores = [];
     for (let b = 0; b < bubbleCount; b++) {
-      const colFromLeft = (bubbleCount - 1) - b;
-      const xLeft = Math.floor(roiX1 + colFromLeft * cellW + cellW * 0.22);
-      const xRight = Math.floor(roiX1 + (colFromLeft + 1) * cellW - cellW * 0.22);
+      const xRight = Math.floor(omrRightX - b * cellW - cellW * 0.22);
+      const xLeft = Math.floor(omrRightX - (b + 1) * cellW + cellW * 0.22);
 
       let dark = 0, total = 0;
-      const data = ctx.getImageData(xLeft, yTop, Math.max(1, xRight - xLeft), Math.max(1, yBot - yTop)).data;
+      const sampleW = Math.max(1, xRight - xLeft);
+      const sampleH = Math.max(1, yBot - yTop);
+      const data = ctx.getImageData(xLeft, yTop, sampleW, sampleH).data;
       for (let i = 0; i < data.length; i += 4) {
         const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        if (lum < 135) dark++;
+        if (lum < 145) dark++;
         total++;
       }
       scores.push({ grade: b, ratio: total > 0 ? dark / total : 0 });
     }
 
     const sorted = [...scores].sort((a, b) => b.ratio - a.ratio);
-    const isClear = sorted[0].ratio > 0.26 && (sorted[0].ratio - (sorted[1] ? sorted[1].ratio : 0)) > 0.06;
-    const chosen = isClear ? Math.min(maxM, sorted[0].grade) : 0;
+    const best = sorted[0];
+    const second = sorted[1] || { ratio: 0 };
+
+    const isClear = best.ratio > 0.22 && (best.ratio - second.ratio) > 0.045;
+    const chosen = isClear ? Math.min(maxM, best.grade) : 0;
 
     return {
       idx: entry.idx,
