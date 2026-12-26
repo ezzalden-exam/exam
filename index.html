@@ -493,21 +493,33 @@ let isFirstScheduleSync = true;
 
 /* مزامنة الوقت العالمي الحقيقي من السيرفر لتجاهل أي تغيير في ساعة أو تاريخ التابلت */
 async function syncWorldTime() {
-  try {
-    const t0 = Date.now();
-    const res = await fetch(`${DB_URL}/.info/serverTimeOffset.json`);
-    const offset = await res.json();
-    if (typeof offset === "number") {
-      serverTimeOffsetMs = offset;
-      return;
-    }
-    const headerDate = res.headers.get("Date");
-    if (headerDate) {
-      const srvMs = new Date(headerDate).getTime();
+  const sources = [
+    () => fetch(`${DB_URL}/.info/serverTimeOffset.json`, { cache: "no-store" }),
+    () => fetch("http://worldtimeapi.org", { cache: "no-store" }),
+    () => fetch(window.location.href, { method: "HEAD", cache: "no-store" })
+  ];
+  for (const getSrc of sources) {
+    try {
+      const t0 = Date.now();
+      const res = await getSrc();
       const t1 = Date.now();
-      serverTimeOffsetMs = (srvMs + Math.floor((t1 - t0) / 2)) - t1;
-    }
-  } catch (e) {}
+      const rtt = Math.floor((t1 - t0) / 2);
+
+      if (res.url && res.url.includes("serverTimeOffset")) {
+        const offset = await res.json();
+        if (typeof offset === "number") { serverTimeOffsetMs = offset; return; }
+      }
+      if (res.url && res.url.includes("worldtimeapi")) {
+        const j = await res.json();
+        if (j && j.unixtime) { serverTimeOffsetMs = (j.unixtime * 1000 + rtt) - t1; return; }
+      }
+      const headerDate = res.headers.get("Date");
+      if (headerDate) {
+        const srvMs = new Date(headerDate).getTime();
+        if (!isNaN(srvMs)) { serverTimeOffsetMs = (srvMs + rtt) - t1; return; }
+      }
+    } catch (e) {}
+  }
 }
 
 function getRealWorldNowMs() {
