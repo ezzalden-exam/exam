@@ -61,7 +61,7 @@
   .btn-mic.recording { background: #2f855a; animation: pulseMic 1s infinite; }
   @keyframes pulseMic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
-  /* تنسيقات الطباعة الرسمية المطابقة للغلاف المعدّل */
+  /* تنسيقات الطباعة الرسمية المطابقة للغلاف المعدل */
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
@@ -93,7 +93,7 @@
     .omr-barcode-box { text-align: center; min-width: 155px; }
     .omr-barcode-label { font-family: 'Courier New', monospace; font-size: 12px; font-weight: 900; letter-spacing: 1.2px; margin-top: 1px; }
 
-    /* جدول مرآة الدرجات OMR (6 دوائر منتظمة 0 إلى 5) */
+    /* جدول مرآة الدرجات (6 دوائر منتظمة 0 إلى 5) */
     .omr-mirror-wrap { border: 2px solid #000; padding: 2px; background: #fff; }
     .omr-mirror-banner {
       background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -123,7 +123,7 @@
     }
     .omr-cut-dash { flex: 1; border-top: 2px dashed #000; margin: 0 6px; }
 
-    /* مستطيل بيانات الطالب الفارغ (تُملأ بمعرفة الطالب والملاحظين) */
+    /* مستطيل بيانات الطالب الفارغ (يُملأ بمعرفة الطالب والملاحظين) */
     .omr-student-box { border: 2px solid #000; padding: 2px; background: #fff; }
     .omr-student-banner {
       background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -259,7 +259,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h4 style="margin:0;">سجل المراقبة الحية للمادة</h4>
         <div>
-          <button class="btn-sm" style="background:#0284c7;" onclick="loadMonitor()">تحديث</button>
+          <button class="btn-sm" style="background:#0284c7;" onclick="loadMonitor()">🔄 تحديث</button>
           <button class="btn-sm" style="background:#dc2626;" onclick="clearMonitor()">مسح المادة</button>
         </div>
       </div>
@@ -290,7 +290,7 @@
         <div class="grid-4">
           <select id="nq-type" class="field">
             <option value="mcq">اختيار من متعدد (إجابة واحدة)</option>
-            <option value="mrq">اختيار متعدد (إجابتان من 5)</option>
+            <option value="mrq">اختيار متعدد (إجابتان من ٥)</option>
             <option value="essay">سؤال مقالي (كراسة ورقية)</option>
           </select>
           <input type="number" id="nq-marks" class="field" placeholder="الدرجة" value="1" step="0.5">
@@ -298,7 +298,7 @@
         </div>
         <textarea id="nq-passage" class="field" rows="2" placeholder="النص أو القطعة أو الأبيات كاملة (اختياري)" style="margin-bottom:8px;"></textarea>
         <input type="text" id="nq-q" class="field" placeholder="نص السؤال" style="margin-bottom:8px;">
-        <input type="text" id="nq-opts" class="field" placeholder="الاختيارات مفصولة بفاصلة (مثال: أ , ب , ج , د)" style="margin-bottom:8px;">
+        <input type="text" id="nq-opts" class="field" placeholder="الاختيارات مفصولة بفاصلة (مثال: أ ، ب ، ج ، د)" style="margin-bottom:8px;">
         <input type="text" id="nq-ans" class="field" placeholder="الإجابة الصحيحة" style="margin-bottom:8px;">
         <button class="btn-green" style="width:100%;" onclick="saveNewQuestion()">حفظ السؤال في المادة</button>
       </div>
@@ -322,7 +322,7 @@
     <div class="device-bar">
       <span>🔋 البطارية: <span id="lm-batt">--%</span></span>
       <span>🌐 الشبكة: <span id="lm-net">متصل</span></span>
-      <span>🖥️ وضع ملء الشاشة: <span id="lm-fs">-</span></span>
+      <span>📱 وضع ملء الشاشة: <span id="lm-fs">-</span></span>
       <span>✅ صح: <span id="lm-ok-cnt" style="color:#16a34a;">0</span></span>
       <span>❌ خطأ: <span id="lm-no-cnt" style="color:#dc2636;">0</span></span>
       <span>⏳ متروك: <span id="lm-un-cnt" style="color:#475569;">0</span></span>
@@ -349,7 +349,7 @@
 
       <div style="display:flex; gap:4px; align-items:center; background:#e0f2fe; padding:3px 6px; border-radius:4px; border:1px solid #0284c7;">
         <input type="number" id="live-add-mins" value="5" min="1" max="120" style="width:48px; padding:4px; border:1px solid #0284c7; border-radius:4px; text-align:center; font-weight:bold;">
-        <button class="btn-sm" style="background:#16a34a;" onclick="addLiveTimeNow()">⏱️+ وقت إضافي الآن</button>
+        <button class="btn-sm" style="background:#16a34a;" onclick="addLiveTimeNow()">+ وقت إضافي الآن</button>
       </div>
 
       <div style="display:flex; gap:4px; align-items:center; margin-right:auto;">
@@ -362,11 +362,11 @@
       <div>
         <div class="mic-box">
           <div style="font-size:12px; font-weight:bold; color:#9b2c2c; margin-bottom:5px;">🎙️ رسالة صوتية فورية (ريكورد):</div>
-          <button id="rec-btn" class="btn-mic" onclick="toggleVoiceRecord()">اضغط لبدء تسجيل الريكورد</button>
+          <button id="rec-btn" class="btn-mic" onclick="toggleVoiceRecord()">🎙️ اضغط لبدء تسجيل الريكورد</button>
           <div id="rec-status" style="font-size:11px; color:#555; margin-top:4px;">اضغط للتسجيل ثم للإرسال الفوري</div>
         </div>
         <div style="display:flex; gap:4px; margin-bottom:6px;">
-          <input type="text" id="lm-warn-text" class="field" placeholder="🔊 تحذير نصي ناطق...">
+          <input type="text" id="lm-warn-text" class="field" placeholder="📢 تحذير نصي ناطق...">
           <button class="btn-sm" style="background:#c62828;" onclick="sendVoiceWarning()">إرسال</button>
         </div>
         <div style="display:flex; gap:4px;">
@@ -399,24 +399,49 @@
 const DB_URL = ["https://", "swift-exam-ef154-default-rtdb", ".firebaseio.com"].join("");
 const SVG_NS = ["http://", "www.w3.org", "/2000/svg"].join("");
 
+/* مزامنة الوقت العالمي الحقيقي من السيرفر لتجاهل أي تغيير في ساعة أو تاريخ الجهاز */
+let serverTimeOffsetMs = 0;
+async function syncWorldTime() {
+  try {
+    const t0 = Date.now();
+    const res = await fetch(`${DB_URL}/.info/serverTimeOffset.json`);
+    const offset = await res.json();
+    if (typeof offset === "number") {
+      serverTimeOffsetMs = offset;
+      return;
+    }
+    const headerDate = res.headers.get("Date");
+    if (headerDate) {
+      const srvMs = new Date(headerDate).getTime();
+      const t1 = Date.now();
+      serverTimeOffsetMs = (srvMs + Math.floor((t1 - t0) / 2)) - t1;
+    }
+  } catch (e) {}
+}
+function getRealWorldNowMs() {
+  return Date.now() + serverTimeOffsetMs;
+}
+syncWorldTime();
+setInterval(syncWorldTime, 15000);
+
 function makeSvg(w, h, inner) {
   return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="${SVG_NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fff"/>${inner}</svg>`);
 }
 
-const SVG_Q12 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">ج</text><text x="73" y="82" font-size="14" font-weight="bold">د</text><text x="158" y="82" font-size="14" font-weight="bold">هـ</text><text x="86" y="50" font-size="12" fill="#0284c7">٤ سم</text><text x="48" y="130" font-size="12" fill="#0284c7">٦ سم</text><text x="148" y="50" font-size="12" fill="#0284c7">٦ سم</text><text x="182" y="130" font-size="13" font-weight="bold" fill="#c53030">؟</text>`);
-const SVG_Q13 = makeSvg(260, 170, `<polygon points="90,25 30,145 230,145" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="90" y1="25" x2="90" y2="145" stroke="#c53030" stroke-width="2" stroke-dasharray="4"/><rect x="90" y="133" width="12" height="12" fill="none" stroke="#1b2631" stroke-width="1.5"/><text x="90" y="18" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="20" y="150" font-size="14" font-weight="bold">ب</text><text x="235" y="150" font-size="14" font-weight="bold">ج</text><text x="90" y="162" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="60" y="160" font-size="12" fill="#0284c7">٤ سم</text><text x="160" y="160" font-size="12" fill="#0284c7">٩ سم</text><text x="102" y="95" font-size="13" fill="#c53030" font-weight="bold">؟</text>`);
-const SVG_Q14 = makeSvg(260, 170, `<circle cx="170" cy="85" r="55" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="30" y1="130" x2="155" y2="32" stroke="#c53030" stroke-width="2.5"/><line x1="30" y1="130" x2="225" y2="105" stroke="#0284c7" stroke-width="2.5"/><text x="18" y="135" font-size="14" font-weight="bold">و</text><text x="155" y="24" font-size="14" font-weight="bold">هـ</text><text x="115" y="134" font-size="14" font-weight="bold">أ</text><text x="230" y="108" font-size="14" font-weight="bold">ب</text><text x="80" y="72" font-size="13" fill="#c53030" font-weight="bold">؟</text><text x="72" y="116" font-size="12" fill="#0284c7">٤ سم</text><text x="165" y="106" font-size="12" fill="#0284c7">٥ سم</text>`);
-const SVG_Q20 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">ج</text><text x="71" y="82" font-size="14" font-weight="bold">س</text><text x="158" y="82" font-size="14" font-weight="bold">ص</text><text x="86" y="50" font-size="12" fill="#0284c7">٤ سم</text><text x="48" y="130" font-size="12" fill="#0284c7">٦ سم</text><text x="148" y="50" font-size="12" fill="#0284c7">٨ سم</text>`);
-const SVG_Q21 = makeSvg(240, 190, `<polygon points="110,20 40,165 200,165" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="110" y1="20" x2="108" y2="165" stroke="#c53030" stroke-width="2.5"/><path d="M97,45 A25,25 0 0,0 109,47" fill="none" stroke="#c53030" stroke-width="1.5"/><path d="M109,47 A25,25 0 0,0 123,43" fill="none" stroke="#c53030" stroke-width="1.5"/><text x="110" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="170" font-size="14" font-weight="bold">ب</text><text x="205" y="170" font-size="14" font-weight="bold">ج</text><text x="108" y="182" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="55" y="95" font-size="12" fill="#0284c7">٦ سم</text><text x="168" y="95" font-size="12" fill="#0284c7">٨ سم</text><text x="72" y="180" font-size="12" fill="#0284c7">٣ سم</text>`);
+const SVG_Q12 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">جـ</text><text x="73" y="82" font-size="14" font-weight="bold">د</text><text x="158" y="82" font-size="14" font-weight="bold">هـ</text><text x="86" y="50" font-size="12" fill="#0284c7" font-weight="bold">٤سم</text><text x="148" y="50" font-size="12" fill="#0284c7" font-weight="bold">٦سم</text><text x="48" y="130" font-size="12" fill="#0284c7" font-weight="bold">٦سم</text><text x="182" y="130" font-size="13" fill="#c53030" font-weight="bold">؟</text>`);
+const SVG_Q13 = makeSvg(260, 170, `<polygon points="90,25 30,145 230,145" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="90" y1="25" x2="90" y2="145" stroke="#c53030" stroke-width="2" stroke-dasharray="4"/><rect x="90" y="133" width="12" height="12" fill="none" stroke="#1b2631" stroke-width="1.5"/><text x="90" y="18" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="20" y="150" font-size="14" font-weight="bold">ب</text><text x="235" y="150" font-size="14" font-weight="bold">جـ</text><text x="90" y="162" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="60" y="160" font-size="12" fill="#0284c7" font-weight="bold">٤سم</text><text x="160" y="160" font-size="12" fill="#0284c7" font-weight="bold">٩سم</text><text x="102" y="95" font-size="13" fill="#c53030" font-weight="bold">؟</text>`);
+const SVG_Q14 = makeSvg(260, 170, `<circle cx="170" cy="85" r="55" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="30" y1="130" x2="155" y2="32" stroke="#c53030" stroke-width="2.5"/><line x1="30" y1="130" x2="225" y2="105" stroke="#0284c7" stroke-width="2.5"/><text x="18" y="135" font-size="14" font-weight="bold">و</text><text x="155" y="24" font-size="14" font-weight="bold">هـ</text><text x="115" y="134" font-size="14" font-weight="bold">أ</text><text x="230" y="108" font-size="14" font-weight="bold">ب</text><text x="80" y="72" font-size="13" fill="#c53030" font-weight="bold">؟</text><text x="72" y="116" font-size="12" fill="#0284c7" font-weight="bold">٤سم</text><text x="165" y="106" font-size="12" fill="#0284c7" font-weight="bold">٥سم</text>`);
+const SVG_Q20 = makeSvg(240, 190, `<polygon points="120,20 40,170 200,170" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="88" y1="80" x2="152" y2="80" stroke="#c53030" stroke-width="2.5"/><path d="M116,76 L124,80 L116,84" fill="none" stroke="#c53030" stroke-width="2"/><path d="M116,166 L124,170 L116,174" fill="none" stroke="#1b2631" stroke-width="2"/><text x="120" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="175" font-size="14" font-weight="bold">ب</text><text x="205" y="175" font-size="14" font-weight="bold">جـ</text><text x="71" y="82" font-size="14" font-weight="bold">س</text><text x="158" y="82" font-size="14" font-weight="bold">ص</text><text x="86" y="50" font-size="12" fill="#0284c7" font-weight="bold">٤سم</text><text x="148" y="50" font-size="12" fill="#0284c7" font-weight="bold">٨سم</text><text x="48" y="130" font-size="12" fill="#0284c7" font-weight="bold">٦سم</text>`);
+const SVG_Q21 = makeSvg(240, 190, `<polygon points="110,20 40,165 200,165" fill="none" stroke="#1b2631" stroke-width="2.5"/><line x1="110" y1="20" x2="108" y2="165" stroke="#c53030" stroke-width="2.5"/><path d="M97,45 A25,25 0 0,0 109,47" fill="none" stroke="#c53030" stroke-width="1.5"/><path d="M109,47 A25,25 0 0,0 123,43" fill="none" stroke="#c53030" stroke-width="1.5"/><text x="110" y="15" font-size="14" font-weight="bold" text-anchor="middle">أ</text><text x="30" y="170" font-size="14" font-weight="bold">ب</text><text x="205" y="170" font-size="14" font-weight="bold">جـ</text><text x="108" y="182" font-size="14" font-weight="bold" text-anchor="middle">د</text><text x="55" y="95" font-size="12" fill="#0284c7" font-weight="bold">٦سم</text><text x="168" y="95" font-size="12" fill="#0284c7" font-weight="bold">٨سم</text><text x="72" y="180" font-size="12" fill="#0284c7" font-weight="bold">٣سم</text>`);
 
 /* الجدول الرسمي المعتمد لكل مادة بتوقيت مصر (+02:00) */
 const OFFICIAL_SCHEDULES = {
-  arabic:     { shortCode: "AR", start: "2027-01-03T20:00", end: "2027-01-03T21:00", duration: 60, dayLabel: "الأحد ٢٠٢٧/١/٣", timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
-  english:    { shortCode: "EN", start: "2027-01-04T20:00", end: "2027-01-04T21:00", duration: 60, dayLabel: "الاثنين ٢٠٢٧/١/٤", timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
-  science:    { shortCode: "SC", start: "2027-01-08T20:00", end: "2027-01-08T20:45", duration: 45, dayLabel: "الجمعة ٢٠٢٧/١/٨", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
-  math:       { shortCode: "MA", start: "2027-01-10T20:00", end: "2027-01-10T20:45", duration: 45, dayLabel: "الأحد ٢٠٢٧/١/١٠", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
-  history:    { shortCode: "HI", start: "2027-01-11T20:00", end: "2027-01-11T20:45", duration: 45, dayLabel: "الاثنين ٢٠٢٧/١/١١", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
-  philosophy: { shortCode: "PH", start: "2027-01-12T20:00", end: "2027-01-12T20:45", duration: 45, dayLabel: "الثلاثاء ٢٠٢٧/١/١٢", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" }
+  arabic:     { shortCode: "AR", start: "2027-01-03T20:00", end: "2027-01-03T21:00", duration: 60, dayLabel: "الأحد ٣/١/٢٠٢٧",    timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
+  english:    { shortCode: "EN", start: "2027-01-04T20:00", end: "2027-01-04T21:00", duration: 60, dayLabel: "الاثنين ٤/١/٢٠٢٧",  timeLabel: "من ٨:٠٠ م إلى ٩:٠٠ م" },
+  science:    { shortCode: "SC", start: "2027-01-08T20:00", end: "2027-01-08T20:45", duration: 45, dayLabel: "الجمعة ٨/١/٢٠٢٧",   timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  math:       { shortCode: "MA", start: "2027-01-10T20:00", end: "2027-01-10T20:45", duration: 45, dayLabel: "الأحد ١٠/١/٢٠٢٧",   timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  history:    { shortCode: "HI", start: "2027-01-11T20:00", end: "2027-01-11T20:45", duration: 45, dayLabel: "الاثنين ١١/١/٢٠٢٧", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" },
+  philosophy: { shortCode: "PH", start: "2027-01-12T20:00", end: "2027-01-12T20:45", duration: 45, dayLabel: "الثلاثاء ١٢/١/٢٠٢٧", timeLabel: "من ٨:٠٠ م إلى ٨:٤٥ م" }
 };
 
 const DEFAULT_SUBJECTS = {
@@ -426,25 +451,25 @@ const DEFAULT_SUBJECTS = {
     questions: [
       { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. ركّز المؤرخ (ول ديورانت) في مفهومه للحضارة على الجانب:", options:["أ) العسكري والسياسي","ب) الاجتماعي والثقافي","ج) الاقتصادي والتجاري","د) الجغرافي والمناخي"], ans:1 },
       { id:2, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٢. بدأت العصور التاريخية بعد اختراع الإنسان لـ:", options:["أ) الزراعة","ب) الكتابة","ج) النار","د) المعادن"], ans:1 },
-      { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. تُعدّ «صلاية الملك نعرمر» من المصادر الأولية التي تؤرخ لـ:", options:["أ) عصر الدولة الوسطى","ب) بداية الأسرات (العصر العتيق)","ج) عصر الانتقال الأول","د) عصر الدولة الحديثة"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. تُعد «صلاية الملك نعرمر» من المصادر الأولية التي تؤرخ لـ:", options:["أ) عصر الدولة الوسطى","ب) بداية الأسرات (العصر العتيق)","ج) عصر الانتقال الأول","د) عصر الدولة الحديثة"], ans:1 },
       { id:4, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٤. استخدمت الطبقة الوسطى والفقيرة في مصر القديمة لتسجيل معاملاتها اليومية:", options:["أ) ورق البردي","ب) الأوستراكا (الشقافات)","ج) اللوحات الحجرية","د) جدران المعابد"], ans:1 },
       { id:5, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٥. العامل الأساسي الذي ساعد على استقرار المصري القديم وقيام الزراعة هو:", options:["أ) الموقع الجغرافي","ب) نهر النيل","ج) الثروات المعدنية","د) الحدود الطبيعية"], ans:1 },
-      { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. اتخذ الملك «مينا» (نعرمر) مدينة ........... عاصمة لمصر الموحدة:", options:["أ) طيبة","ب) منف (الجدار الأبيض)","ج) أواريس","د) أخيتاتون"], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. اتخذ الملك «مينا» (نعرمر) مدينة ............ عاصمة لمصر الموحدة:", options:["أ) طيبة","ب) منف (الجدار الأبيض)","ج) أواريس","د) أخيتاتون"], ans:1 },
       { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. يُعرف عصر الدولة القديمة في التاريخ المصري القديم بـ:", options:["أ) عصر الرخاء الاقتصادي","ب) عصر بناة الأهرامات","ج) عصر المجد الحربي","د) عصر النهضة"], ans:1 },
       { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. قامت أول ثورة اجتماعية في التاريخ المصري القديم في أواخر عهد الملك:", options:["أ) خوفو","ب) بيبي الثاني","ج) سنوسرت الثالث","د) أحمس الأول"], ans:1 },
       { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. اهتم ملوك الدولة الوسطى بالمشروعات الاقتصادية الكبرى مثل:", options:["أ) بناء الهرم الأكبر","ب) حفر قناة سيزوستريس وسد اللاهون","ج) بناء معبد الكرنك","د) تأسيس مدينة الإسكندرية"], ans:1 },
       { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. نجح في طرد الهكسوس من مصر وتأسيس عصر الدولة الحديثة الملك:", options:["أ) سقنن رع","ب) أحمس الأول","ج) كامس","د) تحتمس الثالث"], ans:1 },
       { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. أرسلت الملكة «حتشبسوت» رحلاتها التجارية البحرية إلى بلاد:", options:["أ) فينيقيا","ب) بونت (الصومال حاليًا)","ج) النوبة","د) بلاد الرافدين"], ans:1 },
       { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. أول معاهدة سلام مكتوبة في التاريخ عقدها الملك رمسيس الثاني مع:", options:["أ) الفرس","ب) الحيثيين","ج) الآشوريين","د) الليبيين"], ans:1 },
-      { id:13, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٣. يُعدّ «الوزير» في نظام الحكم المصري القديم رئيسًا لـ:", options:["أ) الجيش والأسطول","ب) الإدارة المركزية والقضاء","ج) الكهنة في المعابد","د) حكام الأقاليم فقط"], ans:1 },
+      { id:13, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٣. يُعد «الوزير» في نظام الحكم المصري القديم رئيسًا لـ:", options:["أ) الجيش والأسطول","ب) الإدارة المركزية والقضاء","ج) الكهنة في المعابد","د) حكام الأقاليم فقط"], ans:1 },
       { id:14, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٤. ارتبطت صناعة ورق البردي في مصر القديمة بنبات البردي، وتميزت مصر بـ:", options:["أ) استيراده من الخارج","ب) احتكار صناعته وتصديره","ج) استخدامه في البناء","د) اقتصاره على العامة"], ans:1 },
       { id:15, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٥. من نتائج إيمان المصري القديم بالبعث والخلود:", options:["أ) بناء القصور الملكية","ب) تحنيط الجثث وبناء المقابر الحصينة","ج) التوسع العسكري","د) إلغاء تعدد الآلهة"], ans:1 },
-      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): بم تفسر: أهمية دراسة التاريخ في تنمية الشعور بالمسؤولية لدى الإنسان؟", ans:"نموذج الإجابة (درجتان): لأن دراسة التاريخ تساعد الإنسان على الحفاظ على مكاسب المجتمع التي حققها الأجداد والعمل على تنميتها وحل مشكلات الحاضر." },
-      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): دلل تاريخيًا على صحة العبارة: «تُعدّ النقود والمسكوكات مصدرًا مهمًا لدراسة الحضارات».", ans:"نموذج الإجابة (درجتان): حيث تحدد العصور التاريخية، والحالة الاقتصادية للدولة من خلال وزن العملة ونوع معدنها، وصور الملوك والحكام في تلك الفترة." },
-      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): ما العلاقة بين نهر النيل وتواصل مصر الحضاري مع جيرانها؟", ans:"نموذج الإجابة (درجتان): ساعد انحدار نهر النيل من الجنوب إلى الشمال وهبوب الرياح الشمالية على سهولة حركة السفن ذهابًا وإيابًا، مما نشّط التجارة والتواصل الحضاري." },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): بم تفسر أهمية دراسة التاريخ في تنمية الشعور بالمسؤولية لدى الإنسان؟", ans:"نموذج الإجابة (درجتان): لأن دراسة التاريخ تساعد الإنسان على الحفاظ على مكاسب المجتمع التي حققها الأجداد والعمل على تنميتها وحل مشكلات الحاضر." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): دلل تاريخيًا على صحة العبارة: «تُعد النقود والمسكوكات مصدرًا مهمًا لدراسة الحضارات».", ans:"نموذج الإجابة (درجتان): حيث تحدد العصور التاريخية، والحالة الاقتصادية للدولة من خلال وزن العملة ونوع معدنها، وصور الملوك والحكام في تلك الفترة." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): ما العلاقة بين نهر النيل وتواصل مصر الحضاري مع جيرانها؟", ans:"نموذج الإجابة (درجتان): ساعد انحدار نهر النيل من الجنوب إلى الشمال وهبوب الرياح الشمالية على سهولة حركة السفن ذهابًا وإيابًا، مما نشط التجارة والتواصل الحضاري." },
       { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"١٩. (٣ درجات): حدد ثلاثة من النتائج المترتبة على قيام أول ثورة اجتماعية في مصر القديمة.", ans:"نموذج الإجابة (٣ درجات): تحول نظام الحكم من ملكية مطلقة إلى ملكية مقيدة يلتزم فيها الملك بالقانون، ورفعة قيمة الفرد وانتشار فكرة المساواة والعدالة الاجتماعية." },
       { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات): وضح جهود الملك تحتمس الثالث في تكوين أول إمبراطورية مصرية (مع الإشارة لمعركة مجدو).", ans:"نموذج الإجابة (٣ درجات): قاد ١٦ حملة عسكرية لتأمين حدود مصر، وأبرزها انتصاره الساحق على أمراء آسيا بقيادة أمير قادش في معركة مجدو، وأقام أقدم إمبراطورية." },
-      { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات): قارن بين الكتابة الهيروغليفية والكتابة الديموطيقية من حيث: (الاستخدام – الفئة التي استخدمتها).", ans:"نموذج الإجابة (٣ درجات): الهيروغليفية (الخط المقدس): للنقش على جدران المعابد والمقابر وتسجيل النصوص الدينية (الكهنة). الديموطيقية (الخط الشعبي): لتدوين معاملات الحياة اليومية (عامة الشعب)." }
+      { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات): قارن بين الكتابة الهيروغليفية والكتابة الديموطيقية من حيث (الاستخدام – الفئة التي استخدمتها).", ans:"نموذج الإجابة (٣ درجات): الهيروغليفية (الخط المقدس): للنقش على جدران المعابد والمقابر وتسجيل النصوص الدينية (الكهنة). الديموطيقية (الخط الشعبي): لتدوين معاملات الحياة اليومية (عامة الشعب)." }
     ]
   },
   math: {
@@ -454,31 +479,31 @@ const DEFAULT_SUBJECTS = {
       { id:1, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"١. المعادلة التربيعية التي جذراها ( ٢ ، -٥ ) هي:", options:["أ) س² - ٣س - ١٠ = ٠","ب) س² + ٣س - ١٠ = ٠","ج) س² + ٣س + ١٠ = ٠","د) س² - ٧س + ١٠ = ٠"], ans:1 },
       { id:2, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٢. جذرا المعادلة: س² - ٦س + ٩ = ٠ هما:", options:["أ) حقيقيان مختلفان","ب) حقيقيان متساويان","ج) مركبان غير حقيقيين","د) غير نسبيين"], ans:1 },
       { id:3, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٣. أبسط صورة للمقدار (١ + ت)⁴ حيث ت² = -١ هي:", options:["أ) ٤","ب) -٤","ج) ٤ت","د) -٤ت"], ans:1 },
-      { id:4, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٤. إذا كان: ٢ + ٣ت = س + ص ت حيث س ، ص ∈ ح ، فإن قيمة (٢س - ص) تساوي:", options:["أ) ١","ب) ٧","ج) -١","د) ٥"], ans:0 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٤. إذا كان: ٢ + ٣ت = س + ص ت حيث س ، ص ∋ ح ، فإن قيمة (٢س - ص) تساوي:", options:["أ) ١","ب) ٧","ج) -١","د) ٥"], ans:0 },
       { id:5, type:"mcq", marks:1, passage:"أولاً: الجبر:", q:"٥. تكون الدالة د(س) = س² - ٥س + ٦ سالبة في الفترة:", options:["أ) [ ٢ ، ٣ ]","ب) ] ٢ ، ٣ [","ج) ح - [ ٢ ، ٣ ]","د) ح - ] ٢ ، ٣ ["], ans:1 },
-      { id:6, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٦. الزاوية التي قياسها ١٢٠° يكافئها بالتقدير الدائري:", options:["أ) ط / ٣","ب) ٢ط / ٣","ج) ٣ط / ٤","د) ٥ط / ٦"], ans:1 },
-      { id:7, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٧. إذا كان جا هـ = ٣ / ٥ حيث هـ ∈ ] ٩٠° ، ١٨٠° [ ، فإن ظا هـ تساوي:", options:["أ) ٣ / ٤","ب) -٣ / ٤","ج) -٤ / ٣","د) ٤ / ٥"], ans:1 },
-      { id:8, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٨. القيمة العددية للمقدار: جا ٣٠° + جتا ٦٠° تساوي:", options:["أ) صفر","ب) ١","ج) √٣","د) ١ / ٢"], ans:1 },
+      { id:6, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٦. الزاوية التي قياسها ١٢٠° يكافئها بالتقدير الدائري:", options:["أ) ط / ٣","ب) ٢ ط / ٣","ج) ٣ ط / ٤","د) ٥ ط / ٦"], ans:1 },
+      { id:7, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٧. إذا كان جا هـ = ٣ / ٥ حيث هـ ∋ ] ٩٠° ، ١٨٠° [ ، فإن ظا هـ تساوي:", options:["أ) ٣ / ٤","ب) - ٣ / ٤","ج) - ٤ / ٣","د) ٤ / ٣"], ans:1 },
+      { id:8, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٨. القيمة العددية للمقدار: جا ٣٠° + جتا ٦٠° تساوي:", options:["أ) صفر","ب) ١","ج) ٣√","د) ١ / ٢"], ans:1 },
       { id:9, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"٩. الزاوية التي قياسها (-٣٠٠°) تقع في الربع:", options:["أ) الأول","ب) الثاني","ج) الثالث","د) الرابع"], ans:3 },
-      { id:10, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"١٠. مساحة المثلث أ ب جـ الذي فيه: أ ب = ٨ سم ، ب جـ = ١٠ سم ، ق(∠ ب) = ٣٠° تساوي:", options:["أ) ٤٠ سم²","ب) ٢٠ سم²","ج) ٢٠√٣ سم²","د) ٨٠ سم²"], ans:1 },
+      { id:10, type:"mcq", marks:1, passage:"ثانيًا: حساب المثلثات:", q:"١٠. مساحة المثلث أ ب جـ الذي فيه: أ ب = ٨ سم ، ب جـ = ١٠ سم ، ق (∠ ب) = ٣٠° تساوي:", options:["أ) ٤٠ سم²","ب) ٢٠ سم²","ج) ٣√٢٠ سم²","د) ٨٠ سم²"], ans:1 },
       { id:11, type:"mcq", marks:1, passage:"ثالثًا: الهندسة المستوية:", q:"١١. مضلعان متشابهان النسبة بين طولي ضلعين متناظرين فيهما ٣ : ٥ ، فإن النسبة بين مساحتيهما تساوي:", options:["أ) ٣ : ٥","ب) ٩ : ٢٥","ج) ٦ : ١٠","د) ٢٧ : ١٢٥"], ans:1 },
       { id:12, type:"mcq", marks:1, image:SVG_Q12, passage:"ثالثًا: الهندسة المستوية:", q:"١٢. في الشكل المقابل: د هـ // ب جـ ، أ د = ٤ سم ، د ب = ٦ سم ، أ هـ = ٦ سم ، فإن طول هـ جـ يساوي:", options:["أ) ٨ سم","ب) ٩ سم","ج) ١٠ سم","د) ١٢ سم"], ans:1 },
       { id:13, type:"mcq", marks:1, image:SVG_Q13, passage:"ثالثًا: الهندسة المستوية:", q:"١٣. في الشكل المقابل: △ أ ب جـ قائم الزاوية في أ ، أ د ⊥ ب جـ ، ب د = ٤ سم ، د جـ = ٩ سم ، فإن طول أ د يساوي:", options:["أ) ٥ سم","ب) ٦ سم","ج) ٦,٥ سم","د) ١٣ سم"], ans:1 },
-      { id:14, type:"mcq", marks:1, image:SVG_Q14, passage:"ثالثًا: الهندسة المستوية:", q:"١٤. في الشكل المقابل: و هـ قطعة مماسة للدائرة عند هـ ، و أ = ٤ سم ، أ ب = ٥ سم ، فإن طول و هـ يساوي:", options:["أ) ٢√٧ سم","ب) ٦ سم","ج) ٩ سم","د) ٤,٥ سم"], ans:1 },
-      { id:15, type:"mcq", marks:1, passage:"ثالثًا: الهندسة المستوية:", q:"١٥. تقاطع المستقيمان الحاملان لوترين في دائرة خارجها عند نقطة و ، فحصرا قوسين قياساهما ١١٠° ، ٤٠° ، فإن ق(∠ و) يساوي:", options:["أ) ٧٠°","ب) ٣٥°","ج) ٧٥°","د) ١٥٠°"], ans:1 },
-      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٦. (جبر – درجتان): أوجد قيمة ك التي تجعل جذري المعادلة: س² - ٤س + ك = ٠ حقيقيين متساويين.", ans:"نموذج الإجابة (درجتان): بما أن الجذرين حقيقيان متساويان، فإن المميز (ب² - ٤ أ جـ) = ٠ ⇐ (-٤)² - ٤(١)(ك) = ٠ ⇐ ١٦ - ٤ك = ٠ ⇐ ك = ٤." },
-      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٧. (جبر – درجتان): أوجد في ح مجموعة حل المتباينة: س² - ٤ < ٠ .", ans:"نموذج الإجابة (درجتان): نوجد أصفار الدالة المرتبطة: س² - ٤ = ٠ ⇐ س = ±٢. إشارة الدالة سالبة بين الجذرين، إذن مجموعة الحل هي الفترة المفتوحة ] -٢ ، ٢ [." },
+      { id:14, type:"mcq", marks:1, image:SVG_Q14, passage:"ثالثًا: الهندسة المستوية:", q:"١٤. في الشكل المقابل: و هـ قطعة مماسة للدائرة عند هـ ، و أ = ٤ سم ، أ ب = ٥ سم ، فإن طول و هـ يساوي:", options:["أ) ٧√٢ سم","ب) ٦ سم","ج) ٩ سم","د) ٤,٥ سم"], ans:1 },
+      { id:15, type:"mcq", marks:1, passage:"ثالثًا: الهندسة المستوية:", q:"١٥. تقاطع المستقيمان الحاملان لوترين في دائرة خارجها عند نقطة و ، فحصرا قوسين قياساهما ١١٠° ، ٤٠° ، فإن ق (∠ و) يساوي:", options:["أ) ٧٠°","ب) ٣٥°","ج) ٧٥°","د) ١٥٠°"], ans:1 },
+      { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٦. (جبر – درجتان): أوجد قيمة ك التي تجعل جذري المعادلة: س² - ٤س + ك = ٠ حقيقيين متساويين.", ans:"نموذج الإجابة (درجتان): بما أن الجذرين حقيقيان متساويان، فإن المميز (ب² - ٤ أ جـ) = ٠ ⇐ (-٤)² - ٤(١)(ك) = ٠ ⇐ ١٦ - ٤ك = ٠ ⇐ ك = ٤ ." },
+      { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٧. (جبر – درجتان): أوجد في ح مجموعة حل المتباينة: س² - ٤ < ٠ .", ans:"نموذج الإجابة (درجتان): نوجد أصفار الدالة المرتبطة: س² - ٤ = ٠ ⇐ س = ±٢ . إشارة الدالة سالبة بين الجذرين، إذن مجموعة الحل هي الفترة المفتوحة ] - ٢ ، ٢ [." },
       { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية (المجموعة الأولى):", q:"١٨. (حساب مثلثات – درجتان): إذا كان جا (٢هـ + ١٠°) = جتا (٣هـ - ٢٠°) حيث هـ زاوية حادة موجبة ، فأوجد قيمة هـ .", ans:"نموذج الإجابة (درجتان): بما أن جا (٢هـ + ١٠°) = جتا (٣هـ - ٢٠°) والزاويتان حادتان موجبتان، فإن مجموعهما ٩٠° ⇐ (٢هـ + ١٠°) + (٣هـ - ٢٠°) = ٩٠° ⇐ ٥هـ - ١٠° = ٩٠° ⇐ ٥هـ = ١٠٠° ⇐ هـ = ٢٠°." },
-      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"١٩. (حساب مثلثات – ٣ درجات): إذا كان جا أ = ٣ / ٥ حيث أ ∈ ] ٩٠° ، ١٨٠° [ ، وكان جتا ب = ٤ / ٥ حيث ب ∈ ] ٢٧٠° ، ٣٦٠° [ ، فأوجد القيمة العددية للمقدار: جا أ جتا ب + جتا أ جا ب .", ans:"نموذج الإجابة (٣ درجات): الزاوية أ في الربع الثاني ⇐ جتا أ = -٤/٥. الزاوية ب في الربع الرابع ⇐ جا ب = -٣/٥. المقدار = (٣/٥)(٤/٥) + (-٤/٥)(-٣/٥) = ١٢/٢٥ + ١٢/٢٥ = ٢٤/٢٥." },
+      { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"١٩. (حساب مثلثات – ٣ درجات): إذا كان جا أ = ٣ / ٥ حيث أ ∋ ] ٩٠° ، ١٨٠° [ ، وكان جتا ب = ٤ / ٥ حيث ب ∋ ] ٢٧٠° ، ٣٦٠° [ ، فأوجد القيمة العددية للمقدار: جا أ جتا ب + جتا أ جا ب .", ans:"نموذج الإجابة (٣ درجات): الزاوية أ في الربع الثاني ⇐ جتا أ = -٤/٥. الزاوية ب في الربع الرابع ⇐ جا ب = -٣/٥ . المقدار = (٣/٥)(٤/٥) + (-٤/٥)(-٣/٥) = ١٢/٢٥ + ١٢/٢٥ = ٢٤/٢٥." },
       { id:20, type:"essay", marks:3, image:SVG_Q20, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"٢٠. (هندسة – ٣ درجات): في الشكل المقابل: س ص // ب جـ ، أ س = ٤ سم ، س ب = ٦ سم ، أ ص = ٨ سم ، أوجد طول ص جـ وطول أ جـ .", ans:"نموذج الإجابة (٣ درجات): بما أن س ص // ب جـ، فإن: أ س / س ب = أ ص / ص جـ ⇐ ٤ / ٦ = ٨ / ص جـ ⇐ ص جـ = (٦ × ٨) / ٤ = ١٢ سم. ويكون طول أ جـ = أ ص + ص جـ = ٨ + ١٢ = ٢٠ سم." },
-      { id:21, type:"essay", marks:3, image:SVG_Q21, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"٢١. (هندسة – ٣ درجات): في الشكل المقابل: أ ب = ٦ سم ، أ جـ = ٨ سم ، أ د ينصف (∠ أ) ويقطع ب جـ في د بحيث ب د = ٣ سم . أوجد طول د جـ وطول المنصف الداخلي أ د .", ans:"نموذج الإجابة (٣ درجات): بما أن أ د ينصف (∠ أ) من الداخل، فإن: أ ب / أ جـ = ب د / د جـ ⇐ ٦ / ٨ = ٣ / د جـ ⇐ د جـ = (٨ × ٣) / ٦ = ٤ سم. طول المنصف الداخلي أ د = √(أ ب × أ جـ - ب د × د جـ) = √(٦ × ٨ - ٣ × ٤) = √(٤٨ - ١٢) = √٣٦ = ٦ سم." }
+      { id:21, type:"essay", marks:3, image:SVG_Q21, passage:"ثانيًا: الأسئلة المقالية (المجموعة الثانية):", q:"٢١. (هندسة – ٣ درجات): في الشكل المقابل: أ ب = ٦ سم ، أ جـ = ٨ سم ، أ د ينصف (∠ أ) ويقطع ب جـ في د بحيث ب د = ٣ سم . أوجد طول د جـ وطول المنصف الداخلي أ د .", ans:"نموذج الإجابة (٣ درجات): بما أن أ د ينصف (∠ أ) من الداخل، فإن: أ ب / أ جـ = ب د / د جـ ⇐ ٦ / ٨ = ٣ / د جـ ⇐ د جـ = (٣ × ٨) / ٦ = ٤ سم. طول المنصف الداخلي أ د = √( أ ب × أ جـ - ب د × د جـ ) = √(٦ × ٨ - ٣ × ٤) = √(٤٨ - ١٢) = √٣٦ = ٦ سم." }
     ]
   },
   science: {
     name: "العلوم المتكاملة", pass: "SC444", duration: 45,
     scheduledStart: OFFICIAL_SCHEDULES.science.start, scheduledEnd: OFFICIAL_SCHEDULES.science.end,
     questions: [
-      { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. النسبة المئوية للماء العذب من إجمالي المياه على سطح الأرض تبلغ نحو:", options:["أ) ٩٧٪","ب) ٣٪","ج) ٣٠٪","د) ٧٠٪"], ans:1 },
+      { id:1, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١. النسبة المئوية للماء العذب من إجمالي المياه على سطح الأرض تبلغ نحو:", options:["أ) ٩٧%","ب) ٣%","ج) ٣٠%","د) ٧٠%"], ans:1 },
       { id:2, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٢. ترجع قطبية جزيء الماء (H2O) إلى:", options:["أ) تساوي السالبية الكهربية","ب) كبر السالبية الكهربية للأكسجين","ج) وجود روابط أيونية","د) الشكل الخطي للجزيء"], ans:1 },
       { id:3, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٣. الخاصية التي تسمح للحشرات بالسير فوق سطح الماء دون أن تغوص هي:", options:["أ) الكثافة النوعية","ب) التوتر السطحي","ج) الحرارة النوعية","د) اللزوجة"], ans:1 },
       { id:4, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٤. عند تجمد الماء تقل كثافته ويزداد حجمه بسبب تكون:", options:["أ) بلورات سداسية ذات فراغات","ب) روابط فلزية","ج) أيونات هيدروجين حرة","د) تفاعلات أكسدة"], ans:0 },
@@ -486,7 +511,7 @@ const DEFAULT_SUBJECTS = {
       { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. الرقم الهيدروجيني (pH) لمياه المحيطات النقية يميل قليلاً إلى الوسط:", options:["أ) الحمضي القوي","ب) القاعدي الضعيف (٧,٥ - ٨,٤)","ج) المتعادل تمامًا (٧)","د) القاعدي القوي (١٣)"], ans:1 },
       { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. الطبقة الجوية التي تحدث فيها معظم التقلبات المناخية والطقس هي:", options:["أ) التروبوسفير","ب) الستراتوسفير","ج) الميزوسفير","د) الثيرموسفير"], ans:0 },
       { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. توجد طبقة الأوزون التي تحمي الأرض من الأشعة فوق البنفسجية في طبقة:", options:["أ) التروبوسفير","ب) الستراتوسفير","ج) الإكسوسفير","د) الميزوسفير"], ans:1 },
-      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. ينتج المطر الحمضي أساسًا عن ذوبان أكاسيد الكبريت وأكاسيد ........... في ماء المطر:", options:["أ) النيتروجين","ب) الصوديوم","ج) الكالسيوم","د) الحديد"], ans:0 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. ينتج المطر الحمضي أساسًا عن ذوبان أكاسيد الكبريت وأكاسيد .......... في ماء المطر:", options:["أ) النيتروجين","ب) الصوديوم","ج) الكالسيوم","د) الحديد"], ans:0 },
       { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. التربة التي تتميز بأكبر قدرة على الاحتفاظ بالماء وضعف التهوية هي التربة:", options:["أ) الرملية","ب) الطينية","ج) الصفراء","د) الحصوية"], ans:1 },
       { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. عملية تحول التربة الخصبة إلى أراضٍ جافة غير منتجة نتيجة الرعي الجائر وتغير المناخ تُعرف بـ:", options:["أ) التملح","ب) التصحر","ج) التجوية الكيميائية","د) الترسيب"], ans:1 },
       { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. الجهاز المستخدم لقياس الضغط الجوي بدقة في محطات الأرصاد هو:", options:["أ) الهيجرومتر","ب) البارومتر","ج) الأنيمومتر","د) الفولتميتر"], ans:1 },
@@ -513,7 +538,7 @@ const DEFAULT_SUBJECTS = {
       { id:6, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٦. نشأت الفلسفة بمعناها النظري الخالص الباحث عن علل الوجود الأولى في:", options:["أ) الشرق القديم","ب) بلاد اليونان القديمة","ج) العصور الوسطى","د) العصر الحديث"], ans:1 },
       { id:7, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٧. المعنى اللغوي لكلمة «فيلوسوفيا» (الفلسفة) يعني:", options:["أ) امتلاك الحقيقة المطلقة","ب) محبة الحكمة","ج) علم الطبيعة","د) فن الخطابة"], ans:1 },
       { id:8, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٨. عندما يحلل الفيلسوف أسباب البطالة في المجتمع ويقترح حلولاً لمعالجتها، فإنه يمارس وظيفة:", options:["أ) تفسير الواقع","ب) تغيير الواقع","ج) استشراف المستقبل","د) وصف الماضي"], ans:1 },
-      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. توقف الفيلسوف عن إصدار حكم نهائي في قضية جدلية لحين فحص كل الأدلة يُجسّد مهارة:", options:["أ) الشك المنهجي","ب) الشك المذهبي","ج) الحوار السلبي","د) التعميم"], ans:0 },
+      { id:9, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"٩. توقف الفيلسوف عن إصدار حكم نهائي في قضية جدلية لحين فحص كل الأدلة يُجسد مهارة:", options:["أ) الشك المنهجي","ب) الشك المذهبي","ج) الحوار السلبي","د) التعميم"], ans:0 },
       { id:10, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٠. قيام الباحث بردّ الظاهرة إلى أصولها وجذورها الأولى يُعبّر عن مهارتي:", options:["أ) الشك والنقد","ب) التحليل والتركيب","ج) التسامح الفكري","د) التجريد"], ans:1 },
       { id:11, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١١. (منطق) يُعرّف المنطق بأنه العلم الذي يبحث في القواعد العامة لـ:", options:["أ) السلوك الأخلاقي","ب) التفكير الصحيح","ج) الظواهر الطبيعية","د) التطور التاريخي"], ans:1 },
       { id:12, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٢. (منطق) اللفظ الذي يُطلق على أفراد كثيرين يشتركون في صفات معينة مثل كلمة «إنسان» يُسمى حدًا:", options:["أ) جزئيًا","ب) كليًا","ج) جمعيًا","د) سالبًا"], ans:1 },
@@ -522,9 +547,9 @@ const DEFAULT_SUBJECTS = {
       { id:15, type:"mcq", marks:1, passage:"أولاً: أسئلة الاختيار من متعدد:", q:"١٥. (منطق) طبقًا لمربع أرسطو، إذا صدقت القضية الكلية الموجبة (ك.م)، فإن القضية الجزئية السالبة (ج.س) تكون:", options:["أ) صادقة","ب) كاذبة (بالتناقض)","ج) مجهولة","د) متداخلة"], ans:1 },
       { id:16, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٦. (درجتان): فرق بمثالين بين «الأسلوب العلمي» و«الأسلوب الفلسفي» في التفكير.", ans:"نموذج الإجابة (درجتان): الأسلوب العلمي يبحث في العلل القريبة المباشرة (مثل تفسير البرق بتفريغ الشحنات الكهربية)، بينما الفلسفي يبحث في العلل البعيدة والوجود ككل (مثل البحث في غاية الوجود الإنساني)." },
       { id:17, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٧. (درجتان): اذكر اثنين من عوامل الوقوع في أخطاء التفكير ذات الطابع الذاتي، موضحًا كيفية تجنبهما.", ans:"نموذج الإجابة (درجتان): (١) تغليب العاطفة على العقل، (٢) القابلية للاستهواء؛ ويتم تجنبهما بتحكيم العقل والموضوعية وفحص الأدلة قبل التصديق." },
-      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): علل: تُعدّ مهارة «التسامح الفكري» ضرورة لنجاح الحوار الفلسفي البنّاء.", ans:"نموذج الإجابة (درجتان): لأن التسامح الفكري يقوم على تقبل الرأي الآخر والاعتراف بنسبية الحقيقة، مما يمنع التعصب ويحول الخلاف إلى حوار مثمر." },
+      { id:18, type:"essay", marks:2, passage:"ثانيًا: الأسئلة المقالية:", q:"١٨. (درجتان): علل: تُعد مهارة «التسامح الفكري» ضرورة لنجاح الحوار الفلسفي البنّاء.", ans:"نموذج الإجابة (درجتان): لأن التسامح الفكري يقوم على تقبل الرأي الآخر والاعتراف بنسبية الحقيقة، مما يمنع التعصب ويحول الخلاف إلى حوار مثمر." },
       { id:19, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"١٩. (٣ درجات): حدد وظائف التفكير الفلسفي الثلاث، مع إعطاء مثال تطبيقي لوظيفة «استشراف المستقبل».", ans:"نموذج الإجابة (٣ درجات): الوظائف: تفسير الواقع، تغيير الواقع، استشراف المستقبل. مثال استشراف المستقبل: وضع الفلاسفة تصورات أخلاقية لتنظيم استخدام الذكاء الاصطناعي مستقبلاً." },
-      { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات – منطق): حول الحد الكلي «كتاب» إلى حد جزئي بثلاث طرق مختلفة.", ans:"نموذج الإجابة (٣ درجات): (١) الإشارة: هذا الكتاب. (٢) التخصيص: كتاب الأيام لطه حسين. (٣) الإضافة: كتابي." },
+      { id:20, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢٠. (٣ درجات – منطق): حوّل الحد الكلي «كتاب» إلى حد جزئي بثلاث طرق مختلفة.", ans:"نموذج الإجابة (٣ درجات): (١) الإشارة: هذا الكتاب. (٢) التخصيص: كتاب الأيام لطه حسين. (٣) الإضافة: كتابي." },
       { id:21, type:"essay", marks:3, passage:"ثانيًا: الأسئلة المقالية:", q:"٢١. (٣ درجات – منطق): على فرض كذب القضية: «بعض الفلاسفة شعراء»، ما حكم القضية التي تقابلها بالتناقض مع التعليل؟", ans:"نموذج الإجابة (٣ درجات): القضية المعطاة جزئية موجبة (ج.م) كاذبة، تقابلها بالتناقض القضية الكلية السالبة (ك.س): «لا فيلسوف شاعر»، وحكمها صادقة لأن المتناقضتين لا تصدقان معًا ولا تكذبان معًا." }
     ]
   },
@@ -532,12 +557,12 @@ const DEFAULT_SUBJECTS = {
     name: "اللغة العربية", pass: "AR111", duration: 60,
     scheduledStart: OFFICIAL_SCHEDULES.arabic.start, scheduledEnd: OFFICIAL_SCHEDULES.arabic.end,
     questions: [
-      { id:1, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"١. معنى كلمة «يحاكي» في سياق الفقرة:", options:["أ) ينافس","ب) يقلّد ويشابه","ج) يتجاوز","د) يعارض"], ans:1 },
-      { id:2, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٢. علاقة جملة «إذ لم يعد دور الآلة مقتصرًا...» بما قبلها:", options:["أ) نتيجة","ب) تعليل وتوضيح","ج) استدراك","د) تفصيل بعد إجمال"], ans:1 },
-      { id:3, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٣. الفكرة الرئيسة للفقرة السابقة هي:", options:["أ) تاريخ الثورة الصناعية الرابعة","ب) قدرات الذكاء الاصطناعي وتحدياته","ج) مخاطر البرمجة على العمل","د) قوانين الملكية الفكرية"], ans:1 },
-      { id:4, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتدّ ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٤. من التحديات التي أشار إليها الكاتب نتيجة تطور الذكاء الاصطناعي:", options:["أ) ضعف سرعة الإنترنت","ب) ارتفاع تكلفة الأجهزة","ج) دقة المعلومات وحقوق الملكية","د) نقص المبرمجين"], ans:2 },
-      { id:5, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٥. (٣ درجات): استنتج من الفقرة سببًا يدعو إلى سنّ تشريعات تنظم استخدام الذكاء الاصطناعي.", ans:"نموذج الإجابة (٣ درجات): لحماية حقوق الملكية الفكرية، وضمان دقة المعلومات المنتجة، ومنع الإضرار بسوق العمل والقيم المجتمعية." },
-      { id:6, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٦. (٣ درجات): اقترح حلّين عمليين للاستفادة من الذكاء الاصطناعي في التعليم دون الإضرار بمهارات التفكير لدى الطلاب.", ans:"نموذج الإجابة (٣ درجات): استخدام الذكاء الاصطناعي كأداة مساعدة للبحث وتوليد الأفكار مع إلزام الطالب بصياغة التحليل بأسلوبه، وتصميم اختبارات تقيس الفهم والاستنتاج لا الحفظ." },
+      { id:1, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتد ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"١. معنى كلمة «يحاكي» في سياق الفقرة:", options:["أ) ينافس","ب) يقلد ويشابه","ج) يتجاوز","د) يعارض"], ans:1 },
+      { id:2, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتد ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٢. علاقة جملة «إذ لم يعد دور الآلة مقتصرًا...» بما قبلها:", options:["أ) نتيجة","ب) تعليل وتوضيح","ج) استدراك","د) تفصيل بعد إجمال"], ans:1 },
+      { id:3, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتد ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٣. الفكرة الرئيسة للفقرة السابقة هي:", options:["أ) تاريخ الثورة الصناعية الرابعة","ب) قدرات الذكاء الاصطناعي وتحدياته","ج) مخاطر البرمجة على العمل","د) قوانين الملكية الفكرية"], ans:1 },
+      { id:4, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):\n«يُعدُّ الذكاء الاصطناعي التوليدي نقلة نوعية في مسار الثورة الصناعية الرابعة؛ إذ لم يعد دور الآلة مقتصرًا على تحليل البيانات وتنفيذ الأوامر المبرمجة مسبقًا، بل امتد ليشمل إنتاج نصوص وصور وأكواد برمجية تحاكي الإبداع البشري. ومع هذا التطور المتسارع، برزت تحديات أخلاقية وقانونية تتعلق بحقوق الملكية الفكرية، ودقة المعلومات المنتجة، مما يفرض ضرورة وضع أطر تشريعية تضمن توظيف هذه التقنية لخدمة الإنسان دون الإضرار بسوق العمل أو القيم المجتمعية.»", q:"٤. من التحديات التي أشار إليها الكاتب نتيجة تطور الذكاء الاصطناعي:", options:["أ) ضعف سرعة الإنترنت","ب) ارتفاع تكلفة الأجهزة","ج) دقة المعلومات وحقوق الملكية","د) نقص المبرمجين"], ans:2 },
+      { id:5, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٥. (٣ درجات): استنتج من الفقرة سببًا يدعو إلى سن تشريعات تنظم استخدام الذكاء الاصطناعي.", ans:"نموذج الإجابة (٣ درجات): لحماية حقوق الملكية الفكرية، وضمان دقة المعلومات المنتجة، ومنع الإضرار بسوق العمل والقيم المجتمعية." },
+      { id:6, type:"essay", marks:3, passage:"أولاً: القراءة المتحررة (١. النص المعلوماتي):", q:"٦. (٣ درجات): اقترح حلين عمليين للاستفادة من الذكاء الاصطناعي في التعليم دون الإضرار بمهارات التفكير لدى الطلاب.", ans:"نموذج الإجابة (٣ درجات): استخدام الذكاء الاصطناعي كأداة مساعدة للبحث وتوليد الأفكار مع إلزام الطالب بصياغة التحليل بأسلوبه، وتصميم اختبارات تقيس الفهم والاستنتاج لا الحفظ." },
       { id:7, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٧. مضاد كلمة «يذود» في السياق:", options:["أ) يهجم","ب) يخذل ويترك","ج) يراقب","د) يرحل"], ans:1 },
       { id:8, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٨. اللون البياني في قوله «يرون فيه السيف الذي يذود عن حماهم»:", options:["أ) تشبيه بليغ","ب) استعارة مكنية","ج) كناية عن صفة","د) مجاز مرسل"], ans:0 },
       { id:9, type:"mcq", marks:1, passage:"أولاً: القراءة المتحررة (٢. النص الأدبي):\n«وقف \"عنترة\" على ربوة عالية يرقب الأفق وقد خيّم الصمت على مضارب بني عبس. لم يكن يؤرقه وقع السيوف ولا كثرة الأعداء، بل كانت تؤرقه تلك النظرة التي يرمقه بها قومه كلما انقشع غبار المعركة؛ فهم يرون فيه السيف الذي يذود عن حماهم وقت الشدة، وينسون حقه في الحرية والكرامة وقت السلم. فأقسم في قرارة نفسه أن ينتزع مكانته بحدّ حسامه وعلوّ همته، لا استجداءً لعطف أحد.»", q:"٩. المغزى الضمني من الفقرة السابقة:", options:["أ) التحذير من الحروب","ب) التناقض بين حاجة القوم للبطل وجحودهم","ج) إظهار ضعف عبس","د) الدعوة إلى الهجرة"], ans:1 },
@@ -550,9 +575,9 @@ const DEFAULT_SUBJECTS = {
       { id:16, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):\nوَمَنْ يَكُ ذا فَضْلٍ فَيَبْخَلْ بِفَضْلِهِ .. عَلَى قَوْمِهِ يُسْتَغْنَ عَنْهُ وَيُذْمَمِ\nوَمَنْ هَابَ أَسْبَابَ الْمَنايَا يَنَلْنَهُ .. وَإِنْ يَرْقَ أَسْبَابَ السَّمَاءِ بِسُلَّمِ\nوَمَنْ يَجْعَلِ الْمَعْرُوفَ مِنْ دُونِ عِرْضِهِ .. يَفِرْهُ وَمَنْ لَا يَتَّقِ الشَّتْمَ يُشْتَمِ", q:"١٦. تندرج الأبيات السابقة تحت غرض شعري شاع في العصر الجاهلي وهو:", options:["أ) الفخر القبلي","ب) الحكمة","ج) الوصف","د) الرثاء"], ans:1 },
       { id:17, type:"essay", marks:2, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):", q:"١٧. (درجتان): اشرح البيت الثالث بأسلوبك، موضحًا أثر فعل المعروف في صون كرامة الإنسان.", ans:"نموذج الإجابة (درجتان): من يصنع المعروف مع الناس يجعل إحسانه درعًا يحمي عرضه وكرامته من الذم، ومن لا يتجنب شتم الناس يتعرض للإهانة." },
       { id:18, type:"essay", marks:2, passage:"ثانيًا: النصوص المتحررة (١. النص الشعري – زهير بن أبي سلمى):", q:"١٨. (درجتان): استنتج سمة من سمات أسلوب الشاعر في الأبيات السابقة.", ans:"نموذج الإجابة (درجتان): الاعتماد على أسلوب الشرط للربط بين الأسباب والنتائج، ووضوح الألفاظ، وكثرة الحكم المستمدة من التجارب." },
-      { id:19, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"١٩. المحسن البديعي في قوله «يقرّب إليك البعيد ويبعّد عنك القريب»:", options:["أ) جناس تام","ب) مقابلة","ج) تورية","د) التفات"], ans:1 },
-      { id:20, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢٠. نوع الأسلوب في «إياك ومصاحبة الكذّاب»:", options:["أ) خبري","ب) إنشائي طلبي (تحذير)","ج) إنشائي غير طلبي","د) خبري لفظًا إنشائي معنى"], ans:1 },
-      { id:21, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعّد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢١. التشبيه في «فإنه كالسراب» يوحي بـ:", options:["أ) السرعة والخفة","ب) الخداع والوهم","ج) الصفاء والنقاء","د) القوة والصلابة"], ans:1 },
+      { id:19, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"١٩. المحسن البديعي في قوله «يقرّب إليك البعيد ويبعد عنك القريب»:", options:["أ) جناس تام","ب) مقابلة","ج) تورية","د) التفات"], ans:1 },
+      { id:20, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢٠. نوع الأسلوب في «إياك ومصاحبة الكذّاب»:", options:["أ) خبري","ب) إنشائي طلبي (تحذير)","ج) إنشائي غير طلبي","د) خبري لفظًا إنشائي معنى"], ans:1 },
+      { id:21, type:"mcq", marks:1, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):\n«يا بُنيّ، إياك ومصاحبة الكذّاب؛ فإنه كالسراب يقرّب إليك البعيد ويبعد عنك القريب. وعليك بصدق الحديث وإن أضرّك في العاجل؛ فإنه ينفعك في الآجل، واجعل عقلك قائدًا لهواك، ولا تجعل لسانك أسبق من فكرك.»", q:"٢١. التشبيه في «فإنه كالسراب» يوحي بـ:", options:["أ) السرعة والخفة","ب) الخداع والوهم","ج) الصفاء والنقاء","د) القوة والصلابة"], ans:1 },
       { id:22, type:"essay", marks:3, passage:"ثانيًا: النصوص المتحررة (٢. النص النثري – الوصية):", q:"٢٢. (٣ درجات): حدد سمتين من الخصائص الفنية لفن الوصية ظهرتا في النص السابق.", ans:"نموذج الإجابة (٣ درجات): الإيجاز وقصر الجمل، وتنوع الأساليب الإنشائية (النداء والتحذير والأمر)، وتوظيف الصور البيانية للإقناع." },
       { id:23, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٣. من سمات الشعر في عصر صدر الإسلام:", options:["أ) التوسع في الألفاظ الوحشية","ب) تهذيب الألفاظ ومحاكاة القرآن","ج) شيوع الغزل الصريح","د) العصبية القبلية"], ans:1 },
       { id:24, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٤. ازدهرت الخطابة في العصر الأموي لعدة أسباب منها:", options:["أ) قلة الفتوحات الإسلامية","ب) الصراعات الحزبية والسياسية","ج) انعزال القبائل في البادية","د) اختفاء الشعر تمامًا"], ans:1 },
@@ -561,16 +586,16 @@ const DEFAULT_SUBJECTS = {
       { id:27, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٧. قال الشاعر: «بيضُ الصنائع، سودُ الوقائع، خضرُ المرابع». المحسن البديعي في البيت:", options:["أ) حسن تقسيم وجناس ناقص","ب) تصريع","ج) طباق سلب","د) تورية"], ans:0 },
       { id:28, type:"mcq", marks:1, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٨. قال الشاعر: «يا ليلُ الصبُّ متى غده». نوع الأسلوب في البيت:", options:["أ) خبري","ب) إنشائي طلبي (نداء واستفهام)","ج) إنشائي غير طلبي","د) خبري لفظًا إنشائي معنى"], ans:1 },
       { id:29, type:"essay", marks:2, passage:"ثالثًا: الأدب والبلاغة:", q:"٢٩. (درجتان): علل تسمية المعلقات بهذا الاسم (اذكر رأيين).", ans:"نموذج الإجابة (درجتان): قيل لأنها عُلّقت على أستار الكعبة بعد كتابتها بماء الذهب، وقيل لأنها سريعة التعلق في أذهان الناس لجمالها." },
-      { id:30, type:"essay", marks:2, passage:"ثالثًا: الأدب والبلاغة:", q:"٣٠. (درجتان): استخرج من قول الشاعر: (العلم نورٌ يهدي الحائرين) تشبيهًا وبين نوعه وسر جماله.", ans:"نموذج الإجابة (درجتان): «العلم نور» – تشبيه بليغ (شبّه العلم بالنور)، وسر جماله التوضيح." },
+      { id:30, type:"essay", marks:2, passage:"ثالثًا: الأدب والبلاغة:", q:"٣٠. (درجتان): استخرج من قول الشاعر: (العلم نورٌ يهدي الحائرين) تشبيهًا وبين نوعه وسر جماله.", ans:"نموذج الإجابة (درجتان): «العلم نورٌ» – تشبيه بليغ (شبّه العلم بالنور)، وسر جماله التوضيح." },
       { id:31, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣١. «أصبح المصريون مدركين قيمة العمل». خبر الفعل الناسخ في الجملة:", options:["أ) المصريون","ب) مدركين","ج) قيمة","د) العمل"], ans:1 },
-      { id:32, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٢. «ما زال الماءُ في الإناء» – «ما زال الماءُ من الإناء». إعراب كلمة (الماء) على الترتيب:", options:["أ) اسم ما زال - فاعل","ب) فاعل - اسم ما زال","ج) كلاهما اسم ما زال","د) كلاهما فاعل"], ans:0 },
+      { id:32, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٢. «ما زال الماء في الإناء» – «ما زال الماء من الإناء». إعراب كلمة (الماء) على الترتيب:", options:["أ) اسم ما زال - فاعل","ب) فاعل - اسم ما زال","ج) كلاهما اسم ما زال","د) كلاهما فاعل"], ans:0 },
       { id:33, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٣. «أوشك الطلاب أن يتفوقوا». حكم اقتران خبر (أوشك) بـ (أن):", options:["أ) يقل","ب) يكثر","ج) يجب","د) يمتنع"], ans:1 },
       { id:34, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٤. «شرع المهندسون يخططون للمشروع». المحل الإعرابي لجملة (يخططون):", options:["أ) رفع خبر شرع","ب) نصب خبر شرع","ج) نصب حال","د) لا محل لها"], ans:1 },
       { id:35, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٥. «أخذت الشعوب تتقدم». الفعل (أخذت) في الجملة:", options:["أ) تام وفاعله الشعوب","ب) ناقص واسمه الشعوب","ج) تام وفاعله مستتر","د) ناقص وخبره مفرد"], ans:1 },
       { id:36, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٦. «أمعطٍ الغنيُّ الفقيرَ حقَّه؟». إعراب كلمة (الفقير):", options:["أ) مفعول به أول","ب) مفعول به ثانٍ","ج) فاعل سد مسد الخبر","د) مضاف إليه"], ans:0 },
       { id:37, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٧. «الوطنُ مصونٌ أبناؤه». إعراب كلمة (أبناؤه):", options:["أ) فاعل مرفوع","ب) نائب فاعل مرفوع","ج) مفعول به منصوب","د) خبر ثانٍ"], ans:1 },
       { id:38, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٨. «المؤمن صبورٌ عند الشدائد». صيغة المبالغة في الجملة على وزن:", options:["أ) فعيل","ب) فعول","ج) مفعال","د) فعل"], ans:1 },
-      { id:39, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٩. «كن حذرًا أعداءَك». إعراب كلمة (أعداءك):", options:["أ) مفعول به منصوب","ب) مضاف إليه مجرور","ج) خبر كن منصوب","د) فاعل مرفوع"], ans:0 },
+      { id:39, type:"mcq", marks:1, passage:"رابعًا: النحو:", q:"٣٩. «كن حذرًا أعداءك». إعراب كلمة (أعداءك):", options:["أ) مفعول به منصوب","ب) مضاف إليه مجرور","ج) خبر كن منصوب","د) فاعل مرفوع"], ans:0 },
       { id:40, type:"essay", marks:2, passage:"رابعًا: النحو:", q:"٤٠. (درجتان): «عسى المتفوقون مكرمين» – صوّب الخطأ في الجملة السابقة مع بيان السبب.", ans:"نموذج الإجابة (درجتان): الصواب: «عسى المتفوقون أن يُكرموا» (أو يُكرمون)؛ لأن خبر (عسى) يجب أن يكون جملة فعلية فعلها مضارع، ويكثر اقترانه بـ (أن)." },
       { id:41, type:"essay", marks:5, passage:"خامسًا: التعبير (سؤال مقالي من جزأين – ٥ درجات):", q:"٤١. أ) التعبير الوظيفي (درجتان): اكتب لافتة تحث فيها زملاءك على الحفاظ على مرافق المدرسة ونظافتها.\nب) التعبير الإبداعي (٣ درجات): اكتب فقرة فيما لا يقل عن ١٦ سطرًا ولا يزيد عن ٢٠ سطرًا حول دور الشباب في بناء الجمهورية الجديدة وتحقيق التنمية المستدامة.", ans:"نموذج الإجابة (٥ درجات): (أ) اللافتة (درجتان): تُراعى الدقة والإيجاز وجمال الخط داخل الإطار (مثل: «مدرستك بيتك الثاني، فحافظ على نظافتها ومرافقها»). (ب) التعبير الإبداعي (٣ درجات): يُراعى الالتزام بعدد الأسطر (١٦-٢٠ سطرًا)، وترابط الأفكار، وسلامة اللغة وعلامات الترقيم." }
     ]
@@ -581,27 +606,27 @@ const DEFAULT_SUBJECTS = {
     questions: [
       { id:1, type:"mrq", marks:1, passage:"A. Vocabulary and Structure - Choose the (TWO) correct answers out of the FIVE (5) options given:", q:"1. \"The organization aims to preserve endangered marine species.\" The two synonyms of the underlined word 'preserve' are ..............", options:["a) destroy","b) protect","c) neglect","d) conserve","e) expose"], ans:[1,3] },
       { id:2, type:"mrq", marks:1, passage:"A. Vocabulary and Structure - Choose the (TWO) correct answers out of the FIVE (5) options given:", q:"2. \"Spreading false rumours online can harm a person's reputation.\" The two antonyms of the underlined word 'harm' are ..............", options:["a) damage","b) benefit","c) injure","d) assist","e) ruin"], ans:[1,3] },
-      { id:3, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"3. Ecotourism encourages travellers to respect local ............ and avoid damaging natural habitats.", options:["a) cultures","b) pollutants","c) factories","d) barriers"], ans:0 },
-      { id:4, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"4. Mohamed Salah is widely admired for his generosity and regular ............ to hospitals and charities.", options:["a) complaints","b) donations","c) obstacles","d) rumours"], ans:1 },
-      { id:5, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"5. People who borrow money recklessly often end up in serious ............ and legal trouble.", options:["a) wealth","b) debt","c) profit","d) reward"], ans:1 },
-      { id:6, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"6. Moving to a new school can make some teenagers feel ............ until they make new friends.", options:["a) isolated","b) crowded","c) familiar","d) public"], ans:0 },
-      { id:7, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"7. Cybercriminals often use fake emails to ............ users into revealing their bank passwords.", options:["a) secure","b) trick","c) defend","d) update"], ans:1 },
-      { id:8, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"8. Installing reliable antivirus software protects your computer from harmful ............", options:["a) hardware","b) malware","c) keyboards","d) batteries"], ans:1 },
-      { id:9, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"9. While I ............ a documentary about wildlife last night, the power suddenly went out.", options:["a) watch","b) was watching","c) have watched","d) had watched"], ans:1 },
-      { id:10, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"10. Thousands of trees ............ every year in national parks to combat climate change.", options:["a) plant","b) are planted","c) planted","d) are planting"], ans:1 },
-      { id:11, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"11. My cousin ............ in Aswan since he started working on the solar energy project in 2023.", options:["a) lived","b) has lived","c) is living","d) lives"], ans:1 },
-      { id:12, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"12. Teenagers should avoid ............ personal photos with unknown accounts on social media.", options:["a) to share","b) sharing","c) share","d) shared"], ans:1 },
-      { id:13, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"13. (Writing Skills) In an essay, the sentence that states the main idea of the whole essay and usually appears at the end of the introduction is called the ............", options:["a) topic sentence","b) thesis statement","c) closing sentence","d) supporting detail"], ans:1 },
+      { id:3, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"3. Ecotourism encourages travellers to respect local .............. and avoid damaging natural habitats.", options:["a) cultures","b) pollutants","c) factories","d) barriers"], ans:0 },
+      { id:4, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"4. Mohamed Salah is widely admired for his generosity and regular .............. to hospitals and charities.", options:["a) complaints","b) donations","c) obstacles","d) rumours"], ans:1 },
+      { id:5, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"5. People who borrow money recklessly often end up in serious .............. and legal trouble.", options:["a) wealth","b) debt","c) profit","d) reward"], ans:1 },
+      { id:6, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"6. Moving to a new school can make some teenagers feel .............. until they make new friends.", options:["a) isolated","b) crowded","c) familiar","d) public"], ans:0 },
+      { id:7, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"7. Cybercriminals often use fake emails to .............. users into revealing their bank passwords.", options:["a) secure","b) trick","c) defend","d) update"], ans:1 },
+      { id:8, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"8. Installing reliable antivirus software protects your computer from harmful ..............", options:["a) hardware","b) malware","c) keyboards","d) batteries"], ans:1 },
+      { id:9, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"9. While I .............. a documentary about wildlife last night, the power suddenly went out.", options:["a) watch","b) was watching","c) have watched","d) had watched"], ans:1 },
+      { id:10, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"10. Thousands of trees .............. every year in national parks to combat climate change.", options:["a) plant","b) are planted","c) planted","d) are planting"], ans:1 },
+      { id:11, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"11. My cousin .............. in Aswan since he started working on the solar energy project in 2023.", options:["a) lived","b) has lived","c) is living","d) lives"], ans:1 },
+      { id:12, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"12. Teenagers should avoid .............. personal photos with unknown accounts on social media.", options:["a) to share","b) sharing","c) share","d) shared"], ans:1 },
+      { id:13, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"13. (Writing Skills) In an essay, the sentence that states the main idea of the whole essay and usually appears at the end of the introduction is called the ..............", options:["a) topic sentence","b) thesis statement","c) closing sentence","d) supporting detail"], ans:1 },
       { id:14, type:"mcq", marks:0.5, passage:"A. Vocabulary and Structure - Choose the correct answer:", q:"14. (Writing Skills) Which of the following is the most appropriate salutation for a formal email when you do not know the recipient's name?", options:["a) Hi there,","b) Dear Sir or Madam,","c) Hey buddy,","d) What's up,"], ans:1 },
       { id:15, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"15. (Main Idea) What is the main idea of the passage?", options:["a) Why traditional rural farms are disappearing","b) The benefits and limits of urban farming","c) How to grow wheat on city rooftops","d) The history of hydroponic technology"], ans:1 },
-      { id:16, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"16. (Skimming & Scanning) According to the passage, hydroponics is a farming method that ............", options:["a) requires large fields of rich soil","b) grows plants in nutrient-rich water","c) works only in cold climates","d) increases carbon emissions"], ans:1 },
+      { id:16, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"16. (Skimming & Scanning) According to the passage, hydroponics is a farming method that ..............", options:["a) requires large fields of rich soil","b) grows plants in nutrient-rich water","c) works only in cold climates","d) increases carbon emissions"], ans:1 },
       { id:17, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"17. (Explaining Concepts) How do rooftop gardens help reduce energy consumption in cities?", options:["a) By generating solar electricity","b) By absorbing heat and cooling buildings","c) By blocking all sunlight from windows","d) By replacing air conditioners completely"], ans:1 },
       { id:18, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"18. (Comparing & Contrasting) How does urban farming differ from traditional farming according to the text?", options:["a) Urban farming produces cheaper wheat","b) Traditional farming uses no soil","c) Urban farming lacks space for staple crops","d) Traditional farming causes zero emissions"], ans:2 },
-      { id:19, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"19. (Inferring Vocabulary) The underlined word \"staple\" in the second paragraph most likely means ............", options:["a) rare and expensive","b) basic and essential","c) decorative","d) unhealthy"], ans:1 },
+      { id:19, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"19. (Inferring Vocabulary) The underlined word \"staple\" in the second paragraph most likely means ..............", options:["a) rare and expensive","b) basic and essential","c) decorative","d) unhealthy"], ans:1 },
       { id:20, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"20. (Summarizing) Which sentence best summarizes the second paragraph?", options:["a) Urban farming has environmental benefits but faces space and cost limits.","b) High setup costs make urban farming completely impossible.","c) City buildings are too hot for any plants to survive.","d) Transporting food over long distances makes it healthier."], ans:0 },
       { id:21, type:"mcq", marks:1, passage:"B. Reading Comprehension:\nIn recent years, urban farming has gained popularity in crowded cities around the world. Instead of relying solely on rural farms located hundreds of kilometres away, city residents are transforming rooftops, balconies, and unused spaces into productive green gardens. These vertical and rooftop farms grow fresh vegetables, herbs, and fruits using modern techniques such as hydroponics, which uses mineral nutrient solutions in water without soil.\nUrban farming offers several clear advantages. First, it reduces the distance food travels from farm to table, which lowers carbon emissions and keeps produce fresher and more nutritious. Second, green rooftops help absorb heat, cooling city buildings during hot summers and reducing energy consumption. Unlike traditional farming, however, urban agriculture faces limitations such as high initial setup costs and limited space, making it unsuitable for growing staple crops like wheat or rice on a large scale.\nDespite these challenges, experts predict that urban farming will play a vital role in future food security. By combining traditional agriculture with smart city gardens, communities can build cleaner, healthier, and more self-sufficient urban environments.", q:"21. (Making Prediction) Based on the last paragraph, what is likely to happen in the future?", options:["a) Rural farms will be completely closed down.","b) Cities will integrate smart gardens to support food security.","c) People will stop eating fresh vegetables.","d) Urban farming will replace all rice production."], ans:1 },
       { id:22, type:"essay", marks:2, passage:"C. Translation (1) - Translate into Arabic (2 Marks):", q:"22. (2 Marks) Translate into Arabic: Voluntary work teaches young people teamwork and responsibility. It also strengthens social ties and helps build a supportive community.", ans:"Model Answer (2 Marks): يُعلّم العمل التطوعي الشباب العمل الجماعي وتحمّل المسؤولية، كما أنه يُقوّي الروابط الاجتماعية ويُساعد في بناء مجتمع متعاون (داعم)." },
-      { id:23, type:"essay", marks:2, passage:"C. Translation (2) - Translate into English (2 Marks):", q:"23. (2 Marks) Translate into English: «تُساعد السياحة البيئية في حماية البيئة الطبيعية والحفاظ على الحيوانات النادرة. كما أنها توفّر فرص عمل جديدة للسكان المحليين.»", ans:"Model Answer (2 Marks): Ecotourism helps protect the natural environment and conserve rare animals. It also provides new job opportunities for local residents." },
+      { id:23, type:"essay", marks:2, passage:"C. Translation (2) - Translate into English (2 Marks):", q:"23. (2 Marks) Translate into English: «تساعد السياحة البيئية في حماية البيئة الطبيعية والحفاظ على الحيوانات النادرة. كما أنها توفر فرص عمل جديدة للسكان المحليين.»", ans:"Model Answer (2 Marks): Ecotourism helps protect the natural environment and conserve rare animals. It also provides new job opportunities for local residents." },
       { id:24, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"24. (1 Mark): Why do you think Captain Bill Bones gave Jim Hawkins silver coins to watch out for a \"seafaring man with one leg\"?", ans:"Model Answer (1 Mark): Because he was terrified that his former pirate crew (especially Long John Silver) would find him and steal his treasure map." },
       { id:25, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"25. (1 Mark): Do you agree with Jim's decision to take the oilskin packet from the Captain's chest? Why or why not?", ans:"Model Answer (1 Mark): Yes, because the Captain owed Jim's family money for his stay, and Jim wanted to hand the important papers to honest authorities like Dr. Livesey." },
       { id:26, type:"essay", marks:1, passage:"D. The Novel: Treasure Island (3 Marks - 1 mark each):", q:"26. (1 Mark): How did Dr. Livesey show calmness and courage when Captain Bones threatened him at the inn?", ans:"Model Answer (1 Mark): He refused to be intimidated, spoke firmly to the Captain, and warned him that he would be arrested if he caused any trouble." },
@@ -610,8 +635,8 @@ const DEFAULT_SUBJECTS = {
     ]
   }
 };
-const ORDERED_SUBJECT_KEYS = ["arabic", "english", "science", "math", "history", "philosophy"];
 
+const ORDERED_SUBJECT_KEYS = ["arabic", "english", "science", "math", "history", "philosophy"];
 let SUBJECTS = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
 let currentSub = null;
 let unlockedSubs = {};
@@ -620,12 +645,13 @@ let liveCode = null;
 let liveInterval = null;
 let currentSubCodesList = [];
 let lastIssuedStudentCodes = [];
-
 let mediaRecorder = null;
 let audioChunks = [];
 let isRecording = false;
 
-setInterval(() => { document.getElementById("clock").innerText = new Date().toLocaleTimeString('ar-EG'); }, 1000);
+setInterval(() => {
+  document.getElementById("clock").innerText = new Date(getRealWorldNowMs()).toLocaleTimeString('ar-EG', { timeZone: "Africa/Cairo" });
+}, 1000);
 
 function generateRandomCode() {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -743,6 +769,7 @@ async function resetEntireSystem() {
   await fetch(`${DB_URL}/appeals.json`, { method: "DELETE" });
   await fetch(`${DB_URL}/schedule_overrides.json`, { method: "DELETE" });
   await fetch(`${DB_URL}/secret_index.json`, { method: "DELETE" });
+
   document.getElementById("code-box").style.display = "none";
   if (currentSub && unlockedSubs[currentSub]) loadMonitor();
   alert("تم تصفير ومسح جميع البيانات من المنصات الأربع بنجاح!");
@@ -833,12 +860,12 @@ function saveNewQuestion() {
   const ansRaw = document.getElementById("nq-ans").value.trim();
   if (!qText || !ansRaw) { alert("يرجى إدخال نص السؤال والإجابة."); return; }
 
-  const newQ = { id: Date.now(), type, marks, passage, q: qText, image: img };
+  const newQ = { id: getRealWorldNowMs(), type, marks, passage, q: qText, image: img };
   if (type === "mcq") {
-    newQ.options = optsRaw.split(",").map(s => s.trim());
+    newQ.options = optsRaw.split("،").map(s => s.trim());
     newQ.ans = parseInt(ansRaw) || 0;
   } else if (type === "mrq") {
-    newQ.options = optsRaw.split(",").map(s => s.trim());
+    newQ.options = optsRaw.split("،").map(s => s.trim());
     newQ.ans = ansRaw.split(",").map(n => parseInt(n.trim()));
   } else {
     newQ.ans = ansRaw;
@@ -903,7 +930,7 @@ async function createAllCodesForStudent() {
         studentName: stName, seatNumber: stSeat, schoolName: stSchool,
         secretNumber: stSecret, committee: stComm,
         used: false, deviceId: "", frozen: false, toolsLocked: false,
-        status: "مُنشّط - بانتظار الموعد", exitCount: 0,
+        exitCount: 0, status: "مُنشّط - بانتظار الموعد",
         progress: 0, totalQ: qList.length, currentQIndex: 0,
         remainingSeconds: sub.duration * 60, liveAnswers: [],
         battery: "--%", isFullscreen: false, proctorNote: "",
@@ -982,7 +1009,7 @@ async function createSingleCodeForStudent() {
     studentName: stName, seatNumber: stSeat, schoolName: stSchool,
     secretNumber: stSecret, committee: stComm,
     used: false, deviceId: "", frozen: false, toolsLocked: false,
-    status: "مُنشّط - بانتظار الموعد", exitCount: 0,
+    exitCount: 0, status: "مُنشّط - بانتظار الموعد",
     progress: 0, totalQ: qList.length, currentQIndex: 0,
     remainingSeconds: dur * 60, liveAnswers: [],
     battery: "--%", isFullscreen: false, proctorNote: "",
@@ -1047,7 +1074,7 @@ async function applyTimeSettings() {
       dayLabel: schedInfo.dayLabel,
       fromLabel: schedInfo.fromLabel,
       toLabel: schedInfo.toLabel,
-      updatedAt: Date.now()
+      updatedAt: getRealWorldNowMs()
     })
   });
 
@@ -1067,8 +1094,7 @@ async function applyTimeSettings() {
   }
   alert(`تم حفظ الميعاد (${schedInfo.fullLabel}) ومزامنته مع جدول موقع الطالب بنجاح!`);
 }
-
-/* ==================== بناء الغلاف الرسمي المعدّل (6 دوائر منتظمة 0 إلى 5 + باركود مصغر بكود الامتحان وأول حرفين) ==================== */
+/* ==================== بناء الغلاف الرسمي المعدّل (٦ دوائر منتظمة 0 إلى 5 + باركود مصغر بكود الامتحان وأول حرفين) ==================== */
 function formatArabicMarksLabel(m) {
   const val = Number(m);
   if (val === 1) return "درجة واحدة";
@@ -1262,9 +1288,9 @@ function buildEssayQuestionsPagesHtml(item) {
         </div>
         <div class="eb-inner-body">${bodyContent}</div>
         <div class="eb-proctor-footer">
-          <span>توقيع الملاحظ (١): ..............................</span>
-          <span>توقيع الملاحظ (٢): ..............................</span>
-          <span>ختم اللجنة: [ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ]</span>
+          <span>توقيع الملاحظ (١): ...............................</span>
+          <span>توقيع الملاحظ (٢): ...............................</span>
+          <span>ختم اللجنة: [ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ]</span>
         </div>
       </div>
     `;
@@ -1394,7 +1420,7 @@ async function refreshLiveModal() {
   document.getElementById("lm-time").innerText = formatSec(item.remainingSeconds);
   document.getElementById("lm-exits").innerText = item.exitCount || 0;
   document.getElementById("lm-batt").innerText = item.battery || "--%";
-  document.getElementById("lm-fs").innerText = item.isFullscreen ? "مُفعّل ✅" : "خارج ملء الشاشة ⚠️";
+  document.getElementById("lm-fs").innerText = item.isFullscreen ? "✅ مُفعّل" : "⚠️ خارج ملء الشاشة";
 
   const fBtn = document.getElementById("freeze-btn");
   fBtn.innerText = item.frozen ? "▶️ إلغاء تجميد الشاشة" : "❄️ تجميد شاشة الطالب";
@@ -1450,7 +1476,7 @@ async function refreshLiveModal() {
         else { stClass = "lp-no"; statusIcon = `⚠️ ناقص/خطأ (الصواب: ${q.ans.map(x => q.options[x]).join(" ، ")})`; noCnt++; }
       } else { unCnt++; }
     } else {
-      if (ans) { stClass = "lp-ok"; ansDisplay = `<strong>${ans}</strong>`; statusIcon = "📝 مقالي"; okCnt++; }
+      if (ans) { stClass = "lp-ok"; ansDisplay = `<strong>${ans}</strong>`; statusIcon = "✍️ مقالي"; okCnt++; }
       else { unCnt++; }
     }
 
@@ -1479,7 +1505,7 @@ async function addLiveTimeNow() {
   const mins = parseInt(document.getElementById("live-add-mins").value) || 5;
   await fetch(`${DB_URL}/codes/${liveCode}.json`, {
     method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ liveBonusTime: { addSeconds: mins * 60, time: Date.now() } })
+    body: JSON.stringify({ liveBonusTime: { addSeconds: mins * 60, time: getRealWorldNowMs() } })
   });
   alert(`تم إرسال +${mins} دقيقة إضافية لشاشة الطالب فوراً!`);
 }
@@ -1512,7 +1538,7 @@ async function jumpStudentToQ(qIndex) {
   if (!liveCode) return;
   await fetch(`${DB_URL}/codes/${liveCode}.json`, {
     method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ forceJump: { index: qIndex, time: Date.now() } })
+    body: JSON.stringify({ forceJump: { index: qIndex, time: getRealWorldNowMs() } })
   });
 }
 
@@ -1551,6 +1577,7 @@ async function reopenStudentExam() {
   if (!item) return;
 
   const newSec = Math.max(0, item.remainingSeconds || 0) + (extraMins * 60);
+
   await fetch(`${DB_URL}/codes/${liveCode}.json`, {
     method: "PATCH", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -1563,7 +1590,7 @@ async function reopenStudentExam() {
     })
   });
   await fetch(`${DB_URL}/submissions/${liveCode}.json`, { method: "DELETE" });
-  alert(`تمت إعادة فتح الامتحان بنجاح وإضافة ${extraMins} دقيقة! يمكن للطالب الدخول الآن بنفس الكود واستكمال إجاباته.`);
+  alert(`تمت إعادة فتح الامتحان بنجاح وإضافة ${extraMins} دقيقة. يمكن للطالب الدخول الآن بنفس الكود واستكمال إجاباته.`);
   refreshLiveModal();
   loadMonitor();
 }
@@ -1588,7 +1615,7 @@ async function toggleVoiceRecord() {
           st.innerText = "جاري إرسال الريكورد إلى الطالب...";
           await fetch(`${DB_URL}/codes/${liveCode}.json`, {
             method: "PATCH", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ voiceRecord: { audio: base64Audio, time: Date.now() } })
+            body: JSON.stringify({ voiceRecord: { audio: base64Audio, time: getRealWorldNowMs() } })
           });
           st.innerText = "✓ تم إرسال الريكورد وتشغيله على جهاز الطالب!";
         };
@@ -1616,7 +1643,7 @@ async function sendVoiceWarning() {
   if (!txt || !liveCode) return;
   await fetch(`${DB_URL}/codes/${liveCode}.json`, {
     method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ voiceWarning: { text: txt, time: Date.now() } })
+    body: JSON.stringify({ voiceWarning: { text: txt, time: getRealWorldNowMs() } })
   });
   document.getElementById("lm-warn-text").value = "";
   alert("تم إرسال التحذير الصوتي الناطق لشاشة الطالب!");
@@ -1664,18 +1691,14 @@ async function printAllSubjectsTickets() {
           <div style="font-size:12px; text-align:right; margin:4px 0;">
             <strong>الاسم:</strong> ${st.name}<br>
             <strong>المدرسة:</strong> ${st.school}<br>
-            <strong>رقم الجلوس:</strong> ${st.seat} &nbsp;|&nbsp; <strong>اللجنة:</strong> ${st.comm}
+            <strong>رقم الجلوس:</strong> ${st.seat} &nbsp; | &nbsp; <strong>اللجنة:</strong> ${st.comm}
           </div>
-          <div style="font-size:22px; font-weight:bold; letter-spacing:3px; border:1.5px solid #000; padding:5px; background:#f8f9fa; margin-top:4px;" dir="ltr">
-            ${codeVal}
-          </div>
+          <div style="font-size:22px; font-weight:bold; letter-spacing:3px; border:1.5px solid #000; padding:5px; background:#f8f9fa; margin-top:4px;" dir="ltr">${codeVal}</div>
         </div>
       `;
     });
-
     area.innerHTML += `<div class="student-print-page"><div class="six-boxes-grid">${boxesHtml}</div></div>`;
   });
-
   window.print();
 }
 
