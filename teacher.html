@@ -353,8 +353,7 @@
       </div>
 
       <div style="display:flex; gap:4px; align-items:center; margin-right:auto;">
-        <input type="number" id="reopen-mins" value="10" min="1" max="180" style="width:48px; padding:4px; border:1px solid #999; border-radius:4px; text-align:center; font-weight:bold;">
-        <button class="btn-sm" style="background:#0284c7;" onclick="reopenStudentExam()">🔓 إعادة فتح (+دقائق)</button>
+        <button class="btn-sm" style="background:#0284c7;" onclick="reopenStudentExam()">🔄 إعادة الامتحان من الأول</button>
       </div>
     </div>
 
@@ -1622,14 +1621,13 @@ async function kickCurrentStudent() {
 
 async function reopenStudentExam() {
   if (!liveCode) return;
-  const extraMins = parseInt(document.getElementById("reopen-mins").value) || 10;
-  if (!confirm(`هل تريد إعادة فتح الامتحان لهذا الطالب وإضافة ${extraMins} دقيقة لوقته المتبقي مع الحفاظ على إجاباته السابقة؟`)) return;
+  if (!confirm("هل تريد إعادة الامتحان لهذا الطالب من الأول خالص (مسح إجاباته السابقة وإعادة الوقت كاملاً)؟")) return;
 
   const res = await fetch(`${DB_URL}/codes/${liveCode}.json`);
   const item = await res.json();
   if (!item) return;
 
-  const newSec = Math.max(0, item.remainingSeconds || 0) + (extraMins * 60);
+  const fullDurationSec = (Number(item.duration) || 45) * 60;
 
   await fetch(`${DB_URL}/codes/${liveCode}.json`, {
     method: "PATCH", headers: { "Content-Type": "application/json" },
@@ -1638,12 +1636,16 @@ async function reopenStudentExam() {
       forceSubmit: false,
       frozen: false,
       deviceId: "",
-      remainingSeconds: newSec,
-      status: `مُعاد فتحه (+${extraMins} دقيقة) - بانتظار دخول الطالب`
+      exitCount: 0,
+      progress: 0,
+      currentQIndex: 0,
+      liveAnswers: [],
+      remainingSeconds: fullDurationSec,
+      status: "مُعاد فتحه من البداية - بانتظار دخول الطالب"
     })
   });
   await fetch(`${DB_URL}/submissions/${liveCode}.json`, { method: "DELETE" });
-  alert(`تمت إعادة فتح الامتحان بنجاح وإضافة ${extraMins} دقيقة. يمكن للطالب الدخول الآن بنفس الكود واستكمال إجاباته.`);
+  alert("تم تصفير إجابات الطالب وإعادة فتح الامتحان من البداية بنفس الكود بنجاح!");
   refreshLiveModal();
   loadMonitor();
 }
