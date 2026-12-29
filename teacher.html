@@ -1691,7 +1691,7 @@ async function reopenStudentExam() {
       currentQIndex: 0,
       liveAnswers: [],
       remainingSeconds: fullDurationSec,
-      status: "مُعاد فتحه من البداية - بانتظار دخول الطالب"
+      status: "منشط _ بانتظار الموعد"
     })
   });
   await fetch(`${DB_URL}/submissions/${liveCode}.json`, { method: "DELETE" });
