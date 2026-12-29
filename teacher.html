@@ -1611,10 +1611,60 @@ async function saveProctorNote() {
 async function kickCurrentStudent() {
   if (!liveCode) return;
   if (!confirm("هل أنت متأكد من إخراج الطالب فوراً وسحب ورقته إلى الكنترول؟")) return;
-  await fetch(`${DB_URL}/codes/${liveCode}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ forceSubmit: true, frozen: false, status: "تم الإخراج بواسطة المراقب" })
-  });
+
+  const res = await fetch(`${DB_URL}/codes/${liveCode}.json`);
+  const item = await res.json();
+  if (!item) return;
+
+  const liveAns = item.liveAnswers || [];
+  const qs = item.questions || [];
+
+  const paper = {
+    code: liveCode,
+    subjectKey: item.subjectKey,
+    subjectName: item.subjectName,
+    studentName: item.studentName,
+    seatNumber: item.seatNumber,
+    schoolName: item.schoolName || "غير محدد",
+    secretNumber: item.secretNumber || "غير محدد",
+    committee: item.committee || "1",
+    proctorNote: item.proctorNote || "",
+    submittedAt: new Date(getRealWorldNowMs()).toLocaleTimeString('ar-EG', { timeZone: "Africa/Cairo" }),
+    statusFlag: "ملغى بقرار لجنة",
+    exported: false,
+    reviewerVerified: false,
+    finalScore: 0,
+    items: qs.map((q, i) => {
+      let studentAnsText = "لم يُجب";
+      let correctText = "";
+      if (q.type === "mcq") {
+        correctText = q.options[q.ans];
+        if (liveAns[i] !== null && liveAns[i] !== undefined) studentAnsText = q.options[liveAns[i]];
+      } else if (q.type === "mrq") {
+        correctText = q.ans.map(x => q.options[x]).join(" ، ");
+        if (Array.isArray(liveAns[i]) && liveAns[i].length > 0) studentAnsText = liveAns[i].map(x => q.options[x]).join(" ، ");
+      } else {
+        correctText = q.ans;
+        if (liveAns[i] === "تمت الإجابة في كراسة المقالي") studentAnsText = "تمت الإجابة في كراسة المقالي";
+        else studentAnsText = "لم يُؤكد الحل بالكراسة الورقية";
+      }
+      return { q: q.q, type: q.type, maxMarks: q.marks, studentAns: studentAnsText, correctAns: correctText, score: 0, reviewerScore: 0 };
+    })
+  };
+
+  await Promise.all([
+    fetch(`${DB_URL}/submissions/${liveCode}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(paper)
+    }),
+    fetch(`${DB_URL}/codes/${liveCode}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ used: true, forceSubmit: true, frozen: false, status: "تم الإخراج بواسطة المراقب" })
+    })
+  ]);
+
   refreshLiveModal();
   loadMonitor();
 }
