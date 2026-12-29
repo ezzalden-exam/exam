@@ -402,21 +402,33 @@ const SVG_NS = ["http://", "www.w3.org", "/2000/svg"].join("");
 /* مزامنة الوقت العالمي الحقيقي من السيرفر لتجاهل أي تغيير في ساعة أو تاريخ الجهاز */
 let serverTimeOffsetMs = 0;
 async function syncWorldTime() {
-  try {
-    const t0 = Date.now();
-    const res = await fetch(`${DB_URL}/.info/serverTimeOffset.json`);
-    const offset = await res.json();
-    if (typeof offset === "number") {
-      serverTimeOffsetMs = offset;
-      return;
-    }
-    const headerDate = res.headers.get("Date");
-    if (headerDate) {
-      const srvMs = new Date(headerDate).getTime();
+  const sources = [
+    () => fetch(`${DB_URL}/.info/serverTimeOffset.json`, { cache: "no-store" }),
+    () => fetch("http://worldtimeapi.org", { cache: "no-store" }),
+    () => fetch(window.location.href, { method: "HEAD", cache: "no-store" })
+  ];
+  for (const getSrc of sources) {
+    try {
+      const t0 = Date.now();
+      const res = await getSrc();
       const t1 = Date.now();
-      serverTimeOffsetMs = (srvMs + Math.floor((t1 - t0) / 2)) - t1;
-    }
-  } catch (e) {}
+      const rtt = Math.floor((t1 - t0) / 2);
+
+      if (res.url && res.url.includes("serverTimeOffset")) {
+        const offset = await res.json();
+        if (typeof offset === "number") { serverTimeOffsetMs = offset; return; }
+      }
+      if (res.url && res.url.includes("worldtimeapi")) {
+        const j = await res.json();
+        if (j && j.unixtime) { serverTimeOffsetMs = (j.unixtime * 1000 + rtt) - t1; return; }
+      }
+      const headerDate = res.headers.get("Date");
+      if (headerDate) {
+        const srvMs = new Date(headerDate).getTime();
+        if (!isNaN(srvMs)) { serverTimeOffsetMs = (srvMs + rtt) - t1; return; }
+      }
+    } catch (e) {}
+  }
 }
 function getRealWorldNowMs() {
   return Date.now() + serverTimeOffsetMs;
@@ -635,7 +647,6 @@ const DEFAULT_SUBJECTS = {
     ]
   }
 };
-
 const ORDERED_SUBJECT_KEYS = ["arabic", "english", "science", "math", "history", "philosophy"];
 let SUBJECTS = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
 let currentSub = null;
@@ -1094,6 +1105,7 @@ async function applyTimeSettings() {
   }
   alert(`تم حفظ الميعاد (${schedInfo.fullLabel}) ومزامنته مع جدول موقع الطالب بنجاح!`);
 }
+
 /* ==================== بناء الغلاف الرسمي المعدّل (٦ دوائر منتظمة 0 إلى 5 + باركود مصغر بكود الامتحان وأول حرفين) ==================== */
 function formatArabicMarksLabel(m) {
   const val = Number(m);
@@ -1339,6 +1351,44 @@ async function printBulkEssaysForStudent() {
   window.print();
 }
 
+/* ==================== حذف كود تجريبي واحد وبياناته من جميع المنصات بضغطة زر X ==================== */
+async function deleteSingleCodeEverywhere(code) {
+  if (!confirm(`⚠️ هل تريد حذف الكود (${code}) ومسح جميع بياناته وورقته ونتيجته من كل المنصات (المعلم، الطالب، الكنترول، والتظلمات)؟`)) return;
+
+  try {
+    const codeRes = await fetch(`${DB_URL}/codes/${code}.json`);
+    const item = await codeRes.json();
+
+    const deletes = [
+      fetch(`${DB_URL}/codes/${code}.json`, { method: "DELETE" }),
+      fetch(`${DB_URL}/submissions/${code}.json`, { method: "DELETE" }),
+      fetch(`${DB_URL}/chats/${code}.json`, { method: "DELETE" })
+    ];
+
+    if (item) {
+      const barcodeKey = makeSecretBarcodeValue(item);
+      deletes.push(fetch(`${DB_URL}/secret_index/${barcodeKey}.json`, { method: "DELETE" }));
+    }
+
+    const apRes = await fetch(`${DB_URL}/appeals.json`);
+    const apData = await apRes.json();
+    if (apData) {
+      for (const [apKey, apVal] of Object.entries(apData)) {
+        if (apVal && apVal.code === code) {
+          deletes.push(fetch(`${DB_URL}/appeals/${apKey}.json`, { method: "DELETE" }));
+        }
+      }
+    }
+
+    await Promise.all(deletes);
+    if (liveCode === code) closeLiveModal();
+    loadMonitor();
+    alert(`✓ تم حذف الكود (${code}) وجميع بياناته من كل المنصات بنجاح!`);
+  } catch (e) {
+    alert("حدث خطأ أثناء حذف الكود، تأكد من الاتصال بالإنترنت.");
+  }
+}
+
 async function loadMonitor(silent = false) {
   try {
     const res = await fetch(`${DB_URL}/codes.json`);
@@ -1367,7 +1417,10 @@ async function loadMonitor(silent = false) {
               <button class="btn-sm" style="background:#1b2631;" onclick="printSingleCover('${item.code}')">🖨️ الغلاف</button>
               <button class="btn-sm" style="background:#6d28d9;" onclick="printSingleEssay('${item.code}')">📄 الأسئلة</button>
             </td>
-            <td><button class="btn-sm" style="background:#0284c7;" onclick="openLiveModal('${item.code}')">👁️ متابعة الطالب</button></td>
+            <td>
+              <button class="btn-sm" style="background:#0284c7;" onclick="openLiveModal('${item.code}')">👁️ متابعة الطالب</button>
+              <button class="btn-sm" style="background:#dc2626;" title="حذف الكود وبياناته من كل المنصات" onclick="deleteSingleCodeEverywhere('${item.code}')">✖</button>
+            </td>
           </tr>
         `;
       }
