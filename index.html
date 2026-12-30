@@ -25,7 +25,8 @@
 
   #login-screen {
     display: flex; flex-direction: column; justify-content: center; align-items: center;
-    min-height: 100vh; background: radial-gradient(circle, #f5f6f7 0%, #d5d8dc 100%); padding: 15px;
+    min-height: 100vh; background: radial-gradient(circle, #f5f6f7 0%, #d5d8dc 100%);
+    padding: 15px;
   }
   .moe-logo { width: 155px; height: 155px; margin-bottom: 24px; }
   .login-form { width: 340px; text-align: center; }
@@ -61,6 +62,11 @@
     text-align: center; padding: 8px 20px; border-radius: 4px; margin: 0 auto 12px;
     text-decoration: underline; width: fit-content;
   }
+  .btn-print-sched {
+    background: #6d28d9; color: #fff; border: none; padding: 7px 14px;
+    border-radius: 5px; font-weight: bold; font-size: 13px; cursor: pointer;
+  }
+  .btn-print-sched:hover { background: #5b21b6; }
   .off-sched-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 14px; text-align: center; }
   .off-sched-table th, .off-sched-table td { border: 1.5px solid #444; padding: 7px 6px; font-weight: bold; }
   .off-sched-table tr.hdr-yellow th { background: #ffff00; color: #000; font-size: 16px; }
@@ -70,7 +76,7 @@
   .row-main-day { background: #c5e0b4; color: #000; }
   .row-main-sub { background: #d9e1f2; color: #000; }
   .row-main-time { background: #d9d9d9; color: #c62828; }
-  .sched-notes { font-size: 13px; font-weight: bold; text-align: center; line-height: 1.7; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+  .sched-notes { font-size: 13px; font-weight: bold; text-align: center; line-height: 1.75; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
 
   .center-screen { display: none; justify-content: center; align-items: center; min-height: 100vh; background: #e8eaed; padding: 15px; }
   .info-card {
@@ -83,7 +89,8 @@
   #exam-screen { display: none; height: 100vh; flex-direction: column; background: #fff; }
   .exam-header {
     background: #1b2631; color: #fff; padding: 8px 20px; display: flex;
-    justify-content: space-between; align-items: center; border-bottom: 3px solid #6aa84f; flex-wrap: wrap; gap: 8px;
+    justify-content: space-between; align-items: center; border-bottom: 3px solid #6aa84f;
+    flex-wrap: wrap; gap: 8px;
   }
   .net-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #2e7d32; color: #fff; }
   .net-badge.offline { background: #c62828; }
@@ -154,6 +161,15 @@
     background: #b71c1c; color: #fff; padding: 18px 28px; border-radius: 8px; border: 2px solid #fff;
     z-index: 9997; box-shadow: 0 5px 20px rgba(0,0,0,0.4); text-align: center; max-width: 90%;
   }
+
+  /* طباعة جدول مواعيد الاختبارات الملون في صفحة مستقلة نظيفة */
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    body * { visibility: hidden; }
+    #sched-print-area, #sched-print-area * { visibility: visible; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    #sched-print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; }
+    .no-print-sched { display: none !important; }
+  }
 </style>
 </head>
 <body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;" ondragstart="return false;">
@@ -161,7 +177,7 @@
 <div id="toast-banner">✓ تم تسليم الامتحان بنجاح!</div>
 
 <div id="proctor-alert-box">
-  <div style="font-weight:bold; font-size:17px; margin-bottom:6px;">🎙️ رسالة عاجلة من مراقب اللجنة:</div>
+  <div style="font-weight:bold; font-size:17px; margin-bottom:6px;">📢 رسالة عاجلة من مراقب اللجنة:</div>
   <div id="proctor-alert-msg" style="font-size:16px; margin-bottom:10px;"></div>
   <audio id="proctor-audio-player" controls style="display:none; margin: 8px auto; width: 100%;"></audio>
   <button onclick="dismissProctorAlert()" style="padding:6px 18px; background:#fff; color:#b71c1c; border:none; border-radius:4px; font-weight:bold; cursor:pointer; margin-top:6px;">فهمت</button>
@@ -173,13 +189,13 @@
   <p style="font-size:20px; max-width:520px; line-height:1.7;">يرجى الانتباه لتعليمات مراقب اللجنة.<br>سيتم استئناف الاختبار تلقائياً فور السماح لك.</p>
 </div>
 
-<!-- شاشة تجميد الامتحان عند انقطاع الإنترنت لأكثر من 15 ثانية -->
+<!-- شاشة تجميد الامتحان عند انقطاع الإنترنت لأكثر من ١٥ ثانية -->
 <div id="offline-freeze-overlay">
   <h1 style="color:#f87171;">⚠️ انقطع الاتصال بالشبكة!</h1>
   <p style="font-size:20px; max-width:500px; line-height:1.7;">تم تجميد شاشة الاختبار مؤقتاً لحين عودة الاتصال بالإنترنت.<br>لا تغلق المتصفح، ستعود الأسئلة تلقائياً فور استقرار الشبكة.</p>
 </div>
 
-<!-- 1. شاشة الدخول -->
+<!-- ١. شاشة الدخول -->
 <div id="login-screen">
   <svg class="moe-logo" viewBox="0 0 200 200">
     <circle cx="100" cy="100" r="92" fill="#f8f9fa" stroke="#a68936" stroke-width="5"/>
@@ -194,7 +210,7 @@
   <div class="login-form">
     <input type="text" id="code-field" class="code-input" placeholder="رمز دخول الاختبار..." maxlength="9" autocomplete="off" oninput="formatCodeInput(this)">
     <button class="login-btn" onclick="verifyCode()">تسجيل الدخول</button>
-    <button class="sched-open-btn" onclick="openScheduleModal()">📅 جدول مواعيد الامتحانات</button>
+    <button class="sched-open-btn" onclick="openScheduleModal()">📅 جدول مواعيد الاختبارات</button>
     <div id="login-error"></div>
   </div>
 
@@ -205,13 +221,15 @@
     </svg>
   </div>
 </div>
-
 <!-- نافذة جدول الامتحانات الملون المحدث لحظياً من موقع المعلم -->
 <div class="overlay-modal" id="schedule-modal">
-  <div class="sched-modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="sched-modal-card" id="sched-print-area">
+    <div class="no-print-sched" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <span id="world-clock-badge" style="font-size:12px; font-weight:bold; color:#15803d;">🌐 التوقيت العالمي (القاهرة): جاري المزامنة...</span>
-      <button onclick="closeModal('schedule-modal')" style="border:none; background:none; font-size:20px; cursor:pointer; font-weight:bold;">✖</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn-print-sched" onclick="window.print()">🖨️ طباعة مواعيد الاختبارات</button>
+        <button onclick="closeModal('schedule-modal')" style="border:none; background:none; font-size:20px; cursor:pointer; font-weight:bold;">✖</button>
+      </div>
     </div>
 
     <div class="sched-banner-title">مواعيد الاختبارات</div>
@@ -303,13 +321,12 @@
     </table>
 
     <div class="sched-notes">
-      <strong>الملاحظات :</strong> <span style="color:#d97706;">المواد خارج المجموع</span> بالإضافة إلى البرمجة الامتحان هيبقى نظام الورقة المنفصلة وكراسة إجابة<br>
-      أما <span style="color:#1d4ed8;">الداخل المجموع</span> هيكون إلكترونياً والمقالي في ورق بوكليت مع العلم لكل مادة كود خاص لدخول الامتحان
+      <strong>الملاحظات :</strong> <span style="color:#d97706;">المواد خارج المجموع</span> بالإضافة إلى البرمجة الامتحان هيبقى نظام الورقة المنفصلة وكراسة إجابة أما <span style="color:#1d4ed8;">الداخل المجموع</span> هيكون إلكترونياً والمقالي في ورق بوكليت مع العلم لكل مادة كود خاص لدخول الامتحان
     </div>
   </div>
 </div>
 
-<!-- 2. شاشة البيانات والتعليمات الإلزامية -->
+<!-- ٢. شاشة البيانات والتعليمات الإلزامية -->
 <div class="center-screen" id="confirm-screen">
   <div class="info-card">
     <h3 style="margin-top:0; color:#1b2631; text-align:center;">بيانات الطالب وتعليمات اللجنة</h3>
@@ -321,7 +338,7 @@
       <strong>تعليمات هامة قبل البدء:</strong>
       <ul style="margin:6px 0; padding-right:18px;">
         <li>الأسئلة المقالية تُجاب في <strong>كراسة الإجابة الورقية</strong> المخصصة لها.</li>
-        <li>يُحظر مغادرة شاشة الاختبار أو فتح تطبيقات أخرى (3 محاولات بحد أقصى <strong>30 ثانية</strong> لكل محاولة).</li>
+        <li>يُحظر مغادرة شاشة الاختبار أو فتح تطبيقات أخرى (٣ محاولات بحد أقصى <strong>30 ثانية</strong> لكل محاولة).</li>
         <li>الكود مرتبط بهذا الجهاز فقط ولا يمكن فتحه من أي جهاز آخر.</li>
       </ul>
     </div>
@@ -332,7 +349,7 @@
   </div>
 </div>
 
-<!-- 3. شاشة الامتحان -->
+<!-- ٣. شاشة الامتحان -->
 <div id="exam-screen">
   <div class="exam-header">
     <div style="font-size:14px;">
@@ -346,7 +363,7 @@
     </div>
   </div>
 
-  <!-- شريط تنبيه الـ 5 دقائق والدقيقة الواحدة -->
+  <!-- شريط تنبيه الـ ٥ دقائق والدقيقة الواحدة -->
   <div id="time-alert-strip"></div>
 
   <div class="sub-bar">
@@ -457,7 +474,7 @@
   <img id="zoomed-img" style="max-width:95%; max-height:90%; border:3px solid #fff;">
 </div>
 
-<!-- تحذير الخروج من المتصفح (30 ثانية) -->
+<!-- تحذير الخروج من المتصفح (٣٠ ثانية) -->
 <div id="warning-overlay">
   <h1>⚠️ تحذير أمني: مغادرة نافذة الامتحان!</h1>
   <p style="font-size:20px;">ممنوع الخروج من شاشة الاختبار أو فتح أي تطبيق آخر.</p>
@@ -598,7 +615,7 @@ if (navigator.getBattery) {
 function getDeviceId() {
   let id = localStorage.getItem("swift_device_id");
   if (!id) {
-    id = "DEV-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
+    id = "DEV-" + getRealWorldNowMs() + "-" + Math.random().toString(36).substring(2, 10);
     localStorage.setItem("swift_device_id", id);
   }
   return id;
@@ -954,7 +971,7 @@ function startCountdown() {
     if (totalSeconds <= 300 && totalSeconds > 60) {
       disp.classList.add("danger");
       strip.style.display = "block";
-      strip.innerText = "⚠️ تنبيه: متبقٍ أقل من 5 دقائق على إغلاق اللجنة تلقائياً!";
+      strip.innerText = "⚠️ تنبيه: متبقٍ أقل من ٥ دقائق على إغلاق اللجنة تلقائياً!";
       if (!bell5Played) { bell5Played = true; playBell(660); }
     } else if (totalSeconds <= 60) {
       disp.classList.add("danger");
@@ -1076,9 +1093,9 @@ document.addEventListener("visibilitychange", async () => {
       body: JSON.stringify({ exitCount: exitAttempts })
     });
 
-    if (exitAttempts > 3) { submitExam("تسليم إجباري (تجاوز 3 محاولات خروج)"); return; }
+    if (exitAttempts > 3) { submitExam("تسليم إجباري (تجاوز ٣ محاولات خروج)"); return; }
 
-    document.getElementById("attempt-info").innerText = `المحاولة رقم ${exitAttempts} من 3 المسموح بها`;
+    document.getElementById("attempt-info").innerText = `المحاولة رقم ${exitAttempts} من ٣ المسموح بها`;
     document.getElementById("warning-overlay").style.display = "flex";
     let sec = 30;
     document.getElementById("warn-countdown").innerText = sec;
@@ -1086,7 +1103,7 @@ document.addEventListener("visibilitychange", async () => {
     warnInterval = setInterval(() => {
       sec--;
       document.getElementById("warn-countdown").innerText = sec;
-      if (sec <= 0) { clearInterval(warnInterval); submitExam("تسليم إجباري (تجاوز 30 ثانية خارج المتصفح)"); }
+      if (sec <= 0) { clearInterval(warnInterval); submitExam("تسليم إجباري (تجاوز ٣٠ ثانية خارج المتصفح)"); }
     }, 1000);
   }
 });
@@ -1154,7 +1171,7 @@ async function submitExam(reason) {
     schoolName: examObj.schoolName || "غير محدد",
     secretNumber: examObj.secretNumber || "غير محدد", committee: examObj.committee || "1",
     proctorNote: examObj.proctorNote || "",
-    submittedAt: new Date().toLocaleTimeString('ar-EG'),
+    submittedAt: new Date(getRealWorldNowMs()).toLocaleTimeString('ar-EG', { timeZone: "Africa/Cairo" }),
     statusFlag: reason.includes("الإخراج") ? "ملغى بقرار لجنة" : "ناجح / مكتمل",
     exported: false, reviewerVerified: false, finalScore: 0,
     items: examObj.questions.map((q, i) => {
