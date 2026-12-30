@@ -1112,7 +1112,7 @@ async function resetScanTab() {
 
   const stEl = document.getElementById("tab-bc-status");
   stEl.style.color = "#0284c7";
-  stEl.innerText = "💡 تنبيه: لو بتمسح من شاشة تليفون/جهاز، قلّل سطوع الشاشة وميّل الموبايل لتجنب الانعكاس...";
+  stEl.innerText ="تنبيه: قم بتوضيح الورقة اثناء الاسكانر وتوضيح الجودة ...";
 
   try {
     tabBcStream = await navigator.mediaDevices.getUserMedia({
@@ -1159,7 +1159,7 @@ function captureTabBarcodeNow() {
         onTabBarcodeDetected(res[0].rawValue.trim().toUpperCase());
       } else {
         document.getElementById("tab-bc-status").style.color = "#dc2626";
-        document.getElementById("tab-bc-status").innerText = "لم يتضح الباركود بسبب انعكاس الشاشة — غيّر زاوية الموبايل قليلاً وجرب تاني.";
+        document.getElementById("tab-bc-status").innerText = "لم يتضح الباركود بسبب انعكاس الكاميرا — غيّر زاوية الكاميرا او الاسكانر  قليلاً وجرب تاني.";
       }
     }).catch(() => {});
   }
