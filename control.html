@@ -2186,7 +2186,7 @@ async function openCertTab() {
 
 function renderCertStudentsDropdown(list) {
   const sel = document.getElementById("cert-student-select");
-  sel.innerHTML = `<option value="">-- اختر طالباً مكتمل الأكواد الست (${list.length}) --</option>`;
+  sel.innerHTML = `<option value="">-- اختر طالباً من القائمة (${list.length}) --</option>`;
   list.forEach(st => {
     const opt = document.createElement("option");
     opt.value = st.seat;
