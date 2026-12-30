@@ -24,6 +24,8 @@
   .tab.appeal-tab.active { background: #b91c1c; color: #fff; }
   .tab.scan-tab { border-color: #0284c7; color: #0284c7; }
   .tab.scan-tab.active { background: #0284c7; color: #fff; }
+  .tab.archive-tab { border-color: #6d28d9; color: #6d28d9; }
+  .tab.archive-tab.active { background: #6d28d9; color: #fff; }
   .appeal-badge {
     background: #dc2626; color: #fff; border-radius: 12px; padding: 2px 8px; font-size: 11px;
     margin-right: 6px; animation: pulseBadge 1.2s infinite; display: none;
@@ -56,6 +58,11 @@
   .btn-mode { padding: 8px 16px; border: 1.5px solid #94a3b8; background: #fff; color: #1e293b; border-radius: 5px; font-weight: bold; font-size: 13px; cursor: pointer; }
   .btn-mode.active-mcq { background: #0284c7; color: #fff; border-color: #0284c7; }
   .btn-mode.active-essay { background: #d97706; color: #fff; border-color: #d97706; }
+
+  /* تنسيق أرشيف الطالب */
+  .archive-detail-card { background: #f8fafc; border: 2px solid #6d28d9; border-radius: 8px; padding: 20px; max-width: 760px; margin: 15px auto; }
+  .archive-codes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+  .archive-code-pill { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 10px; text-align: center; }
 
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
   th, td { border: 1px solid #555; padding: 8px; text-align: center; }
@@ -126,6 +133,55 @@
     <input type="password" id="boss-pass" class="field" style="text-align:center; margin-bottom:12px;" placeholder="••••••••" autocomplete="new-password">
     <button class="btn-green" onclick="unlockBossSection()">فتح القسم</button>
     <p id="boss-err" style="color:red; font-size:13px; display:none; margin-top:8px;">كلمة مرور رئيس الكنترول غير صحيحة</p>
+  </div>
+
+  <!-- تبويب أرشيف الطالب (كشف عام بالبيانات الأساسية + زر قلم بكلمة سر BOSS2026 لعرض وتعديل البيانات الكاملة في كل المنصات) -->
+  <div id="archive-tab-section" style="display:none;">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:#6d28d9;">📁 أرشيف بيانات الطلاب المسجلين بالمنظومة</h3>
+        <button class="btn-sm" style="background:#0284c7;" onclick="loadArchiveStudents()">🔄 تحديث الكشف</button>
+      </div>
+
+      <!-- المرحلة 1: جدول الكشف العام (الاسم، الجلوس، المدرسة، اللجنة فقط + زر القلم) -->
+      <div id="archive-list-view">
+        <input type="text" id="archive-search-in" class="field" style="margin-bottom:10px;" placeholder="🔍 ابحث بالاسم أو رقم الجلوس أو المدرسة أو اللجنة..." oninput="filterArchiveTable()">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>رقم الجلوس</th>
+                <th>المدرسة</th>
+                <th>اللجنة</th>
+                <th style="width:90px;">التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- المرحلة 2: صفحة إدخال كلمة سر BOSS2026 -->
+      <div id="archive-pass-view" style="display:none; max-width:400px; margin:25px auto; text-align:center; background:#f8fafc; padding:24px; border-radius:8px; border:2px solid #6d28d9;">
+        <h3 style="margin-top:0; color:#6d28d9;">🔐 التحقق من كلمة سر رئيس الكنترول</h3>
+        <p id="archive-target-label" style="font-size:14px; font-weight:bold; color:#1b2631;"></p>
+        <input type="password" id="archive-boss-pass" class="field" style="text-align:center; font-size:16px; margin:12px 0;" placeholder="••••••••" autocomplete="new-password">
+        <p id="archive-boss-err" style="color:#dc2626; font-weight:bold; font-size:13px; display:none; margin:6px 0;">كلمة السر غير صحيحة!</p>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-green" style="flex:1; background:#6d28d9;" onclick="verifyArchiveBossPass()">عرض الملف الكامل</button>
+          <button class="btn-sm" style="background:#475569; padding:10px 14px;" onclick="backToArchiveList()">رجوع للكشف</button>
+        </div>
+      </div>
+
+      <!-- المرحلة 3: بطاقة الطالب الكاملة (شاملة الرقم السري وأكواد المواد بدون الحالة + زر قلم علوي للتعديل الشامل) -->
+      <div id="archive-detail-view" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <button class="btn-sm" style="background:#475569; padding:8px 14px;" onclick="backToArchiveList()">← العودة لكشف الطلاب</button>
+        </div>
+        <div class="archive-detail-card" id="archive-detail-card"></div>
+      </div>
+    </div>
   </div>
 
   <!-- تبويب مسح الباركود بالكاميرا -> صفحة كلمة سر المراجع -> بيانات الطالب -->
@@ -230,7 +286,7 @@
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
         <input type="text" id="cert-search-box" class="field" style="max-width:260px;" placeholder="🔍 ابحث برقم الجلوس أو الاسم..." oninput="filterCertStudents()">
         <button class="btn-sm" style="background:#0284c7; padding:9px 14px; font-size:13px;" onclick="openBarcodeCameraModal('cert')">📷 مسح الباركود بالكاميرا</button>
-        <select id="cert-student-select" class="field" style="max-width:320px;" onchange="loadStudentForCert()">
+        <select id="cert-student-select" class="field" style="max-width:340px;" onchange="loadStudentForCert()">
           <option value="">-- اختر طالباً من القائمة --</option>
         </select>
         <span id="draft-saved-tag" style="color:#16a34a; font-weight:bold; font-size:13px; display:none;">✓ توجد مسودة محفوظة لهذا الطالب</span>
@@ -452,14 +508,15 @@ syncWorldTime();
 setInterval(syncWorldTime, 15000);
 
 const SUBJECTS = {
-  arabic: { name: "اللغة العربية", code: "CAR111", revCode: "RAR111", defaultScale: "div2" },
-  english: { name: "اللغة الإنجليزية", code: "CEN222", revCode: "REN222", defaultScale: "none" },
-  math: { name: "الرياضيات", code: "CMA333", revCode: "RMA333", defaultScale: "none" },
-  science: { name: "العلوم المتكاملة", code: "CSC444", revCode: "RSC444", defaultScale: "none" },
-  history: { name: "التاريخ", code: "CHI555", revCode: "RHI555", defaultScale: "none" },
-  philosophy: { name: "الفلسفة والمنطق", code: "CPH666", revCode: "RPH666", defaultScale: "none" }
+  arabic: { name: "اللغة العربية", code: "CAR111", revCode: "RAR111", shortCode: "AR", defaultScale: "div2" },
+  english: { name: "اللغة الإنجليزية", code: "CEN222", revCode: "REN222", shortCode: "EN", defaultScale: "none" },
+  math: { name: "الرياضيات", code: "CMA333", revCode: "RMA333", shortCode: "MA", defaultScale: "none" },
+  science: { name: "العلوم المتكاملة", code: "CSC444", revCode: "RSC444", shortCode: "SC", defaultScale: "none" },
+  history: { name: "التاريخ", code: "CHI555", revCode: "RHI555", shortCode: "HI", defaultScale: "none" },
+  philosophy: { name: "الفلسفة والمنطق", code: "CPH666", revCode: "RPH666", shortCode: "PH", defaultScale: "none" }
 };
 
+const ORDERED_SUB_KEYS = ["arabic", "english", "science", "math", "history", "philosophy"];
 const SHORT_TO_SUB = { AR: "arabic", EN: "english", MA: "math", SC: "science", HI: "history", PH: "philosophy" };
 
 const EXTRA_SUBJECTS = {
@@ -477,9 +534,15 @@ let reviewerUnlockedPapers = {};
 let paperGradingTabMode = {};
 let allSubmissionsCache = {};
 let allCertificatesCache = {};
+let allCodesCache = {};
 let certStudentsList = [];
 let knownAppealCount = -1;
 let pendingCertPayload = null;
+
+/* متغيرات أرشيف الطالب */
+let archiveStudentsList = [];
+let selectedArchiveStudent = null;
+let archiveEditMode = false;
 
 /* متغيرات الكاميرا والباركود وتصحيح المقالي OMR */
 let bcStream = null;
@@ -561,6 +624,12 @@ function renderTabs() {
   certBtn.onclick = () => selectTab("cert");
   wrap.appendChild(certBtn);
 
+  const archiveBtn = document.createElement("div");
+  archiveBtn.className = "tab archive-tab" + (currentTab === "archive" ? " active" : "");
+  archiveBtn.innerText = "📁 أرشيف الطالب";
+  archiveBtn.onclick = () => selectTab("archive");
+  wrap.appendChild(archiveBtn);
+
   const scanBtn = document.createElement("div");
   scanBtn.className = "tab scan-tab" + (currentTab === "scan" ? " active" : "");
   scanBtn.innerText = "📷 مسح الباركود";
@@ -580,6 +649,12 @@ function selectTab(key) {
   document.getElementById("cert-section").style.display = "none";
   document.getElementById("appeals-section").style.display = "none";
   document.getElementById("scan-tab-section").style.display = "none";
+  document.getElementById("archive-tab-section").style.display = "none";
+
+  if (key === "archive") {
+    openArchiveTab();
+    return;
+  }
 
   if (key === "scan") {
     openScanTab();
@@ -629,6 +704,331 @@ function unlockBossSection() {
     else openAppealsTab();
   } else {
     document.getElementById("boss-err").style.display = "block";
+  }
+}
+
+/* ==================== تبويب أرشيف الطالب (الكشف العام -> كلمة سر BOSS2026 -> البطاقة الكاملة + التعديل الشامل) ==================== */
+function openArchiveTab() {
+  document.getElementById("archive-tab-section").style.display = "block";
+  backToArchiveList();
+  loadArchiveStudents();
+}
+
+function backToArchiveList() {
+  selectedArchiveStudent = null;
+  archiveEditMode = false;
+  document.getElementById("archive-list-view").style.display = "block";
+  document.getElementById("archive-pass-view").style.display = "none";
+  document.getElementById("archive-detail-view").style.display = "none";
+}
+
+async function loadArchiveStudents() {
+  const tbody = document.getElementById("archive-tbody");
+  tbody.innerHTML = "<tr><td colspan='5'>جاري تحميل بيانات الطلاب...</td></tr>";
+
+  try {
+    const res = await fetch(`${DB_URL}/codes.json`);
+    const data = (await res.json()) || {};
+    allCodesCache = data;
+
+    const map = {};
+    Object.values(data).forEach(item => {
+      if (!item || !item.seatNumber) return;
+      const key = item.seatNumber + "_" + item.studentName;
+      if (!map[key]) {
+        map[key] = {
+          key,
+          studentName: item.studentName,
+          seatNumber: item.seatNumber,
+          schoolName: item.schoolName || "غير محدد",
+          committee: item.committee || "1",
+          secretNumber: item.secretNumber || "غير محدد",
+          codesBySub: {}
+        };
+      }
+      map[key].codesBySub[item.subjectKey] = item.code;
+      if (item.secretNumber) map[key].secretNumber = item.secretNumber;
+    });
+
+    archiveStudentsList = Object.values(map);
+    renderArchiveTable(archiveStudentsList);
+  } catch (e) {
+    tbody.innerHTML = "<tr><td colspan='5' style='color:red;'>تعذر تحميل البيانات، تأكد من الإنترنت.</td></tr>";
+  }
+}
+
+function renderArchiveTable(list) {
+  const tbody = document.getElementById("archive-tbody");
+  tbody.innerHTML = "";
+  if (list.length === 0) {
+    tbody.innerHTML = "<tr><td colspan='5'>لا توجد بيانات طلاب مسجلة بعد.</td></tr>";
+    return;
+  }
+
+  list.forEach((st, idx) => {
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${st.studentName}</strong></td>
+        <td><strong>${st.seatNumber}</strong></td>
+        <td>${st.schoolName}</td>
+        <td>${st.committee}</td>
+        <td>
+          <button class="btn-sm" style="background:#6d28d9; padding:6px 12px;" title="فتح الملف الكامل والتعديل" onclick="promptArchivePass(${idx})">✏️</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function filterArchiveTable() {
+  const q = document.getElementById("archive-search-in").value.trim().toLowerCase();
+  const filtered = archiveStudentsList.filter(st =>
+    st.studentName.toLowerCase().includes(q) ||
+    st.seatNumber.toLowerCase().includes(q) ||
+    st.schoolName.toLowerCase().includes(q) ||
+    st.committee.toString().toLowerCase().includes(q)
+  );
+  renderArchiveTable(filtered);
+}
+
+function promptArchivePass(idx) {
+  const q = document.getElementById("archive-search-in").value.trim().toLowerCase();
+  const filtered = archiveStudentsList.filter(st =>
+    st.studentName.toLowerCase().includes(q) ||
+    st.seatNumber.toLowerCase().includes(q) ||
+    st.schoolName.toLowerCase().includes(q) ||
+    st.committee.toString().toLowerCase().includes(q)
+  );
+  selectedArchiveStudent = filtered[idx];
+  if (!selectedArchiveStudent) return;
+
+  document.getElementById("archive-list-view").style.display = "none";
+  document.getElementById("archive-detail-view").style.display = "none";
+  document.getElementById("archive-pass-view").style.display = "block";
+  document.getElementById("archive-target-label").innerText = `الطالب: ${selectedArchiveStudent.studentName} (رقم الجلوس: ${selectedArchiveStudent.seatNumber})`;
+  document.getElementById("archive-boss-pass").value = "";
+  document.getElementById("archive-boss-err").style.display = "none";
+  setTimeout(() => document.getElementById("archive-boss-pass").focus(), 100);
+}
+
+function verifyArchiveBossPass() {
+  if (document.getElementById("archive-boss-pass").value.trim() !== "BOSS2026") {
+    document.getElementById("archive-boss-err").style.display = "block";
+    return;
+  }
+  document.getElementById("archive-boss-pass").value = "";
+  document.getElementById("archive-pass-view").style.display = "none";
+  document.getElementById("archive-detail-view").style.display = "block";
+  archiveEditMode = false;
+  renderArchiveStudentDetailCard();
+}
+
+function renderArchiveStudentDetailCard() {
+  const st = selectedArchiveStudent;
+  if (!st) return;
+  const card = document.getElementById("archive-detail-card");
+
+  let codesGridHtml = "";
+  ORDERED_SUB_KEYS.forEach(sKey => {
+    const subName = SUBJECTS[sKey].name;
+    const codeVal = st.codesBySub[sKey] || "لم يُصدر";
+    codesGridHtml += `
+      <div class="archive-code-pill">
+        <div style="font-size:13px; color:#475569; font-weight:bold;">${subName}</div>
+        <div style="font-size:18px; font-weight:900; color:#1b2631; letter-spacing:2px; margin-top:4px;" dir="ltr">${codeVal}</div>
+      </div>
+    `;
+  });
+
+  if (!archiveEditMode) {
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ddd; padding-bottom:10px; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; color:#6d28d9;">📋 ملف الطالب الكامل</h3>
+        <button class="btn-sm" style="background:#d97706; padding:8px 14px; font-size:13px;" onclick="toggleArchiveEditMode(true)">✏️ تعديل بيانات الطالب</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:15px; line-height:1.8;">
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1;"><strong>الاسم:</strong> ${st.studentName}</div>
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1;"><strong>رقم الجلوس:</strong> ${st.seatNumber}</div>
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1;"><strong>المدرسة:</strong> ${st.schoolName}</div>
+        <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #cbd5e1;"><strong>اللجنة:</strong> ${st.committee}</div>
+        <div style="background:#fef2f2; padding:10px; border-radius:6px; border:1.5px solid #fca5a5; grid-column:span 2;">
+          <strong>الرقم السري:</strong> <span style="color:#b91c1c; font-weight:900; font-size:17px;">${st.secretNumber}</span>
+        </div>
+      </div>
+      <h4 style="margin:16px 0 6px; color:#1b2631;">أكواد الامتحانات الخاصة بالطالب:</h4>
+      <div class="archive-codes-grid">${codesGridHtml}</div>
+    `;
+  } else {
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ddd; padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:#d97706;">✏️ تعديل بيانات الطالب في جميع المنصات</h3>
+        <button class="btn-sm" style="background:#475569;" onclick="toggleArchiveEditMode(false)">إلغاء</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">اسم الطالب رباعي:</label>
+          <input type="text" id="arch-edit-name" class="field" value="${st.studentName}">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">رقم الجلوس:</label>
+          <input type="text" id="arch-edit-seat" class="field" value="${st.seatNumber}">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">اسم المدرسة:</label>
+          <input type="text" id="arch-edit-school" class="field" value="${st.schoolName}">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">رقم اللجنة:</label>
+          <input type="text" id="arch-edit-comm" class="field" value="${st.committee}">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold; color:#b91c1c;">الرقم السري:</label>
+          <input type="text" id="arch-edit-secret" class="field" value="${st.secretNumber}">
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn-green" id="arch-save-btn" style="flex:2;" onclick="saveArchiveStudentEdits()">✅ تأكيد التعديل وتحديث كل المنصات</button>
+        <button class="btn-sm" style="flex:1; background:#475569; font-size:14px;" onclick="toggleArchiveEditMode(false)">إلغاء</button>
+      </div>
+    `;
+  }
+}
+
+function toggleArchiveEditMode(enable) {
+  archiveEditMode = enable;
+  renderArchiveStudentDetailCard();
+}
+
+async function saveArchiveStudentEdits() {
+  const st = selectedArchiveStudent;
+  if (!st) return;
+
+  const newName = document.getElementById("arch-edit-name").value.trim();
+  const newSeat = document.getElementById("arch-edit-seat").value.trim();
+  const newSchool = document.getElementById("arch-edit-school").value.trim();
+  const newComm = document.getElementById("arch-edit-comm").value.trim() || "1";
+  const newSecret = document.getElementById("arch-edit-secret").value.trim();
+
+  if (!newName || !newSeat || !newSchool || !newSecret) {
+    alert("يرجى ملء جميع الحقول (الاسم، رقم الجلوس، المدرسة، اللجنة، الرقم السري).");
+    return;
+  }
+
+  const btn = document.getElementById("arch-save-btn");
+  btn.disabled = true;
+  btn.innerText = "جاري تحديث البيانات في كل المنصات...";
+
+  try {
+    const oldSeat = st.seatNumber;
+    const studentCodes = Object.values(st.codesBySub);
+    const updates = [];
+
+    /* 1. تحديث كل أكواد الطالب في منصة المعلم ومنصة الطالب + فهرس الباركود المطبوع */
+    for (const c of studentCodes) {
+      updates.push(
+        fetch(`${DB_URL}/codes/${c}.json`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            studentName: newName,
+            seatNumber: newSeat,
+            schoolName: newSchool,
+            committee: newComm,
+            secretNumber: newSecret
+          })
+        })
+      );
+
+      const codeObj = allCodesCache[c];
+      if (codeObj && codeObj.subjectKey && SUBJECTS[codeObj.subjectKey]) {
+        const bcKey = `${c}-${SUBJECTS[codeObj.subjectKey].shortCode}`;
+        updates.push(
+          fetch(`${DB_URL}/secret_index/${bcKey}.json`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              studentName: newName,
+              seatNumber: newSeat,
+              schoolName: newSchool,
+              committee: newComm,
+              secretNumber: newSecret
+            })
+          })
+        );
+      }
+
+      /* 2. تحديث أوراق الإجابة في الكنترول إن وجدت */
+      updates.push(
+        fetch(`${DB_URL}/submissions/${c}.json`).then(r => r.json()).then(subPaper => {
+          if (subPaper) {
+            return fetch(`${DB_URL}/submissions/${c}.json`, {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                studentName: newName,
+                seatNumber: newSeat,
+                schoolName: newSchool,
+                committee: newComm,
+                secretNumber: newSecret
+              })
+            });
+          }
+        })
+      );
+    }
+
+    /* 3. تحديث الشهادة / المسودة في بوابة النتيجة والكنترول (ونقلها إذا تغير رقم الجلوس) */
+    const certRes = await fetch(`${DB_URL}/certificates/${oldSeat}.json`);
+    const existingCert = await certRes.json();
+    if (existingCert) {
+      existingCert.studentName = newName;
+      existingCert.seatNumber = newSeat;
+      existingCert.schoolName = newSchool;
+      updates.push(
+        fetch(`${DB_URL}/certificates/${newSeat}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(existingCert)
+        })
+      );
+      if (oldSeat !== newSeat) {
+        updates.push(fetch(`${DB_URL}/certificates/${oldSeat}.json`, { method: "DELETE" }));
+      }
+    }
+
+    /* 4. تحديث التظلمات إن وجدت */
+    const apRes = await fetch(`${DB_URL}/appeals.json`);
+    const apData = await apRes.json();
+    if (apData) {
+      for (const [apKey, apVal] of Object.entries(apData)) {
+        if (apVal && studentCodes.includes(apVal.code)) {
+          apVal.studentName = newName;
+          apVal.seatNumber = newSeat;
+          const newApKey = `${newSeat}_${apVal.subjectKey}`;
+          updates.push(
+            fetch(`${DB_URL}/appeals/${newApKey}.json`, {
+              method: "PUT", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(apVal)
+            })
+          );
+          if (newApKey !== apKey) {
+            updates.push(fetch(`${DB_URL}/appeals/${apKey}.json`, { method: "DELETE" }));
+          }
+        }
+      }
+    }
+
+    await Promise.all(updates);
+
+    st.studentName = newName;
+    st.seatNumber = newSeat;
+    st.schoolName = newSchool;
+    st.committee = newComm;
+    st.secretNumber = newSecret;
+
+    archiveEditMode = false;
+    renderArchiveStudentDetailCard();
+    alert("✅ تم تأكيد التعديل وتحديث بيانات الطالب في كل المنصات (المعلم، الطالب، الكنترول، النتيجة، والباركود المطبوع) بنجاح!");
+  } catch (e) {
+    alert("حدث خطأ أثناء حفظ التعديلات، تأكد من الاتصال بالإنترنت.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = "✅ تأكيد التعديل وتحديث كل المنصات"; }
   }
 }
 
@@ -983,7 +1383,7 @@ async function processScannedBarcode(rawVal) {
   document.getElementById("paper-search").value = targetCode;
   filterPapersList();
 }
-/* ==================== تحميل وعرض أوراق المادة + التبديل بين الاختياري والمقالي + تصوير مراية المقالي ==================== */
+ /* ==================== تحميل وعرض أوراق المادة + التبديل بين الاختياري والمقالي + تصوير مراية المقالي ==================== */
 async function loadSubmissions() {
   try {
     const res = await fetch(`${DB_URL}/submissions.json`);
@@ -1743,32 +2143,50 @@ async function saveAppealDecision(appealId, code, maxTotal) {
   document.getElementById("appeal-review-box").innerHTML = "";
 }
 
+/* ==================== تبويب شهادة الطالب وأعمال السنة (يظهر فقط لمن أُصدرت له أكواد المواد الست كاملة) ==================== */
 async function openCertTab() {
   document.getElementById("cert-section").style.display = "block";
   document.getElementById("cert-builder").style.display = "none";
   document.getElementById("final-cert-wrapper").style.display = "none";
   document.getElementById("cert-search-box").value = "";
 
-  const [subRes, certRes] = await Promise.all([
+  const [codesRes, subRes, certRes] = await Promise.all([
+    fetch(`${DB_URL}/codes.json`),
     fetch(`${DB_URL}/submissions.json`),
     fetch(`${DB_URL}/certificates.json`)
   ]);
+  allCodesCache = (await codesRes.json()) || {};
   allSubmissionsCache = (await subRes.json()) || {};
   allCertificatesCache = (await certRes.json()) || {};
 
-  const studentsMap = {};
-  Object.values(allSubmissionsCache).forEach(p => {
-    if (p.exported === true && p.seatNumber) {
-      studentsMap[p.seatNumber] = { name: p.studentName, seat: p.seatNumber, school: p.schoolName || "غير محدد" };
+  const studentsBySeat = {};
+  Object.values(allCodesCache).forEach(c => {
+    if (!c || !c.seatNumber || !c.subjectKey) return;
+    if (!studentsBySeat[c.seatNumber]) {
+      studentsBySeat[c.seatNumber] = {
+        name: c.studentName,
+        seat: c.seatNumber,
+        school: c.schoolName || "غير محدد",
+        subjectsSet: new Set()
+      };
     }
+    studentsBySeat[c.seatNumber].subjectsSet.add(c.subjectKey);
+    studentsBySeat[c.seatNumber].name = c.studentName;
+    studentsBySeat[c.seatNumber].school = c.schoolName || "غير محدد";
   });
-  certStudentsList = Object.values(studentsMap);
+
+  /* تصفية القائمة لتشمل فقط الطلاب الذين أُصدرت لهم أكواد المواد الست كاملة */
+  const allSixKeys = Object.keys(SUBJECTS);
+  certStudentsList = Object.values(studentsBySeat).filter(st =>
+    allSixKeys.every(k => st.subjectsSet.has(k))
+  );
+
   renderCertStudentsDropdown(certStudentsList);
 }
 
 function renderCertStudentsDropdown(list) {
   const sel = document.getElementById("cert-student-select");
-  sel.innerHTML = `<option value="">-- اختر طالباً من القائمة (${list.length}) --</option>`;
+  sel.innerHTML = `<option value="">-- اختر طالباً مكتمل الأكواد الست (${list.length}) --</option>`;
   list.forEach(st => {
     const opt = document.createElement("option");
     opt.value = st.seat;
@@ -1896,7 +2314,8 @@ function collectCertPayload(isDraftMode) {
   const seat = document.getElementById("cert-student-select").value;
   if (!seat) return null;
 
-  const samplePaper = Object.values(allSubmissionsCache).find(p => p.seatNumber === seat && p.exported === true);
+  const stMeta = certStudentsList.find(s => s.seat === seat) || {};
+  const samplePaper = Object.values(allSubmissionsCache).find(p => p.seatNumber === seat) || {};
   const prevCert = allCertificatesCache[seat];
   const refNum = (prevCert && prevCert.refNumber) ? prevCert.refNumber : ("MOE-" + seat + "-" + Math.floor(1000 + Math.random() * 9000));
   const issueDate = new Date(getRealWorldNowMs()).toLocaleDateString('ar-EG', { timeZone: "Africa/Cairo" });
@@ -1944,9 +2363,9 @@ function collectCertPayload(isDraftMode) {
   const statusWord = allPassed ? "ناجح" : "راسب";
 
   return {
-    studentName: samplePaper.studentName,
+    studentName: stMeta.name || samplePaper.studentName || "طالب",
     seatNumber: seat,
-    schoolName: samplePaper.schoolName || "غير محدد",
+    schoolName: stMeta.school || samplePaper.schoolName || "غير محدد",
     refNumber: refNum,
     issueDate: issueDate,
     mainSubjects: mainSubjectsList,
